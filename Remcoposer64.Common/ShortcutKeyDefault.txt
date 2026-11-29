@@ -71,16 +71,16 @@
     FileSave       | Save                       | Ctrl + S
     Play           | Play                       | F5
     Stop           | Stop                       | F10
-    Marker0        | Play Marker 0              | Ctrl + NumPad0
-    Marker1        | Play Marker 1              | Ctrl + NumPad1
-    Marker2        | Play Marker 2              | Ctrl + NumPad2
-    Marker3        | Play Marker 3              | Ctrl + NumPad3
-    Marker4        | Play Marker 4              | Ctrl + NumPad4
-    Marker5        | Play Marker 5              | Ctrl + NumPad5
-    Marker6        | Play Marker 6              | Ctrl + NumPad6
-    Marker7        | Play Marker 7              | Ctrl + NumPad7
-    Marker8        | Play Marker 8              | Ctrl + NumPad8
-    Marker9        | Play Marker 9              | Ctrl + NumPad9
+    Marker0        | Play Marker 0              | Shift + NumPad0
+    Marker1        | Play Marker 1              | Shift + NumPad1
+    Marker2        | Play Marker 2              | Shift + NumPad2
+    Marker3        | Play Marker 3              | Shift + NumPad3
+    Marker4        | Play Marker 4              | Shift + NumPad4
+    Marker5        | Play Marker 5              | Shift + NumPad5
+    Marker6        | Play Marker 6              | Shift + NumPad6
+    Marker7        | Play Marker 7              | Shift + NumPad7
+    Marker8        | Play Marker 8              | Shift + NumPad8
+    Marker9        | Play Marker 9              | Shift + NumPad9
                                                 
 !StepEditor                                     
     JumpPlay       | Jump Play                  | J
@@ -114,3 +114,54 @@
     KeepUp         | Keep Up                    | Ctrl + Up
     KeepDown       | Keep Down                  | Ctrl + Down
 
+!SysExEditor
+    Cut            | Cut                        | Ctrl + X
+    Copy           | Copy                       | Ctrl + C
+    Paste          | Paste                      | Ctrl + V
+    Undo           | Undo                       | Ctrl + Z
+    Redo           | Redo                       | Ctrl + Y
+    Redo           | Redo                       | Ctrl + Shift + Z
+    Escape         | Escape SysExEditor         | Escape
+    Left           | Cursor Left                | Left
+    Right          | Cursor Right               | Right
+    Up             | Cursor Up                  | Up 
+    Down           | Cursor Down                | Down
+    BackSpace      | BackSpace                  | Back
+    ModeChange     | Ins <-> Upd mode change    | Insert
+    DeleteEvent    | Delete Event               | Delete
+    Num0           | 0                          | NumPad0
+    Num1           | 1                          | NumPad1
+    Num2           | 2                          | NumPad2
+    Num3           | 3                          | NumPad3
+    Num4           | 4                          | NumPad4
+    Num5           | 5                          | NumPad5
+    Num6           | 6                          | NumPad6
+    Num7           | 7                          | NumPad7
+    Num8           | 8                          | NumPad8
+    Num9           | 9                          | NumPad9
+    NumA           | A                          | Ctrl + NumPad0
+    NumB           | B                          | Ctrl + NumPad1
+    NumC           | C                          | Ctrl + NumPad2
+    NumD           | D                          | Ctrl + NumPad3
+    NumE           | E                          | Ctrl + NumPad4
+    NumF           | F                          | Ctrl + NumPad5
+    Num0           | 0                          | D0
+    Num1           | 1                          | D1
+    Num2           | 2                          | D2
+    Num3           | 3                          | D3
+    Num4           | 4                          | D4
+    Num5           | 5                          | D5
+    Num6           | 6                          | D6
+    Num7           | 7                          | D7
+    Num8           | 8                          | D8
+    Num9           | 9                          | D9
+    NumA           | A                          | A
+    NumB           | B                          | B
+    NumC           | C                          | C
+    NumD           | D                          | D
+    NumE           | E                          | E
+    NumF           | F                          | F
+    GT             | GT                         | G
+    Vl             | Vl                         | V
+    SS             | SS or C(S)                 | S
+    H              | C(H)                       | H

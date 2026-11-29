@@ -78,12 +78,19 @@ namespace Remcoposer64.Common
                 string fullPath = Remcoposer64.Common.Common.settingFilePath;
                 fullPath = Path.Combine(fullPath, Remcoposer64.Common.Common.cntSettingFileName);
 
+                Setting sett;
                 if (!File.Exists(fullPath))
-                    return new Setting(); 
-                XmlSerializer serializer = new(typeof(Setting), typeof(Setting).GetNestedTypes());
-                using StreamReader sr = new(fullPath, new UTF8Encoding(false));
+                {
+                    sett= new Setting();
+                }
+                else
+                {
+                    XmlSerializer serializer = new(typeof(Setting), typeof(Setting).GetNestedTypes());
+                    using StreamReader sr = new(fullPath, new UTF8Encoding(false));
 
-                Setting sett = (Setting)serializer.Deserialize(sr);
+                    sett = (Setting)serializer.Deserialize(sr);
+                }
+
                 if (sett != null && 
                     (sett.shortcut == null 
                     || sett.shortcut.Info == null 

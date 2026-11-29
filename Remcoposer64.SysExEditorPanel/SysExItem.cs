@@ -8,5 +8,7 @@
 
         public string Name { get; internal set; } = "";
         public string HexString { get; internal set; } = "";
+
+        public byte[] Data;
     }
 }

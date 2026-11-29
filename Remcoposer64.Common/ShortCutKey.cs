@@ -37,7 +37,8 @@ namespace Remcoposer64.Common
             Marker7 = 170,
             Marker8 = 180,
             Marker9 = 190,
-            // StepEditor(1000 - 1999)
+
+            // 主にStepEditor向け(1000 - 1999)
             InsCC = 1000,
             JumpPlay = 1010,
             MeasPlay = 1020,
@@ -66,6 +67,29 @@ namespace Remcoposer64.Common
             SelectDown = 1250,
             KeepUp = 1260,
             KeepDown = 1270,
+
+            // 主にSysExEditor向け(2000 - 2999)
+            Num0 = 2000,
+            Num1 = 2001,
+            Num2 = 2002,
+            Num3 = 2003,
+            Num4 = 2004,
+            Num5 = 2005,
+            Num6 = 2006,
+            Num7 = 2007,
+            Num8 = 2008,
+            Num9 = 2009,
+            NumA = 2010,
+            NumB = 2011,
+            NumC = 2012,
+            NumD = 2013,
+            NumE = 2014,
+            NumF = 2015,
+            GT=2020,
+            Vl=2030,
+            SS=2040,
+            H=2050,
+
         };
 
         public ShortCutKeyInfo[] Info { get; set; } = [];

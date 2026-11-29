@@ -1,23 +1,43 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Remcoposer64.Common;
+using Remcoposer64.SysExEditorPanel.Command;
+using Remcoposer64.UndoRedoManager;
 using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Net.ServerSentEvents;
-using System.Text;
-using System.Windows.Forms;
+using System.Diagnostics;
 
 namespace Remcoposer64.SysExEditorPanel
 {
     public partial class SysExEditorForm : Form
     {
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public Setting Setting { get; set; } = null;
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public UndoRedoManager.UndoRedoManager UndoRedoManager { get; private set; }
+
         public byte[] EditedData { get; private set; } = Array.Empty<byte>();
         public string EditedName { get; private set; } = "";
+
+        public CursorInfo cursor = new CursorInfo();
+
+        const byte WaitCHCS = 0x0C;
 
         public SysExEditorForm()
         {
             InitializeComponent();
+        }
 
+        public virtual void SetContext(Setting setting,UndoRedoManager.UndoRedoManager undoRedoManager)
+        {
+            Setting = setting;
+            UndoRedoManager = undoRedoManager;
+
+            pnlData1.SetContext(Setting, cursor);
+        }
+
+        public void SetData(string name,byte[] data)
+        {
+            tbSysExName.Text = name;
+            pnlData1.Data = (byte[])data.Clone();
         }
 
         private void contextMenuStrip1_Opening(object sender, CancelEventArgs e)
@@ -82,8 +102,8 @@ namespace Remcoposer64.SysExEditorPanel
             if (e.Node == null) return;
             if (e.Node.Tag == null) return;
             var item = (SysExItem)e.Node.Tag;
-            label2.Text = item.Name;
-            hexTextBox.Text = item.HexString;
+            tbSysExName.Text = item.Name;
+            pnlData1.Data = item.Data;
         }
 
         private void btnUpdate_Click(object sender, EventArgs e)
@@ -93,8 +113,8 @@ namespace Remcoposer64.SysExEditorPanel
             if (node.Tag == null) return;
             var item = (SysExItem)node.Tag;
 
-            label2.Text = item.Name;
-            item.HexString = hexTextBox.Text;
+            tbSysExName.Text = item.Name;
+            pnlData1.Data = item.Data;
         }
 
         public byte[] ToBytes(string HexString)
@@ -106,5 +126,297 @@ namespace Remcoposer64.SysExEditorPanel
             return bytes.ToArray();
         }
 
+        protected override bool ProcessCmdKey(ref System.Windows.Forms.Message msg, System.Windows.Forms.Keys keyData)
+        {
+            var info = Setting.shortcut.ProcessKey(ShortCutKey.enmCategory.SysExEditor, keyData);
+            if (info != null)
+            {
+                ExecuteShortcut(info);
+                return true;
+            }
+
+            info = Setting.shortcut.ProcessKey(ShortCutKey.enmCategory.Common, keyData);
+            if (info != null)
+            {
+                ExecuteCommonShortcut(info);
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        public void ExecuteCommonShortcut(ShortCutKeyInfo info)
+        {
+        }
+
+        public void ExecuteShortcut(ShortCutKeyInfo info)
+        {
+            if (info == null) return;
+
+            DispStatus($"{info}:{info.displayName}");
+
+
+            if (info.func == ShortCutKey.enmContent.Undo
+                && cursor.Editting)
+            {
+                pnlData1.Data[cursor.Index]
+                    = cursor.OldValue;
+
+                cursor.Editting = false;
+
+                pnlData1.Invalidate();
+                return;
+            }
+
+            if (!cursor.Editting)
+            {
+                ExecuteShortcutNonEditting(info);
+            }
+            else
+            {
+                ExecuteShortcutEditting(info);
+            }
+        }
+
+        private void ExecuteShortcutNonEditting(ShortCutKeyInfo info)
+        {
+            switch (info.func)
+            {
+                case ShortCutKey.enmContent.Undo:
+                    //if (cursor.Editting)
+                    //{
+                    //    pnlData1.Data[cursor.Index]
+                    //        = cursor.OldValue;
+
+                    //    cursor.Editting = false;
+
+                    //    pnlData1.Invalidate();
+                    //    break;
+                    //}
+                    UndoRedoManager.Undo();
+                    cursor.Editting = false;
+                    pnlData1.Invalidate();
+                    break;
+
+                case ShortCutKey.enmContent.Redo:
+                    UndoRedoManager.Redo();
+                    cursor.Editting = false;
+                    pnlData1.Invalidate();
+                    break;
+
+                case ShortCutKey.enmContent.DeleteEvent:
+
+                    if (cursor.Index >= pnlData1.Data.Length)
+                        break;
+
+                    UndoRedoManager.Execute(
+                        new SysExDeleteCommand(
+                            pnlData1,
+                            cursor.Index));
+
+                    Debug.WriteLine(
+                        UndoRedoManager.GetDebugInfo());
+
+                    pnlData1.Invalidate();
+                    break;
+
+                case ShortCutKey.enmContent.BackSpace:
+                    if (cursor.Index <= 0)
+                        break;
+
+                    UndoRedoManager.Execute(
+                        new SysExBackSpaceCommand(
+                            pnlData1,
+                            cursor,
+                            cursor.Index));
+
+                    pnlData1.Invalidate();
+                    break;
+
+                case ShortCutKey.enmContent.Right:
+                    cursor.Index++;
+                    if (cursor.Index > pnlData1.Data.Length) cursor.Index = pnlData1.Data.Length;
+                    pnlData1.Invalidate();
+                    break;
+                case ShortCutKey.enmContent.Left:
+                    cursor.Index--;
+                    if (cursor.Index < 0) cursor.Index = 0;
+                    pnlData1.Invalidate();
+                    break;
+                case ShortCutKey.enmContent.Down:
+                    cursor.Index += pnlData1.rowDataCount;
+                    if (cursor.Index > pnlData1.Data.Length) cursor.Index = pnlData1.Data.Length;
+                    pnlData1.Invalidate();
+                    break;
+                case ShortCutKey.enmContent.Up:
+                    cursor.Index -= pnlData1.rowDataCount;
+                    if (cursor.Index < 0) cursor.Index = 0;
+                    pnlData1.Invalidate();
+                    break;
+                case ShortCutKey.enmContent.ModeChange:
+                    cursor.isInsMode = !cursor.isInsMode;
+                    pnlData1.Invalidate();
+                    break;
+                case ShortCutKey.enmContent.Num0:
+                case ShortCutKey.enmContent.Num1:
+                case ShortCutKey.enmContent.Num2:
+                case ShortCutKey.enmContent.Num3:
+                case ShortCutKey.enmContent.Num4:
+                case ShortCutKey.enmContent.Num5:
+                case ShortCutKey.enmContent.Num6:
+                case ShortCutKey.enmContent.Num7:
+                case ShortCutKey.enmContent.Num8:
+                case ShortCutKey.enmContent.Num9:
+                case ShortCutKey.enmContent.NumA:
+                case ShortCutKey.enmContent.NumB:
+                case ShortCutKey.enmContent.NumC:
+                case ShortCutKey.enmContent.NumD:
+                case ShortCutKey.enmContent.NumE:
+                case ShortCutKey.enmContent.NumF:
+                    int n = (int)info.func - (int)ShortCutKey.enmContent.Num0;
+                    
+                    // T.B.D. Insert実装時に考える
+                    if (cursor.Index >= pnlData1.Data.Length)
+                        break;
+
+                    cursor.Editting = true;
+                    if (pnlData1.Data.Length <= cursor.Index)
+                        cursor.OldValue = 0;
+                    else
+                        cursor.OldValue = pnlData1.Data[cursor.Index];
+                    pnlData1.Data[cursor.Index] = (byte)n;
+                    pnlData1.Invalidate();
+                    break;
+                case ShortCutKey.enmContent.GT:
+                    SetSpecialCode(0x80, pnlData1.Data[cursor.Index]);
+                    break;
+
+                case ShortCutKey.enmContent.Vl:
+                    SetSpecialCode(0x81, pnlData1.Data[cursor.Index]);
+                    break;
+
+                case ShortCutKey.enmContent.SS:
+                    SetSpecialCode(0x84, pnlData1.Data[cursor.Index]);
+                    break;
+            }
+        }
+
+        private void ExecuteShortcutEditting(ShortCutKeyInfo info)
+        {
+            switch (info.func)
+            {
+                case ShortCutKey.enmContent.H:
+                    if (pnlData1.Data[cursor.Index] == WaitCHCS)
+                    {
+                        cursor.Editting = false;
+                        SetSpecialCode(0x82, cursor.OldValue);
+                    }
+                    else
+                    {
+                        pnlData1.Data[cursor.Index] = cursor.OldValue;
+
+                        WinApi.Beep();
+                        pnlData1.Invalidate();
+
+                        return;
+                    }
+                    break;
+                case ShortCutKey.enmContent.SS:
+                    if (pnlData1.Data[cursor.Index] == WaitCHCS)
+                    {
+                        cursor.Editting = false;
+                        SetSpecialCode(0x83, cursor.OldValue);
+                    }
+                    else
+                    {
+                        pnlData1.Data[cursor.Index] = cursor.OldValue;
+
+                        WinApi.Beep();
+                        pnlData1.Invalidate();
+
+                        return;
+                    }
+                    break;
+                case ShortCutKey.enmContent.Num0:
+                case ShortCutKey.enmContent.Num1:
+                case ShortCutKey.enmContent.Num2:
+                case ShortCutKey.enmContent.Num3:
+                case ShortCutKey.enmContent.Num4:
+                case ShortCutKey.enmContent.Num5:
+                case ShortCutKey.enmContent.Num6:
+                case ShortCutKey.enmContent.Num7:
+                case ShortCutKey.enmContent.Num8:
+                case ShortCutKey.enmContent.Num9:
+                case ShortCutKey.enmContent.NumA:
+                case ShortCutKey.enmContent.NumB:
+                case ShortCutKey.enmContent.NumC:
+                case ShortCutKey.enmContent.NumD:
+                case ShortCutKey.enmContent.NumE:
+                case ShortCutKey.enmContent.NumF:
+                    cursor.Editting = false;
+                    int n = (int)info.func - (int)ShortCutKey.enmContent.Num0;
+                    byte newValue = (byte)
+                    (
+                        (pnlData1.Data[cursor.Index] << 4)
+                        + n
+                    );
+                    
+                    if (newValue > 0x84)
+                    {
+                        pnlData1.Data[cursor.Index] = cursor.OldValue;
+
+                        WinApi.Beep();
+                        pnlData1.Invalidate();
+
+                        return;
+                    }
+
+                    UndoRedoManager.Execute(
+                        new SysExByteChangeCommand(
+                            pnlData1.Data,
+                            cursor,
+                            cursor.Index,
+                            cursor.OldValue,
+                            newValue,
+                            cursor.Index,
+                            cursor.Index+1));
+                    Debug.WriteLine(UndoRedoManager.GetDebugInfo());
+                    pnlData1.Invalidate();
+                    break;
+                default:
+                    pnlData1.Data[cursor.Index]
+                        = cursor.OldValue;
+
+                    cursor.Editting = false;
+
+                    WinApi.Beep();
+
+                    pnlData1.Invalidate();
+                    break;
+
+            }
+        }
+
+        private void SetSpecialCode(byte code, byte oldValue)
+        {
+            if (cursor.Index >= pnlData1.Data.Length)
+                return;
+
+            UndoRedoManager.Execute(
+                new SysExByteChangeCommand(
+                    pnlData1.Data,
+                    cursor,
+                    cursor.Index,
+                    oldValue,
+                    code,
+                    cursor.Index,
+                    cursor.Index + 1));
+
+            pnlData1.Invalidate();
+        }
+
+        private void DispStatus(string v)
+        {
+        }
     }
 }

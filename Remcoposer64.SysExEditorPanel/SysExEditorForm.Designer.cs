@@ -30,16 +30,22 @@
         {
             components = new System.ComponentModel.Container();
             TreeNode treeNode1 = new TreeNode("GM Reset");
+            SysExItem sysExItem1 = new SysExItem();
             TreeNode treeNode2 = new TreeNode("GS Reset");
+            SysExItem sysExItem2 = new SysExItem();
             TreeNode treeNode3 = new TreeNode("XG Reset");
+            SysExItem sysExItem3 = new SysExItem();
             TreeNode treeNode4 = new TreeNode("Reset", new TreeNode[] { treeNode1, treeNode2, treeNode3 });
             TreeNode treeNode5 = new TreeNode("Sample SysEx 1");
+            SysExItem sysExItem4 = new SysExItem();
             TreeNode treeNode6 = new TreeNode("Sample SysEx 2");
+            SysExItem sysExItem5 = new SysExItem();
             TreeNode treeNode7 = new TreeNode("Sample SysEx 3");
+            SysExItem sysExItem6 = new SysExItem();
             TreeNode treeNode8 = new TreeNode("Samples", new TreeNode[] { treeNode5, treeNode6, treeNode7 });
             TreeNode treeNode9 = new TreeNode("User SysEx");
+            SysExItem sysExItem7 = new SysExItem();
             TreeNode treeNode10 = new TreeNode("SysEx", new TreeNode[] { treeNode4, treeNode8, treeNode9 });
-            hexTextBox = new TextBox();
             label1 = new Label();
             button1 = new Button();
             splitContainer1 = new SplitContainer();
@@ -48,7 +54,10 @@
             addSysExToolStripMenuItem = new ToolStripMenuItem();
             deleteSysExToolStripMenuItem = new ToolStripMenuItem();
             setEventToolStripMenuItem = new ToolStripMenuItem();
-            label2 = new Label();
+            tbSysExName = new TextBox();
+            pnlData1 = new pnlData();
+            button6 = new Button();
+            button2 = new Button();
             button5 = new Button();
             button4 = new Button();
             button3 = new Button();
@@ -59,16 +68,6 @@
             splitContainer1.SuspendLayout();
             contextMenuStrip1.SuspendLayout();
             SuspendLayout();
-            // 
-            // hexTextBox
-            // 
-            hexTextBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            hexTextBox.Location = new Point(3, 32);
-            hexTextBox.Multiline = true;
-            hexTextBox.Name = "hexTextBox";
-            hexTextBox.Size = new Size(360, 253);
-            hexTextBox.TabIndex = 0;
-            hexTextBox.Text = "F0 00 00 00 7F";
             // 
             // label1
             // 
@@ -102,8 +101,10 @@
             // 
             // splitContainer1.Panel2
             // 
-            splitContainer1.Panel2.Controls.Add(label2);
-            splitContainer1.Panel2.Controls.Add(hexTextBox);
+            splitContainer1.Panel2.Controls.Add(tbSysExName);
+            splitContainer1.Panel2.Controls.Add(pnlData1);
+            splitContainer1.Panel2.Controls.Add(button6);
+            splitContainer1.Panel2.Controls.Add(button2);
             splitContainer1.Panel2.Controls.Add(button5);
             splitContainer1.Panel2.Controls.Add(button4);
             splitContainer1.Panel2.Controls.Add(button3);
@@ -121,36 +122,32 @@
             treeView1.Location = new Point(3, 3);
             treeView1.Name = "treeView1";
             treeNode1.Name = "ノード4";
+            treeNode1.Tag = sysExItem1;
             treeNode1.Text = "GM Reset";
             treeNode2.Name = "ノード5";
+            treeNode2.Tag = sysExItem2;
             treeNode2.Text = "GS Reset";
             treeNode3.Name = "ノード6";
+            treeNode3.Tag = sysExItem3;
             treeNode3.Text = "XG Reset";
             treeNode4.Name = "ノード1";
             treeNode4.Text = "Reset";
             treeNode5.Name = "ノード7";
+            treeNode5.Tag = sysExItem4;
             treeNode5.Text = "Sample SysEx 1";
             treeNode6.Name = "ノード8";
+            treeNode6.Tag = sysExItem5;
             treeNode6.Text = "Sample SysEx 2";
             treeNode7.Name = "ノード9";
+            treeNode7.Tag = sysExItem6;
             treeNode7.Text = "Sample SysEx 3";
             treeNode8.Name = "ノード2";
             treeNode8.Text = "Samples";
             treeNode9.Name = "ノード3";
+            treeNode9.Tag = sysExItem7;
             treeNode9.Text = "User SysEx";
             treeNode10.Name = "ノード0";
             treeNode10.Text = "SysEx";
-
-            treeNode1.Tag = new SysExItem { Name = "GM Reset", HexString = "F0 7E 7F 09 01 F7" };
-            treeNode2.Tag = new SysExItem { Name = "GS Reset", HexString = "F0 41 00 42 12 40 00 7F 00 41 F7" };
-            treeNode3.Tag = new SysExItem { Name = "XG Reset", HexString = "F0 43 10 4C 00 00 7E 00 F7" };
-
-            treeNode5.Tag = new SysExItem { Name = "Sample SysEx 1", HexString = "F0 00 00 00 7F" };
-            treeNode6.Tag = new SysExItem { Name = "Sample SysEx 2", HexString = "F0 00 00 00 01" };
-            treeNode7.Tag = new SysExItem { Name = "Sample SysEx 3", HexString = "F0 00 00 00 02" };
-
-            treeNode9.Tag = new SysExItem { Name = "User SysEx", HexString = "" };
-
             treeView1.Nodes.AddRange(new TreeNode[] { treeNode10 });
             treeView1.Size = new Size(167, 324);
             treeView1.TabIndex = 5;
@@ -162,73 +159,100 @@
             // 
             contextMenuStrip1.Items.AddRange(new ToolStripItem[] { addSysExToolStripMenuItem, deleteSysExToolStripMenuItem, setEventToolStripMenuItem });
             contextMenuStrip1.Name = "contextMenuStrip1";
-            contextMenuStrip1.Size = new Size(181, 92);
+            contextMenuStrip1.Size = new Size(140, 70);
             contextMenuStrip1.Opening += contextMenuStrip1_Opening;
             // 
             // addSysExToolStripMenuItem
             // 
             addSysExToolStripMenuItem.Name = "addSysExToolStripMenuItem";
-            addSysExToolStripMenuItem.Size = new Size(180, 22);
+            addSysExToolStripMenuItem.Size = new Size(139, 22);
             addSysExToolStripMenuItem.Text = "Add SysEx";
             addSysExToolStripMenuItem.Click += OnAddSysEx;
             // 
             // deleteSysExToolStripMenuItem
             // 
             deleteSysExToolStripMenuItem.Name = "deleteSysExToolStripMenuItem";
-            deleteSysExToolStripMenuItem.Size = new Size(180, 22);
+            deleteSysExToolStripMenuItem.Size = new Size(139, 22);
             deleteSysExToolStripMenuItem.Text = "Delete SysEx";
             deleteSysExToolStripMenuItem.Click += OnDeleteSysEx;
             // 
             // setEventToolStripMenuItem
             // 
             setEventToolStripMenuItem.Name = "setEventToolStripMenuItem";
-            setEventToolStripMenuItem.Size = new Size(180, 22);
+            setEventToolStripMenuItem.Size = new Size(139, 22);
             setEventToolStripMenuItem.Text = "Set event";
             setEventToolStripMenuItem.Click += OnSetEvent;
             // 
-            // label2
+            // tbSysExName
             // 
-            label2.AutoSize = true;
-            label2.Location = new Point(85, 6);
-            label2.Name = "label2";
-            label2.Size = new Size(86, 15);
-            label2.TabIndex = 5;
-            label2.Text = "Sample SysEx 1";
+            tbSysExName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            tbSysExName.Location = new Point(85, 3);
+            tbSysExName.Name = "tbSysExName";
+            tbSysExName.Size = new Size(269, 23);
+            tbSysExName.TabIndex = 7;
+            // 
+            // pnlData1
+            // 
+            pnlData1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pnlData1.Location = new Point(3, 32);
+            pnlData1.Name = "pnlData1";
+            pnlData1.Size = new Size(360, 268);
+            pnlData1.TabIndex = 6;
+            // 
+            // button6
+            // 
+            button6.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            button6.Location = new Point(118, 335);
+            button6.Name = "button6";
+            button6.Size = new Size(109, 23);
+            button6.TabIndex = 4;
+            button6.Text = "K:CHannel value";
+            button6.UseVisualStyleBackColor = true;
+            // 
+            // button2
+            // 
+            button2.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            button2.Location = new Point(3, 335);
+            button2.Name = "button2";
+            button2.Size = new Size(109, 23);
+            button2.TabIndex = 4;
+            button2.Text = "J:VeLpcity value";
+            button2.UseVisualStyleBackColor = true;
             // 
             // button5
             // 
             button5.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button5.Location = new Point(233, 288);
+            button5.Location = new Point(233, 306);
             button5.Name = "button5";
             button5.Size = new Size(109, 23);
             button5.TabIndex = 4;
-            button5.Text = "Check sum Value";
+            button5.Text = "I:Gate Time value";
             button5.UseVisualStyleBackColor = true;
             // 
             // button4
             // 
             button4.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button4.Location = new Point(118, 288);
+            button4.Location = new Point(118, 306);
             button4.Name = "button4";
             button4.Size = new Size(109, 23);
             button4.TabIndex = 4;
-            button4.Text = "Check sum End";
+            button4.Text = "H:Set Sum";
             button4.UseVisualStyleBackColor = true;
             // 
             // button3
             // 
             button3.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button3.Location = new Point(3, 288);
+            button3.Location = new Point(3, 306);
             button3.Name = "button3";
             button3.Size = new Size(109, 23);
             button3.TabIndex = 4;
-            button3.Text = "Check sum Start";
+            button3.Text = "G:Clear Sum";
             button3.UseVisualStyleBackColor = true;
             // 
             // btnUpdate
             // 
             btnUpdate.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnUpdate.Location = new Point(3, 335);
+            btnUpdate.Location = new Point(233, 335);
             btnUpdate.Name = "btnUpdate";
             btnUpdate.Size = new Size(109, 23);
             btnUpdate.TabIndex = 4;
@@ -255,14 +279,11 @@
         }
 
         #endregion
-
-        private TextBox hexTextBox;
         private Label label1;
         private Button button1;
         private SplitContainer splitContainer1;
         private Button btnUpdate;
         private TreeView treeView1;
-        private Label label2;
         private Button button5;
         private Button button4;
         private Button button3;
@@ -270,5 +291,9 @@
         private ToolStripMenuItem addSysExToolStripMenuItem;
         private ToolStripMenuItem deleteSysExToolStripMenuItem;
         private ToolStripMenuItem setEventToolStripMenuItem;
+        private pnlData pnlData1;
+        private Button button6;
+        private Button button2;
+        private TextBox tbSysExName;
     }
 }
