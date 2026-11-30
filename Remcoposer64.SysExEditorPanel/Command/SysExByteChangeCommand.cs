@@ -1,10 +1,11 @@
 ﻿using Remcoposer64.UndoRedoManager;
+using System.Diagnostics;
 
 namespace Remcoposer64.SysExEditorPanel.Command
 {
     public class SysExByteChangeCommand : ICommand
     {
-        private byte[] data;
+        private pnlData panel;
         private int index;
         private byte oldValue;
         private byte newValue;
@@ -15,7 +16,7 @@ namespace Remcoposer64.SysExEditorPanel.Command
 
 
         public SysExByteChangeCommand(
-            byte[] data,
+             pnlData panel,
             CursorInfo cursor,
             int index,
             byte oldValue,
@@ -23,7 +24,7 @@ namespace Remcoposer64.SysExEditorPanel.Command
             int oldCursorIndex,
             int newCursorIndex)
         {
-            this.data = data;
+            this.panel = panel;
             this.cursor = cursor;
             this.index = index;
             this.oldValue = oldValue;
@@ -34,14 +35,15 @@ namespace Remcoposer64.SysExEditorPanel.Command
 
         public void Execute()
         {
-            data[index] = newValue;
+            panel.Data[index] = newValue;
             cursor.Index = newCursorIndex;
         }
 
         public void Unexecute()
         {
-            data[index] = oldValue;
+            panel.Data[index] = oldValue;
             cursor.Index = oldCursorIndex;
+            Debug.WriteLine("ByteChange Undo");
         }
     }
 }

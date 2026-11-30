@@ -126,6 +126,10 @@
     Right          | Cursor Right               | Right
     Up             | Cursor Up                  | Up 
     Down           | Cursor Down                | Down
+    SelectLeft     | Select Left                | Shift + Left
+    SelectRight    | Select Right               | Shift + Right
+    SelectUp       | Select Up                  | Shift + Up
+    SelectDown     | Select Down                | Shift + Down
     BackSpace      | BackSpace                  | Back
     ModeChange     | Ins <-> Upd mode change    | Insert
     DeleteEvent    | Delete Event               | Delete

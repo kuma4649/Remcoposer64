@@ -12,7 +12,25 @@ namespace Remcoposer64.SysExEditorPanel
         public Setting Setting { get; private set; } = null;
         public CursorInfo cursor { get; private set; } = null;
 
+        public int rowDataCount = 1;
         
+        private static Color[] fgs = [
+            // Special
+            Color.Black, Color.Black,   
+            // default
+            Color.Black, Color.WhiteSmoke,
+        ];
+
+        private static Color[] bgs = [
+            // Special
+            Color.Yellow, Color.Gray,   
+            // default
+            Color.Yellow, Color.Black,
+        ];
+
+        private static string[] val = ["GT", "Vl", "Ch", "CS", "SS"];
+
+
         private byte[] data = [];
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -117,38 +135,18 @@ namespace Remcoposer64.SysExEditorPanel
             base.Dispose(disposing);
         }
 
-        public int rowDataCount = 1;
 
         protected void Render()
         {
-            int cursorIndex = cursor.Index;
-
-            Point pos = new Point(0, 0);
-            Color fg = Color.Empty;
-            Color bg = Color.Empty;
+            Point pos = new(0, 0);
+            Color fg;
+            Color bg;
 
             graph.BackColor = Color.Black;
             graph.FillRectangle(0, 0, Width, Height);
 
             // ヘッダ
-            pos.X = 0;
-            pos.Y = 0;
-            fg = Color.LightGoldenrodYellow;
-            bg = Color.DarkBlue;
-            graph.DrawString("(H) :", ref pos, fg, bg);
-            pos.X = pxFontHeight * 5;
-            pos.Y = 0;
-            int i;
-            for (i = 0; i < 16; i++)
-            {
-                if (pos.X + pxFontHeight * 2 > Width)
-                {
-                    break;
-                }
-                graph.DrawString($"+{i:X1} ", ref pos, fg, bg);
-            }
-            rowDataCount = i;
-            graph.DrawLine(0, pxFontHeight - 1, Width, pxFontHeight - 1, fg);
+            DrawHeader();
 
             // アドレス , データ
             pos.X = 0;
@@ -156,75 +154,45 @@ namespace Remcoposer64.SysExEditorPanel
             int Adr = 0;
             if (Data != null)
             {
-                fg = Color.WhiteSmoke;
-                bg = Color.Black;
-                graph.DrawString($"{Adr:X4}:", ref pos, fg, bg);
+                DrawAddress(ref pos, Adr);
                 foreach (var d in Data)
                 {
                     if (pos.X + pxFontHeight * 2 > Width)
                     {
                         pos.X = 0;
                         pos.Y += pxFontHeight;
-                        fg = Color.WhiteSmoke;
-                        bg = Color.Black;
-                        graph.DrawString($"{Adr:X4}:", ref pos, fg, bg);
+                        DrawAddress(ref pos, Adr);
                     }
 
-                    bool cursorDisp = false;
-                    if (Adr == cursorIndex)
-                    {
-                        cursorDisp = true;
-                    }
+                    bool cursorDisp = (Adr == cursor.Index);
+
+                    bool selected =
+                        cursor.HasSelection
+                        && Adr >= cursor.SelectionMin
+                        && Adr <= cursor.SelectionMax;
 
                     int curX = pos.X - 2;
-                    string sd;
                     bool isIns = (cursorDisp && !cursor.isInsMode);
-                    switch (d)
+                    int c = (isIns ? 0 : 1) + ((d >= 0x80 && d <= 0x84) ? 0 : 2);
+                    fg = fgs[c];
+                    bg = bgs[c];
+
+                    if (selected)
                     {
-                        case 0x80:
-                            fg = isIns ? Color.Black : Color.Black;
-                            bg = isIns ? Color.Yellow : Color.Gray;
-                            //graph.DrawLine(pos.X - 1, pos.Y, pos.X - 1, pos.Y + pxFontHeight - 1, bg);
-                            sd = "GT";
-                            break;
-                        case 0x81:
-                            fg = isIns ? Color.Black : Color.Black;
-                            bg = isIns ? Color.Yellow : Color.Gray;
-                            //graph.DrawLine(pos.X - 1, pos.Y, pos.X - 1, pos.Y + pxFontHeight - 1, bg);
-                            sd = "Vl";
-                            break;
-                        case 0x82:
-                            fg = isIns ? Color.Black : Color.Black;
-                            bg = isIns ? Color.Yellow : Color.Gray;
-                            //graph.DrawLine(pos.X - 1, pos.Y, pos.X - 1, pos.Y + pxFontHeight - 1, bg);
-                            sd = "Ch";
-                            break;
-                        case 0x83:
-                            fg = isIns ? Color.Black : Color.Black;
-                            bg = isIns ? Color.Yellow : Color.Gray;
-                            //graph.DrawLine(pos.X - 1, pos.Y, pos.X - 1, pos.Y + pxFontHeight - 1, bg);
-                            sd = "CS";
-                            break;
-                        case 0x84:
-                            fg = isIns ? Color.Black : Color.Black;
-                            bg = isIns ? Color.Yellow : Color.Gray;
-                            //graph.DrawLine(pos.X - 1, pos.Y, pos.X - 1, pos.Y + pxFontHeight - 1, bg);
-                            sd = "SS";
-                            break;
-                        default:
-                            fg = isIns ? Color.Black : Color.WhiteSmoke;
-                            bg = isIns ? Color.Yellow : Color.Black;
-                            sd = (cursorDisp && cursor.Editting) ? $"{d:X1}_" : $"{d:X2}";
-                            break;
+                        fg = Color.Black;
+                        bg = Color.White;
                     }
 
+                    string sd;
+                    if (d >= 0x80 && d <= 0x84) sd = val[d - 0x80];
+                    else sd = (cursorDisp && cursor.Editting) ? $"{d:X1}_" : $"{d:X2}";
                     graph.DrawString(sd, ref pos, fg, bg);
 
                     if (cursorDisp && cursor.isInsMode)
                     {
                         bg = Color.Yellow;
                         graph.BackColor = bg;
-                        graph.FillRectangle( curX, pos.Y+pxFontHeight-3, pxFontHeight * 2 + 4, 3);
+                        graph.FillRectangle(curX, pos.Y + pxFontHeight - 3, pxFontHeight * 2 + 4, 3);
                     }
 
                     pos.X += pxFontHeight;
@@ -233,27 +201,54 @@ namespace Remcoposer64.SysExEditorPanel
             }
 
             // カーソル表示
-            if (cursorIndex == Data.Length)
+            if (cursor.Index == Data.Length)
             {
-                int cursorX = cursorIndex % rowDataCount;
-                int cursorY = cursorIndex / rowDataCount;
+                int cursorX = cursor.Index % rowDataCount;
+                int cursorY = cursor.Index / rowDataCount;
+                if (cursorX == 0)
+                {
+                    pos.X = 0;
+                    pos.Y = (cursorY+1)*pxFontHeight;
+                    DrawAddress(ref pos, Adr);
+                }
+                graph.BackColor = Color.Yellow;
+                pos.X = pxFontHeight * 5 + cursorX * pxFontHeight * 3 - 2;
+                int width = pxFontHeight * 2 + 4;
+
+                pos.Y = pxFontHeight + cursorY * pxFontHeight;
+                int height = pxFontHeight;
                 if (cursor.isInsMode)
                 {
-                    pos.X = pxFontHeight * 5 + cursorX * pxFontHeight * 3 - 2;
-                    pos.Y = pxFontHeight * 2 - 2 + cursorY * pxFontHeight;
-                    bg = Color.Yellow;
-                    graph.BackColor = bg;
-                    graph.FillRectangle(pos.X, pos.Y, pxFontHeight * 2 + 4, 3);
+                    pos.Y += pxFontHeight - 2;
+                    height = 3;
                 }
-                else
-                {
-                    pos.X = pxFontHeight * 5 + cursorX * pxFontHeight * 3 - 2;
-                    pos.Y = pxFontHeight * 1 + cursorY * pxFontHeight;
-                    bg = Color.Yellow;
-                    graph.BackColor = bg;
-                    graph.FillRectangle(pos.X, pos.Y, pxFontHeight * 2 + 4, pxFontHeight);
-                }
+                graph.FillRectangle(pos.X, pos.Y, width, height);
             }
+        }
+
+        private void DrawAddress(ref Point pos, int Adr)
+        {
+            Color fg = Color.WhiteSmoke;
+            Color bg = Color.Black;
+            graph.DrawString($"{Adr:X4}:", ref pos, fg, bg);
+        }
+
+        private void DrawHeader()
+        {
+            Point pos = new(0,0);
+            Color fg = Color.LightGoldenrodYellow;
+            Color bg = Color.DarkBlue;
+            graph.DrawString("(H) :", ref pos, fg, bg);
+            pos.X = pxFontHeight * 5;
+            pos.Y = 0;
+            int i;
+            for (i = 0; i < 16; i++)
+            {
+                if (pos.X + pxFontHeight * 2 > Width) break;
+                graph.DrawString($"+{i:X1} ", ref pos, fg, bg);
+            }
+            rowDataCount = i;
+            graph.DrawLine(0, pxFontHeight - 1, Width, pxFontHeight - 1, fg);
         }
 
     }

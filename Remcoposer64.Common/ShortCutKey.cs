@@ -89,6 +89,8 @@ namespace Remcoposer64.Common
             Vl=2030,
             SS=2040,
             H=2050,
+            SelectLeft = 2060,
+            SelectRight = 2070,
 
         };
 
