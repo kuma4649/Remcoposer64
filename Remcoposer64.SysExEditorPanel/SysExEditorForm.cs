@@ -128,6 +128,13 @@ namespace Remcoposer64.SysExEditorPanel
 
         protected override bool ProcessCmdKey(ref System.Windows.Forms.Message msg, System.Windows.Forms.Keys keyData)
         {
+            if (!pnlData1.Focused)
+            {
+                return base.ProcessCmdKey(
+                    ref msg,
+                    keyData);
+            }
+
             var info = Setting.shortcut.ProcessKey(ShortCutKey.enmCategory.SysExEditor, keyData);
             if (info != null)
             {
@@ -196,13 +203,50 @@ namespace Remcoposer64.SysExEditorPanel
         {
             switch (info.func)
             {
+                case ShortCutKey.enmContent.Cut:
+                    if (!DoCopy()) break;
+                    ExecuteShortcutNonEditting(new ShortCutKeyInfo { func = ShortCutKey.enmContent.DeleteEvent });
+                    break;
+                case ShortCutKey.enmContent.Copy:
+                    DoCopy();
+                    break;
+                case ShortCutKey.enmContent.Paste:
+
+                    string text =
+                        Clipboard.GetText();
+
+                    if (string.IsNullOrWhiteSpace(text))
+                        break;
+
+                    byte[] pdata;
+
+                    try
+                    {
+                        pdata =
+                            ParseClipboardText(text);
+                    }
+                    catch
+                    {
+                        WinApi.Beep();
+                        break;
+                    }
+
+                    UndoRedoManager.Execute(
+                        new SysExPasteCommand(
+                            pnlData1,
+                            cursor,
+                            pdata));
+
+                    pnlData1.Invalidate();
+
+                    break;
+
                 case ShortCutKey.enmContent.Undo:
                     UndoRedoManager.Undo();
                     cursor.Editting = false;
                     Debug.WriteLine(UndoRedoManager.GetDebugInfo());
                     pnlData1.Invalidate();
                     break;
-
                 case ShortCutKey.enmContent.Redo:
                     UndoRedoManager.Redo();
                     cursor.Editting = false;
@@ -235,7 +279,6 @@ namespace Remcoposer64.SysExEditorPanel
 
                     pnlData1.Invalidate();
                     break;
-
                 case ShortCutKey.enmContent.BackSpace:
                     if (cursor.Index <= 0)
                         break;
@@ -273,6 +316,7 @@ namespace Remcoposer64.SysExEditorPanel
                     if (cursor.Index < 0) cursor.Index = 0;
                     pnlData1.Invalidate();
                     break;
+
                 case ShortCutKey.enmContent.SelectRight:
                     if (cursor.SelectStart < 0) cursor.SelectStart = cursor.Index;
                     cursor.Index++;
@@ -301,10 +345,12 @@ namespace Remcoposer64.SysExEditorPanel
                     cursor.SelectEnd = cursor.Index;
                     pnlData1.Invalidate();
                     break;
+
                 case ShortCutKey.enmContent.ModeChange:
                     cursor.isInsMode = !cursor.isInsMode;
                     pnlData1.Invalidate();
                     break;
+
                 case ShortCutKey.enmContent.Num0:
                 case ShortCutKey.enmContent.Num1:
                 case ShortCutKey.enmContent.Num2:
@@ -367,14 +413,13 @@ namespace Remcoposer64.SysExEditorPanel
                 case ShortCutKey.enmContent.GT:
                     InsertOrReplaceSpecialCode(0x80);
                     break;
-
                 case ShortCutKey.enmContent.Vl:
                     InsertOrReplaceSpecialCode(0x81);
                     break;
-
                 case ShortCutKey.enmContent.SS:
                     InsertOrReplaceSpecialCode(0x84);
                     break;
+
             }
         }
 
@@ -650,7 +695,85 @@ namespace Remcoposer64.SysExEditorPanel
             pnlData1.Invalidate();
         }
 
+        private byte[] ParseClipboardText(string text)
+        {
+            List<byte> result = [];
 
+            foreach (string token in
+                text.Split(
+                    [' ', '\t', '\r', '\n'],
+                    StringSplitOptions.RemoveEmptyEntries))
+            {
+                switch (token.ToUpper())
+                {
+                    case "GT":
+                        result.Add(0x80);
+                        break;
+                    case "VL":
+                        result.Add(0x81);
+                        break;
+                    case "CH":
+                        result.Add(0x82);
+                        break;
+                    case "CS":
+                        result.Add(0x83);
+                        break;
+                    case "SS":
+                        result.Add(0x84);
+                        break;
+                    default:
+                        result.Add(
+                            Convert.ToByte(token, 16));
+                        break;
+                }
+            }
+
+            return result.ToArray();
+        }
+
+        private string ToClipboardToken(byte value)
+        {
+            return value switch
+            {
+                0x80 => "GT",
+                0x81 => "VL",
+                0x82 => "CH",
+                0x83 => "CS",
+                0x84 => "SS",
+                _ => $"{value:X2}"
+            };
+        }
+
+        private bool DoCopy()
+        {
+            if (!cursor.HasSelection)
+            {
+                if (cursor.Index >= pnlData1.Data.Length)
+                    return false;
+
+                Clipboard.SetText(
+                    ToClipboardToken(
+                        pnlData1.Data[cursor.Index]));
+
+                return true;
+            }
+
+            var data =
+                pnlData1.Data
+                    .Skip(cursor.SelectionMin)
+                    .Take(
+                        cursor.SelectionMax
+                        - cursor.SelectionMin
+                        + 1);
+
+            Clipboard.SetText(
+                string.Join(
+                    " ",
+                    data.Select(
+                        a => ToClipboardToken(a))));
+
+            return true;
+        }
 
         private void DispStatus(string v)
         {

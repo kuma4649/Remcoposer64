@@ -62,11 +62,18 @@
             button4 = new Button();
             button3 = new Button();
             btnUpdate = new Button();
+            toolStripContainer1 = new ToolStripContainer();
+            statusStrip1 = new StatusStrip();
+            tsslStatus = new ToolStripStatusLabel();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
             splitContainer1.Panel2.SuspendLayout();
             splitContainer1.SuspendLayout();
             contextMenuStrip1.SuspendLayout();
+            toolStripContainer1.BottomToolStripPanel.SuspendLayout();
+            toolStripContainer1.ContentPanel.SuspendLayout();
+            toolStripContainer1.SuspendLayout();
+            statusStrip1.SuspendLayout();
             SuspendLayout();
             // 
             // label1
@@ -75,16 +82,16 @@
             label1.Location = new Point(3, 6);
             label1.Name = "label1";
             label1.Size = new Size(76, 15);
-            label1.TabIndex = 2;
+            label1.TabIndex = 0;
             label1.Text = "SysEx Name :";
             // 
             // button1
             // 
             button1.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button1.Location = new Point(5, 335);
+            button1.Location = new Point(5, 288);
             button1.Name = "button1";
             button1.Size = new Size(75, 23);
-            button1.TabIndex = 4;
+            button1.TabIndex = 1;
             button1.Text = "Set event";
             button1.UseVisualStyleBackColor = true;
             // 
@@ -110,9 +117,9 @@
             splitContainer1.Panel2.Controls.Add(button3);
             splitContainer1.Panel2.Controls.Add(btnUpdate);
             splitContainer1.Panel2.Controls.Add(label1);
-            splitContainer1.Size = new Size(544, 361);
+            splitContainer1.Size = new Size(544, 314);
             splitContainer1.SplitterDistance = 174;
-            splitContainer1.TabIndex = 5;
+            splitContainer1.TabIndex = 0;
             // 
             // treeView1
             // 
@@ -149,8 +156,8 @@
             treeNode10.Name = "ノード0";
             treeNode10.Text = "SysEx";
             treeView1.Nodes.AddRange(new TreeNode[] { treeNode10 });
-            treeView1.Size = new Size(167, 324);
-            treeView1.TabIndex = 5;
+            treeView1.Size = new Size(167, 277);
+            treeView1.TabIndex = 0;
             treeView1.AfterLabelEdit += treeView1_AfterLabelEdit;
             treeView1.AfterSelect += treeView1_AfterSelect;
             treeView1.NodeMouseClick += treeView1_NodeMouseClick;
@@ -189,50 +196,50 @@
             tbSysExName.Location = new Point(85, 3);
             tbSysExName.Name = "tbSysExName";
             tbSysExName.Size = new Size(269, 23);
-            tbSysExName.TabIndex = 7;
+            tbSysExName.TabIndex = 1;
             // 
             // pnlData1
             // 
             pnlData1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pnlData1.Location = new Point(3, 32);
             pnlData1.Name = "pnlData1";
-            pnlData1.Size = new Size(360, 268);
-            pnlData1.TabIndex = 6;
+            pnlData1.Size = new Size(360, 221);
+            pnlData1.TabIndex = 2;
             // 
             // button6
             // 
             button6.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button6.Location = new Point(118, 335);
+            button6.Location = new Point(118, 288);
             button6.Name = "button6";
             button6.Size = new Size(109, 23);
-            button6.TabIndex = 4;
+            button6.TabIndex = 7;
             button6.Text = "K:CHannel value";
             button6.UseVisualStyleBackColor = true;
             // 
             // button2
             // 
             button2.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button2.Location = new Point(3, 335);
+            button2.Location = new Point(3, 288);
             button2.Name = "button2";
             button2.Size = new Size(109, 23);
-            button2.TabIndex = 4;
+            button2.TabIndex = 6;
             button2.Text = "J:VeLpcity value";
             button2.UseVisualStyleBackColor = true;
             // 
             // button5
             // 
             button5.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button5.Location = new Point(233, 306);
+            button5.Location = new Point(233, 259);
             button5.Name = "button5";
             button5.Size = new Size(109, 23);
-            button5.TabIndex = 4;
+            button5.TabIndex = 5;
             button5.Text = "I:Gate Time value";
             button5.UseVisualStyleBackColor = true;
             // 
             // button4
             // 
             button4.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button4.Location = new Point(118, 306);
+            button4.Location = new Point(118, 259);
             button4.Name = "button4";
             button4.Size = new Size(109, 23);
             button4.TabIndex = 4;
@@ -242,30 +249,63 @@
             // button3
             // 
             button3.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button3.Location = new Point(3, 306);
+            button3.Location = new Point(3, 259);
             button3.Name = "button3";
             button3.Size = new Size(109, 23);
-            button3.TabIndex = 4;
+            button3.TabIndex = 3;
             button3.Text = "G:Clear Sum";
             button3.UseVisualStyleBackColor = true;
             // 
             // btnUpdate
             // 
             btnUpdate.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnUpdate.Location = new Point(233, 335);
+            btnUpdate.Location = new Point(233, 288);
             btnUpdate.Name = "btnUpdate";
             btnUpdate.Size = new Size(109, 23);
-            btnUpdate.TabIndex = 4;
+            btnUpdate.TabIndex = 8;
             btnUpdate.Text = "Update SysEx";
             btnUpdate.UseVisualStyleBackColor = true;
             btnUpdate.Click += btnUpdate_Click;
+            // 
+            // toolStripContainer1
+            // 
+            // 
+            // toolStripContainer1.BottomToolStripPanel
+            // 
+            toolStripContainer1.BottomToolStripPanel.Controls.Add(statusStrip1);
+            // 
+            // toolStripContainer1.ContentPanel
+            // 
+            toolStripContainer1.ContentPanel.Controls.Add(splitContainer1);
+            toolStripContainer1.ContentPanel.Size = new Size(544, 314);
+            toolStripContainer1.Dock = DockStyle.Fill;
+            toolStripContainer1.Location = new Point(0, 0);
+            toolStripContainer1.Name = "toolStripContainer1";
+            toolStripContainer1.Size = new Size(544, 361);
+            toolStripContainer1.TabIndex = 0;
+            toolStripContainer1.Text = "toolStripContainer1";
+            // 
+            // statusStrip1
+            // 
+            statusStrip1.Dock = DockStyle.None;
+            statusStrip1.Items.AddRange(new ToolStripItem[] { tsslStatus });
+            statusStrip1.Location = new Point(0, 0);
+            statusStrip1.Name = "statusStrip1";
+            statusStrip1.Size = new Size(544, 22);
+            statusStrip1.TabIndex = 0;
+            // 
+            // tsslStatus
+            // 
+            tsslStatus.Name = "tsslStatus";
+            tsslStatus.Size = new Size(39, 17);
+            tsslStatus.Text = "Ready";
             // 
             // SysExEditorForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(544, 361);
-            Controls.Add(splitContainer1);
+            Controls.Add(toolStripContainer1);
             MinimumSize = new Size(560, 400);
             Name = "SysExEditorForm";
             Text = "SysEx Editor";
@@ -275,6 +315,13 @@
             ((System.ComponentModel.ISupportInitialize)splitContainer1).EndInit();
             splitContainer1.ResumeLayout(false);
             contextMenuStrip1.ResumeLayout(false);
+            toolStripContainer1.BottomToolStripPanel.ResumeLayout(false);
+            toolStripContainer1.BottomToolStripPanel.PerformLayout();
+            toolStripContainer1.ContentPanel.ResumeLayout(false);
+            toolStripContainer1.ResumeLayout(false);
+            toolStripContainer1.PerformLayout();
+            statusStrip1.ResumeLayout(false);
+            statusStrip1.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -295,5 +342,8 @@
         private Button button6;
         private Button button2;
         private TextBox tbSysExName;
+        private ToolStripContainer toolStripContainer1;
+        private StatusStrip statusStrip1;
+        private ToolStripStatusLabel tsslStatus;
     }
 }

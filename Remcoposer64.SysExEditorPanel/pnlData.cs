@@ -6,6 +6,8 @@ namespace Remcoposer64.SysExEditorPanel
 {
     public class pnlData : Panel
     {
+        private bool mouseSelecting;
+
         protected IGraph graph;
         protected int pxFontHeight { get; private set; }
 
@@ -13,7 +15,7 @@ namespace Remcoposer64.SysExEditorPanel
         public CursorInfo cursor { get; private set; } = null;
 
         public int rowDataCount = 1;
-        
+
         private static Color[] fgs = [
             // Special
             Color.Black, Color.Black,   
@@ -208,7 +210,7 @@ namespace Remcoposer64.SysExEditorPanel
                 if (cursorX == 0)
                 {
                     pos.X = 0;
-                    pos.Y = (cursorY+1)*pxFontHeight;
+                    pos.Y = (cursorY + 1) * pxFontHeight;
                     DrawAddress(ref pos, Adr);
                 }
                 graph.BackColor = Color.Yellow;
@@ -235,7 +237,7 @@ namespace Remcoposer64.SysExEditorPanel
 
         private void DrawHeader()
         {
-            Point pos = new(0,0);
+            Point pos = new(0, 0);
             Color fg = Color.LightGoldenrodYellow;
             Color bg = Color.DarkBlue;
             graph.DrawString("(H) :", ref pos, fg, bg);
@@ -251,5 +253,93 @@ namespace Remcoposer64.SysExEditorPanel
             graph.DrawLine(0, pxFontHeight - 1, Width, pxFontHeight - 1, fg);
         }
 
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            Focus();
+
+            base.OnMouseDown(e);
+
+            mouseSelecting = true;
+
+            int index =
+                GetIndexFromPoint(
+                    e.Location);
+
+            cursor.Index = index;
+
+            cursor.SelectStart = index;
+            cursor.SelectEnd = index;
+
+            Invalidate();
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+
+            if (!mouseSelecting)
+                return;
+
+            int index =
+                GetIndexFromPoint(
+                    e.Location);
+
+            cursor.Index = index;
+            cursor.SelectEnd = index;
+
+            Invalidate();
+        }
+
+        protected override void OnMouseUp(    MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+
+            mouseSelecting = false;
+
+            if (cursor.SelectStart
+                == cursor.SelectEnd)
+            {
+                cursor.ClearSelection();
+            }
+
+            Invalidate();
+        }
+
+        private int GetIndexFromPoint(Point p)
+        {
+            // ヘッダ除外
+            if (p.Y < pxFontHeight)
+                return 0;
+
+            int row =
+                (p.Y - pxFontHeight)
+                / pxFontHeight;
+
+            int x =
+                p.X - pxFontHeight * 5;
+
+            if (x < 0)
+                return Math.Min(
+                    row * rowDataCount,
+                    Data.Length);
+
+            int column =
+                x / (pxFontHeight * 3);
+
+            if (column < 0)
+                column = 0;
+
+            if (column > rowDataCount)
+                column = rowDataCount;
+
+            int index =
+                row * rowDataCount
+                + column;
+
+            return Math.Min(
+                index,
+                Data.Length);
+        }
     }
 }
