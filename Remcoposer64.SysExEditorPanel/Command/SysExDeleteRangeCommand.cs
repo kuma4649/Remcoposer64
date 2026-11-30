@@ -26,15 +26,18 @@ namespace Remcoposer64.SysExEditorPanel.Command
             this.cursor = cursor;
 
             this.start = start;
-            this.end = end;
+            this.end =
+                Math.Min(
+                    end,
+                    panel.Data.Length - 1);
 
             oldData = (byte[])panel.Data.Clone();
 
             var lst = panel.Data.ToList();
 
             lst.RemoveRange(
-                start,
-                end - start + 1);
+                this.start,
+                this.end - this.start + 1);
 
             newData = lst.ToArray();
         }

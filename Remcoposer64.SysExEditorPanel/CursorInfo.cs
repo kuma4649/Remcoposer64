@@ -33,5 +33,12 @@ namespace Remcoposer64.SysExEditorPanel
             SelectStart = -1;
             SelectEnd = -1;
         }
+
+        //public int DataSelectionMax(byte[] data)
+        //{
+        //    return Math.Min(
+        //        SelectionMax,
+        //        data.Length - 1);
+        //}
     }
 }
