@@ -50,6 +50,10 @@ namespace Remcoposer64.SysExEditorPanel
             graph != null
             && Setting != null;
 
+
+        public event EventHandler<SysExChangeValueArgs> ChangeValue;
+
+
         public pnlData()
         {
             SetStyle(

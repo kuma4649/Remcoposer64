@@ -1,4 +1,6 @@
-﻿namespace Remcoposer64.SysExEditorPanel
+﻿using Remcoposer64.Common;
+
+namespace Remcoposer64.SysExEditorPanel
 {
     partial class SysExEditorForm
     {
@@ -47,7 +49,7 @@
             SysExItem sysExItem7 = new SysExItem();
             TreeNode treeNode10 = new TreeNode("SysEx", new TreeNode[] { treeNode4, treeNode8, treeNode9 });
             label1 = new Label();
-            button1 = new Button();
+            btnSetEvent = new Button();
             splitContainer1 = new SplitContainer();
             treeView1 = new TreeView();
             contextMenuStrip1 = new ContextMenuStrip(components);
@@ -56,11 +58,11 @@
             setEventToolStripMenuItem = new ToolStripMenuItem();
             tbSysExName = new TextBox();
             pnlData1 = new pnlData();
-            button6 = new Button();
-            button2 = new Button();
-            button5 = new Button();
-            button4 = new Button();
-            button3 = new Button();
+            btnCH = new Button();
+            btnVL = new Button();
+            btnGT = new Button();
+            btnSS = new Button();
+            btnCS = new Button();
             btnUpdate = new Button();
             toolStripContainer1 = new ToolStripContainer();
             statusStrip1 = new StatusStrip();
@@ -85,15 +87,16 @@
             label1.TabIndex = 0;
             label1.Text = "SysEx Name :";
             // 
-            // button1
+            // btnSetEvent
             // 
-            button1.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button1.Location = new Point(5, 288);
-            button1.Name = "button1";
-            button1.Size = new Size(75, 23);
-            button1.TabIndex = 1;
-            button1.Text = "Set event";
-            button1.UseVisualStyleBackColor = true;
+            btnSetEvent.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnSetEvent.Location = new Point(5, 288);
+            btnSetEvent.Name = "btnSetEvent";
+            btnSetEvent.Size = new Size(75, 23);
+            btnSetEvent.TabIndex = 1;
+            btnSetEvent.Text = "Set event";
+            btnSetEvent.UseVisualStyleBackColor = true;
+            btnSetEvent.Click += btnSetEvent_Click;
             // 
             // splitContainer1
             // 
@@ -104,18 +107,18 @@
             // splitContainer1.Panel1
             // 
             splitContainer1.Panel1.Controls.Add(treeView1);
-            splitContainer1.Panel1.Controls.Add(button1);
+            splitContainer1.Panel1.Controls.Add(btnSetEvent);
+            splitContainer1.Panel1.Controls.Add(btnUpdate);
             // 
             // splitContainer1.Panel2
             // 
             splitContainer1.Panel2.Controls.Add(tbSysExName);
             splitContainer1.Panel2.Controls.Add(pnlData1);
-            splitContainer1.Panel2.Controls.Add(button6);
-            splitContainer1.Panel2.Controls.Add(button2);
-            splitContainer1.Panel2.Controls.Add(button5);
-            splitContainer1.Panel2.Controls.Add(button4);
-            splitContainer1.Panel2.Controls.Add(button3);
-            splitContainer1.Panel2.Controls.Add(btnUpdate);
+            splitContainer1.Panel2.Controls.Add(btnCH);
+            splitContainer1.Panel2.Controls.Add(btnVL);
+            splitContainer1.Panel2.Controls.Add(btnGT);
+            splitContainer1.Panel2.Controls.Add(btnSS);
+            splitContainer1.Panel2.Controls.Add(btnCS);
             splitContainer1.Panel2.Controls.Add(label1);
             splitContainer1.Size = new Size(544, 314);
             splitContainer1.SplitterDistance = 174;
@@ -129,36 +132,51 @@
             treeView1.Location = new Point(3, 3);
             treeView1.Name = "treeView1";
             treeNode1.Name = "ノード4";
+            sysExItem1.HexString = "";
+            sysExItem1.Name = "";
             treeNode1.Tag = sysExItem1;
             treeNode1.Text = "GM Reset";
             treeNode2.Name = "ノード5";
+            sysExItem2.HexString = "";
+            sysExItem2.Name = "";
             treeNode2.Tag = sysExItem2;
             treeNode2.Text = "GS Reset";
             treeNode3.Name = "ノード6";
+            sysExItem3.HexString = "";
+            sysExItem3.Name = "";
             treeNode3.Tag = sysExItem3;
             treeNode3.Text = "XG Reset";
             treeNode4.Name = "ノード1";
             treeNode4.Text = "Reset";
             treeNode5.Name = "ノード7";
+            sysExItem4.HexString = "";
+            sysExItem4.Name = "";
             treeNode5.Tag = sysExItem4;
             treeNode5.Text = "Sample SysEx 1";
             treeNode6.Name = "ノード8";
+            sysExItem5.HexString = "";
+            sysExItem5.Name = "";
             treeNode6.Tag = sysExItem5;
             treeNode6.Text = "Sample SysEx 2";
             treeNode7.Name = "ノード9";
+            sysExItem6.HexString = "";
+            sysExItem6.Name = "";
             treeNode7.Tag = sysExItem6;
             treeNode7.Text = "Sample SysEx 3";
             treeNode8.Name = "ノード2";
             treeNode8.Text = "Samples";
             treeNode9.Name = "ノード3";
+            sysExItem7.HexString = "";
+            sysExItem7.Name = "";
             treeNode9.Tag = sysExItem7;
             treeNode9.Text = "User SysEx";
             treeNode10.Name = "ノード0";
             treeNode10.Text = "SysEx";
             treeView1.Nodes.AddRange(new TreeNode[] { treeNode10 });
-            treeView1.Size = new Size(167, 277);
+            treeView1.Size = new Size(167, 250);
             treeView1.TabIndex = 0;
             treeView1.AfterLabelEdit += treeView1_AfterLabelEdit;
+            treeView1.BeforeSelect += treeView1_BeforeSelect;
             treeView1.AfterSelect += treeView1_AfterSelect;
             treeView1.NodeMouseClick += treeView1_NodeMouseClick;
             // 
@@ -207,62 +225,67 @@
             pnlData1.TabIndex = 2;
             pnlData1.TabStop = true;
             // 
-            // button6
+            // btnCH
             // 
-            button6.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button6.Location = new Point(118, 288);
-            button6.Name = "button6";
-            button6.Size = new Size(109, 23);
-            button6.TabIndex = 7;
-            button6.Text = "K:CHannel value";
-            button6.UseVisualStyleBackColor = true;
+            btnCH.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnCH.Location = new Point(118, 288);
+            btnCH.Name = "btnCH";
+            btnCH.Size = new Size(109, 23);
+            btnCH.TabIndex = 7;
+            btnCH.Text = "CHannel value";
+            btnCH.UseVisualStyleBackColor = true;
+            btnCH.Click += btnCH_Click;
             // 
-            // button2
+            // btnVL
             // 
-            button2.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button2.Location = new Point(3, 288);
-            button2.Name = "button2";
-            button2.Size = new Size(109, 23);
-            button2.TabIndex = 6;
-            button2.Text = "J:VeLpcity value";
-            button2.UseVisualStyleBackColor = true;
+            btnVL.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnVL.Location = new Point(3, 288);
+            btnVL.Name = "btnVL";
+            btnVL.Size = new Size(109, 23);
+            btnVL.TabIndex = 6;
+            btnVL.Text = "VeLpcity value";
+            btnVL.UseVisualStyleBackColor = true;
+            btnVL.Click += btnVL_Click;
             // 
-            // button5
+            // btnGT
             // 
-            button5.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button5.Location = new Point(233, 259);
-            button5.Name = "button5";
-            button5.Size = new Size(109, 23);
-            button5.TabIndex = 5;
-            button5.Text = "I:Gate Time value";
-            button5.UseVisualStyleBackColor = true;
+            btnGT.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnGT.Location = new Point(233, 259);
+            btnGT.Name = "btnGT";
+            btnGT.Size = new Size(109, 23);
+            btnGT.TabIndex = 5;
+            btnGT.Text = "Gate Time value";
+            btnGT.UseVisualStyleBackColor = true;
+            btnGT.Click += btnGT_Click;
             // 
-            // button4
+            // btnSS
             // 
-            button4.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button4.Location = new Point(118, 259);
-            button4.Name = "button4";
-            button4.Size = new Size(109, 23);
-            button4.TabIndex = 4;
-            button4.Text = "H:Set Sum";
-            button4.UseVisualStyleBackColor = true;
+            btnSS.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnSS.Location = new Point(118, 259);
+            btnSS.Name = "btnSS";
+            btnSS.Size = new Size(109, 23);
+            btnSS.TabIndex = 4;
+            btnSS.Text = "Set Sum";
+            btnSS.UseVisualStyleBackColor = true;
+            btnSS.Click += btnSS_Click;
             // 
-            // button3
+            // btnCS
             // 
-            button3.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            button3.Location = new Point(3, 259);
-            button3.Name = "button3";
-            button3.Size = new Size(109, 23);
-            button3.TabIndex = 3;
-            button3.Text = "G:Clear Sum";
-            button3.UseVisualStyleBackColor = true;
+            btnCS.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnCS.Location = new Point(3, 259);
+            btnCS.Name = "btnCS";
+            btnCS.Size = new Size(109, 23);
+            btnCS.TabIndex = 3;
+            btnCS.Text = "Clear Sum";
+            btnCS.UseVisualStyleBackColor = true;
+            btnCS.Click += btnCS_Click;
             // 
             // btnUpdate
             // 
             btnUpdate.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnUpdate.Location = new Point(233, 288);
+            btnUpdate.Location = new Point(3, 259);
             btnUpdate.Name = "btnUpdate";
-            btnUpdate.Size = new Size(109, 23);
+            btnUpdate.Size = new Size(96, 23);
             btnUpdate.TabIndex = 8;
             btnUpdate.Text = "Update SysEx";
             btnUpdate.UseVisualStyleBackColor = true;
@@ -328,20 +351,20 @@
 
         #endregion
         private Label label1;
-        private Button button1;
+        private Button btnSetEvent;
         private SplitContainer splitContainer1;
         private Button btnUpdate;
         private TreeView treeView1;
-        private Button button5;
-        private Button button4;
-        private Button button3;
+        private Button btnGT;
+        private Button btnSS;
+        private Button btnCS;
         private ContextMenuStrip contextMenuStrip1;
         private ToolStripMenuItem addSysExToolStripMenuItem;
         private ToolStripMenuItem deleteSysExToolStripMenuItem;
         private ToolStripMenuItem setEventToolStripMenuItem;
         private pnlData pnlData1;
-        private Button button6;
-        private Button button2;
+        private Button btnCH;
+        private Button btnVL;
         private TextBox tbSysExName;
         private ToolStripContainer toolStripContainer1;
         private StatusStrip statusStrip1;

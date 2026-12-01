@@ -15,6 +15,8 @@ namespace Remcoposer64.Common
         public MidiOut midiOut { get; set; } = new();
         public MidiIn midiIn { get; set; } = new();
         public ShortCutKey shortcut { get; set; } = new();
+        public SysExFolder SysEx { get; set; }
+
         public UI ui = new();
 
         public Setting.Common common = new();
@@ -50,6 +52,7 @@ namespace Remcoposer64.Common
             setting.shortcut = this.shortcut.Copy();
             setting.ui = this.ui.Copy();
             setting.common = this.common.Copy();
+            setting.SysEx = this.SysEx.Copy();
 
             return setting;
         }
