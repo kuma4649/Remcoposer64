@@ -56,6 +56,7 @@ namespace Remcoposer64.SysExEditorPanel
             addSysExToolStripMenuItem = new ToolStripMenuItem();
             deleteSysExToolStripMenuItem = new ToolStripMenuItem();
             setEventToolStripMenuItem = new ToolStripMenuItem();
+            btnUpdate = new Button();
             tbSysExName = new TextBox();
             pnlData1 = new pnlData();
             btnCH = new Button();
@@ -63,7 +64,6 @@ namespace Remcoposer64.SysExEditorPanel
             btnGT = new Button();
             btnSS = new Button();
             btnCS = new Button();
-            btnUpdate = new Button();
             toolStripContainer1 = new ToolStripContainer();
             statusStrip1 = new StatusStrip();
             tsslStatus = new ToolStripStatusLabel();
@@ -208,6 +208,17 @@ namespace Remcoposer64.SysExEditorPanel
             setEventToolStripMenuItem.Text = "Set event";
             setEventToolStripMenuItem.Click += OnSetEvent;
             // 
+            // btnUpdate
+            // 
+            btnUpdate.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnUpdate.Location = new Point(3, 259);
+            btnUpdate.Name = "btnUpdate";
+            btnUpdate.Size = new Size(96, 23);
+            btnUpdate.TabIndex = 8;
+            btnUpdate.Text = "Update SysEx";
+            btnUpdate.UseVisualStyleBackColor = true;
+            btnUpdate.Click += btnUpdate_Click;
+            // 
             // tbSysExName
             // 
             tbSysExName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -221,75 +232,64 @@ namespace Remcoposer64.SysExEditorPanel
             pnlData1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pnlData1.Location = new Point(3, 32);
             pnlData1.Name = "pnlData1";
-            pnlData1.Size = new Size(360, 221);
+            pnlData1.Size = new Size(360, 250);
             pnlData1.TabIndex = 2;
             pnlData1.TabStop = true;
             // 
             // btnCH
             // 
             btnCH.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnCH.Location = new Point(118, 288);
+            btnCH.Location = new Point(187, 288);
             btnCH.Name = "btnCH";
-            btnCH.Size = new Size(109, 23);
+            btnCH.Size = new Size(40, 23);
             btnCH.TabIndex = 7;
-            btnCH.Text = "CHannel value";
+            btnCH.Text = "Ch";
             btnCH.UseVisualStyleBackColor = true;
             btnCH.Click += btnCH_Click;
             // 
             // btnVL
             // 
             btnVL.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnVL.Location = new Point(3, 288);
+            btnVL.Location = new Point(141, 288);
             btnVL.Name = "btnVL";
-            btnVL.Size = new Size(109, 23);
+            btnVL.Size = new Size(40, 23);
             btnVL.TabIndex = 6;
-            btnVL.Text = "VeLpcity value";
+            btnVL.Text = "Vl";
             btnVL.UseVisualStyleBackColor = true;
             btnVL.Click += btnVL_Click;
             // 
             // btnGT
             // 
             btnGT.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnGT.Location = new Point(233, 259);
+            btnGT.Location = new Point(95, 288);
             btnGT.Name = "btnGT";
-            btnGT.Size = new Size(109, 23);
+            btnGT.Size = new Size(40, 23);
             btnGT.TabIndex = 5;
-            btnGT.Text = "Gate Time value";
+            btnGT.Text = "GT";
             btnGT.UseVisualStyleBackColor = true;
             btnGT.Click += btnGT_Click;
             // 
             // btnSS
             // 
             btnSS.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnSS.Location = new Point(118, 259);
+            btnSS.Location = new Point(49, 288);
             btnSS.Name = "btnSS";
-            btnSS.Size = new Size(109, 23);
+            btnSS.Size = new Size(40, 23);
             btnSS.TabIndex = 4;
-            btnSS.Text = "Set Sum";
+            btnSS.Text = "SS";
             btnSS.UseVisualStyleBackColor = true;
             btnSS.Click += btnSS_Click;
             // 
             // btnCS
             // 
             btnCS.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnCS.Location = new Point(3, 259);
+            btnCS.Location = new Point(3, 288);
             btnCS.Name = "btnCS";
-            btnCS.Size = new Size(109, 23);
+            btnCS.Size = new Size(40, 23);
             btnCS.TabIndex = 3;
-            btnCS.Text = "Clear Sum";
+            btnCS.Text = "CS";
             btnCS.UseVisualStyleBackColor = true;
             btnCS.Click += btnCS_Click;
-            // 
-            // btnUpdate
-            // 
-            btnUpdate.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnUpdate.Location = new Point(3, 259);
-            btnUpdate.Name = "btnUpdate";
-            btnUpdate.Size = new Size(96, 23);
-            btnUpdate.TabIndex = 8;
-            btnUpdate.Text = "Update SysEx";
-            btnUpdate.UseVisualStyleBackColor = true;
-            btnUpdate.Click += btnUpdate_Click;
             // 
             // toolStripContainer1
             // 

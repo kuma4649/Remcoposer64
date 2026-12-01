@@ -239,6 +239,8 @@ namespace Remcoposer64.SysExEditorPanel
             // カーソル表示
             if (cursor.Index == Data.Length)
             {
+                if (rowDataCount == 0) rowDataCount = 1;
+
                 int cursorX = cursor.Index % rowDataCount;
                 int cursorY = cursor.Index / rowDataCount;
                 if (cursorX == 0)
