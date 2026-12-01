@@ -166,10 +166,12 @@ namespace Remcoposer64.SysExEditorPanel
             if (Data != null)
             {
                 DrawAddress(ref pos, Adr);
+                int cnt = 0;
                 foreach (var d in Data)
                 {
-                    if (pos.X + pxFontHeight * 2 > Width)
+                    if (pos.X + pxFontHeight * 2 > Width || cnt>15)
                     {
+                        cnt = 0;
                         pos.X = 0;
                         pos.Y += pxFontHeight;
                         DrawAddress(ref pos, Adr);
@@ -226,6 +228,7 @@ namespace Remcoposer64.SysExEditorPanel
 
                     pos.X += pxFontHeight;
                     Adr++;
+                    cnt++;
                 }
             }
 
