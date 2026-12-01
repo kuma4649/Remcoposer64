@@ -205,6 +205,7 @@
             pnlData1.Name = "pnlData1";
             pnlData1.Size = new Size(360, 221);
             pnlData1.TabIndex = 2;
+            pnlData1.TabStop = true;
             // 
             // button6
             // 

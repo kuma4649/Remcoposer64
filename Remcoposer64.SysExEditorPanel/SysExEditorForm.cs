@@ -38,6 +38,12 @@ namespace Remcoposer64.SysExEditorPanel
         {
             tbSysExName.Text = name;
             pnlData1.Data = (byte[])data.Clone();
+            //Debug.WriteLine("TabStop:"+pnlData1.TabStop);
+            //Debug.WriteLine("CanSelect:" + pnlData1.CanSelect);
+
+            //pnlData1.Focus();
+
+            //Debug.WriteLine("Focused:" + pnlData1.Focused);
         }
 
         private void contextMenuStrip1_Opening(object sender, CancelEventArgs e)

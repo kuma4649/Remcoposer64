@@ -50,6 +50,15 @@ namespace Remcoposer64.SysExEditorPanel
             graph != null
             && Setting != null;
 
+        public pnlData()
+        {
+            SetStyle(
+                ControlStyles.Selectable,
+                true);
+
+            TabStop = true;
+        }
+
         public virtual void SetContext(Setting setting, CursorInfo cursor)
         {
             Setting = setting;
@@ -179,10 +188,24 @@ namespace Remcoposer64.SysExEditorPanel
                     fg = fgs[c];
                     bg = bgs[c];
 
+
                     if (selected)
                     {
+                        if (Focused)
+                        {
+                            fg = Color.Black;
+                            bg = Color.White;
+                        }
+                        else
+                        {
+                            fg = Color.Black;
+                            bg = Color.Gray;
+                        }
+                    }
+                    else if (!Focused)
+                    {
                         fg = Color.Black;
-                        bg = Color.White;
+                        bg = Color.DimGray;
                     }
 
                     string sd;
@@ -193,6 +216,10 @@ namespace Remcoposer64.SysExEditorPanel
                     if (cursorDisp && cursor.isInsMode)
                     {
                         bg = Color.Yellow;
+                        if (!Focused)
+                        {
+                            bg = Color.DimGray;
+                        }
                         graph.BackColor = bg;
                         graph.FillRectangle(curX, pos.Y + pxFontHeight - 3, pxFontHeight * 2 + 4, 3);
                     }
@@ -213,7 +240,14 @@ namespace Remcoposer64.SysExEditorPanel
                     pos.Y = (cursorY + 1) * pxFontHeight;
                     DrawAddress(ref pos, Adr);
                 }
-                graph.BackColor = Color.Yellow;
+                if (Focused)
+                {
+                    graph.BackColor = Color.Yellow;
+                }
+                else
+                {
+                    graph.BackColor = Color.DimGray;
+                }
                 pos.X = pxFontHeight * 5 + cursorX * pxFontHeight * 3 - 2;
                 int width = pxFontHeight * 2 + 4;
 
@@ -232,6 +266,12 @@ namespace Remcoposer64.SysExEditorPanel
         {
             Color fg = Color.WhiteSmoke;
             Color bg = Color.Black;
+            if (!Focused)
+            {
+                fg = Color.Black;
+                bg = Color.DimGray;
+            }
+
             graph.DrawString($"{Adr:X4}:", ref pos, fg, bg);
         }
 
@@ -341,5 +381,18 @@ namespace Remcoposer64.SysExEditorPanel
                 index,
                 Data.Length);
         }
+
+        protected override void OnGotFocus(EventArgs e)
+        {
+            base.OnGotFocus(e);
+            Invalidate();
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            base.OnLostFocus(e);
+            Invalidate();
+        }
+
     }
 }
