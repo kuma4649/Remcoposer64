@@ -122,6 +122,9 @@
     Redo           | Redo                       | Ctrl + Y
     Redo           | Redo                       | Ctrl + Shift + Z
     Escape         | Escape SysExEditor         | Escape
+    Tab            | Tab                        | Tab
+    Enter          | Enter                      | Enter
+    Space          | Space                      | Space
     Left           | Cursor Left                | Left
     Right          | Cursor Right               | Right
     Up             | Cursor Up                  | Up 

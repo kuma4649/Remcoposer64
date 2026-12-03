@@ -34,7 +34,7 @@ namespace Remcoposer64.SysExEditorPanel
 
             pnlData1.SetContext(Setting, cursor);
 
-            if (setting.SysEx == null)
+            if (setting.SysEx == null||string.IsNullOrEmpty( setting.SysEx.Name))
             {
                 setting.SysEx = makeDefaultTree();
             }
@@ -715,6 +715,47 @@ namespace Remcoposer64.SysExEditorPanel
                     Debug.WriteLine(UndoRedoManager.GetDebugInfo());
                     pnlData1.Invalidate();
                     break;
+                case ShortCutKey.enmContent.Enter:
+                case ShortCutKey.enmContent.Space:
+                case ShortCutKey.enmContent.Tab:
+                case ShortCutKey.enmContent.Right:
+                    byte newValue1;
+                    if (cursor.isInsMode)
+                    {
+                        newValue1 = (byte)(pnlData1.Data[cursor.Index]);
+                        pnlData1.Data[cursor.Index] = newValue1;
+
+                        UndoRedoManager.Execute(
+                            new SysExInsertCommand(
+                                pnlData1,
+                                cursor,
+                                cursor.InsertStartIndex,
+                                cursor.InsertOldData!,
+                                (byte[])pnlData1.Data.Clone()));
+                        Debug.WriteLine(UndoRedoManager.GetDebugInfo());
+
+                        cursor.Editting = false;
+
+                        pnlData1.Invalidate();
+                        break;
+                    }
+
+                    cursor.Editting = false;
+                    newValue1 = (byte)(pnlData1.Data[cursor.Index]);
+
+                    UndoRedoManager.Execute(
+                        new SysExByteChangeCommand(
+                            pnlData1,
+                            cursor,
+                            cursor.Index,
+                            cursor.OldValue,
+                            newValue1,
+                            cursor.Index,
+                            cursor.Index + 1));
+                    Debug.WriteLine(UndoRedoManager.GetDebugInfo());
+                    pnlData1.Invalidate();
+                    break;
+
                 default:
                     if (cursor.isInsMode)
                     {
@@ -732,7 +773,12 @@ namespace Remcoposer64.SysExEditorPanel
 
                     cursor.Editting = false;
 
-                    WinApi.Beep();
+                    if(info.func != ShortCutKey.enmContent.DeleteEvent
+                        && info.func != ShortCutKey.enmContent.BackSpace
+                        && info.func != ShortCutKey.enmContent.Escape
+                        && info.func != ShortCutKey.enmContent.Left
+                        )
+                        WinApi.Beep();
 
                     pnlData1.Invalidate();
                     break;

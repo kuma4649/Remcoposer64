@@ -311,12 +311,24 @@ namespace Remcoposer64.SysExEditorPanel
 
             mouseSelecting = true;
 
-            int index =
-                GetIndexFromPoint(
-                    e.Location);
+            int index =                GetIndexFromPoint(                    e.Location);
+
+            if(cursor.Editting)
+            {
+                if (cursor.isInsMode)
+                {
+                    Data = (byte[])cursor.InsertOldData!.Clone();
+                    cursor.Index = cursor.InsertStartIndex;
+                }
+                else
+                {
+                    Data[cursor.Index] = cursor.OldValue;
+                }
+
+                cursor.Editting = false;
+            }
 
             cursor.Index = index;
-
             cursor.SelectStart = index;
             cursor.SelectEnd = index;
 

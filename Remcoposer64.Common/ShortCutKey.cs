@@ -91,7 +91,8 @@ namespace Remcoposer64.Common
             H=2050,
             SelectLeft = 2060,
             SelectRight = 2070,
-
+            Tab = 2080,
+            Space = 2090,
         };
 
         public ShortCutKeyInfo[] Info { get; set; } = [];
