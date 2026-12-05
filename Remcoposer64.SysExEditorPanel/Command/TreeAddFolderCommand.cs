@@ -1,5 +1,6 @@
 ﻿using Remcoposer64.Common;
 using Remcoposer64.UndoRedoManager;
+using System.Xml.Linq;
 
 namespace Remcoposer64.SysExEditorPanel.Command
 {
@@ -27,8 +28,13 @@ namespace Remcoposer64.SysExEditorPanel.Command
 
             if (CreatedNode == null)
             {
-                CreatedNode = parentNode.Nodes.Add(folder.Name);
-                CreatedNode.Tag = folder;
+                CreatedNode =
+                    parentNode.Nodes.Add(folder.Name);
+
+                CreatedNode.Tag =
+                    folder;
+
+                BuildChildren(CreatedNode, folder);
             }
             else
             {
@@ -41,5 +47,29 @@ namespace Remcoposer64.SysExEditorPanel.Command
             parentFolder.Folders.Remove(folder);
             CreatedNode.Remove();
         }
+
+        private void BuildChildren(TreeNode parentNode, SysExFolder folder)
+        {
+            foreach (var f in folder.Folders)
+            {
+                var folderNode =
+                    parentNode.Nodes.Add(f.Name);
+
+                folderNode.Tag = f;
+
+                BuildChildren(
+                    folderNode,
+                    f);
+            }
+
+            foreach (var item in folder.Items)
+            {
+                var itemNode =
+                    parentNode.Nodes.Add(item.Name);
+
+                itemNode.Tag = item;
+            }
+        }
+
     }
 }

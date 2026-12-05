@@ -27,6 +27,9 @@ namespace Remcoposer64.SysExEditorPanel
         private bool treeModified;
         private SysExItem? currentItem;
         private TreeNode? currentNode;
+        private object? clipboardNodeData;
+        private bool clipboardCutMode;
+        private TreeNode? clipboardNode;
 
 
         public SysExEditorForm()
@@ -191,6 +194,12 @@ namespace Remcoposer64.SysExEditorPanel
                 Name = "New Folder"
             };
 
+            //var cmd =
+            //    new TreeAddFolderCommand(
+            //        parentFolder,
+            //        parentNode,
+            //        folder, 
+            //        BuildTree);
             var cmd =
                 new TreeAddFolderCommand(
                     parentFolder,
@@ -276,7 +285,6 @@ namespace Remcoposer64.SysExEditorPanel
             LoadItem(item, cmd.CreatedNode);
         }
 
-
         private void tsmiDeleteSysEx_Click(object sender, EventArgs e)
         {
             var node = treeView1.SelectedNode;
@@ -298,36 +306,6 @@ namespace Remcoposer64.SysExEditorPanel
                     node));
             
             treeModified = true;
-
-            //var node = treeView1.SelectedNode;
-            //if (node == null)
-            //    return;
-
-            //if (node.Parent == null)
-            //    return;
-
-            //SysExItem? deletedItem = null;
-
-            //if (node.Tag is SysExItem moveItem)
-            //{
-            //    deletedItem = moveItem;
-
-            //    if (node.Parent?.Tag is SysExFolder folder)
-            //    {
-            //        folder.Items.Remove(moveItem);
-            //        treeModified = true;
-            //    }
-            //}
-            //else if (node.Tag is SysExFolder folder)
-            //{
-            //    if (node.Parent?.Tag is SysExFolder parentFolder)
-            //    {
-            //        parentFolder.Folders.Remove(folder);
-            //        treeModified = true;
-            //    }
-            //}
-
-            //node.Remove();
 
             if (ReferenceEquals(item, currentItem))
             {
@@ -406,10 +384,6 @@ namespace Remcoposer64.SysExEditorPanel
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        private object? clipboardNodeData;
-        private bool clipboardCutMode;
-        private TreeNode? clipboardNode;
-
         private bool ExecuteShortcutForTree(ShortCutKeyInfo info)
         {
             if (info == null) return false;
@@ -417,39 +391,62 @@ namespace Remcoposer64.SysExEditorPanel
             DispStatus($"{info}:{info.displayName}");
 
             bool handled = false;
+
             switch (info.func)
             {
                 case ShortCutKey.enmContent.Cut:
                     handled = true;
 
-                    if (treeView1.SelectedNode?.Tag
-                        is not SysExItem)
+                    if (treeView1.SelectedNode?.Tag is SysExItem)
+                    {
+
+                        clipboardNode = treeView1.SelectedNode;
+                        SysExItem cutItem = (SysExItem)clipboardNode.Tag;
+                        clipboardNodeData = cutItem;
+                        clipboardCutMode = true;
+
+                        if (clipboardNode.Parent?.Tag is not SysExFolder parentFolder)
+                        {
+                            WinApi.Beep();
+                            break;
+                        }
+
+                        UndoRedoManager.Execute(
+                            new TreeDeleteSysExCommand(
+                                parentFolder,
+                                (TreeNode)clipboardNode.Parent,
+                                cutItem,
+                                clipboardNode));
+
+                        break;
+                    }
+                    else if (treeView1.SelectedNode?.Tag is SysExFolder cutFolder)
+                    {
+                        clipboardNode = treeView1.SelectedNode;
+                        clipboardNodeData = cutFolder;
+                        clipboardCutMode = true;
+
+                        if (clipboardNode.Parent?.Tag is not SysExFolder parentFolder)
+                        {
+                            WinApi.Beep();
+                            break;
+                        }
+
+                        UndoRedoManager.Execute(
+                            new TreeDeleteFolderCommand(
+                                parentFolder,
+                                (TreeNode)clipboardNode.Parent,
+                                cutFolder,
+                                clipboardNode));
+
+                        break;
+                    }
+                    else
                     {
                         WinApi.Beep();
                         break;
                     }
 
-                    clipboardNode = treeView1.SelectedNode;
-                    SysExItem cutItem =
-                        (SysExItem)clipboardNode.Tag;
-                    clipboardNodeData = cutItem;
-                    clipboardCutMode = true;
-
-                    if (clipboardNode.Parent?.Tag
-                        is not SysExFolder parentFolder)
-                    {
-                        WinApi.Beep();
-                        break;
-                    }
-
-                    UndoRedoManager.Execute(
-                        new TreeDeleteSysExCommand(
-                            parentFolder,
-                            (TreeNode)clipboardNode.Parent,
-                            cutItem,
-                            clipboardNode));
-
-                    break;
                 case ShortCutKey.enmContent.Copy:
                     handled = true;
 
@@ -510,6 +507,31 @@ namespace Remcoposer64.SysExEditorPanel
 
                             treeModified = true;
                         }
+                        else if (clipboardNodeData is SysExFolder moveFolder)
+                        {
+                            //var cmd =
+                            //    new TreeAddFolderCommand(
+                            //        targetFolder,
+                            //        targetNode,
+                            //        moveFolder,
+                            //        BuildTree);
+                            var cmd =
+                                new TreeAddFolderCommand(
+                                    targetFolder,
+                                    targetNode,
+                                    moveFolder);
+
+                            UndoRedoManager.Execute(cmd);
+
+                            treeView1.SelectedNode =
+                                cmd.CreatedNode;
+
+                            clipboardNode = null;
+                            clipboardNodeData = null;
+                            clipboardCutMode = false;
+
+                            treeModified = true;
+                        }
 
                         break;
                     }
@@ -534,11 +556,22 @@ namespace Remcoposer64.SysExEditorPanel
                     }
                     else if (clipboardNodeData is SysExFolder srcFolder)
                     {
-                        UndoRedoManager.Execute(
+                        //var cmd =
+                        //    new TreeAddFolderCommand(
+                        //        targetFolder,
+                        //        targetNode,
+                        //        srcFolder.DeepClone(),
+                        //        BuildTree);
+                        var cmd =
                             new TreeAddFolderCommand(
                                 targetFolder,
                                 targetNode,
-                                srcFolder.DeepClone()));
+                                srcFolder.DeepClone());
+
+                        UndoRedoManager.Execute(cmd);
+
+                        treeView1.SelectedNode =
+                            cmd.CreatedNode;
 
                         treeModified = true;
                     }
@@ -552,6 +585,7 @@ namespace Remcoposer64.SysExEditorPanel
                     Debug.WriteLine(UndoRedoManager.GetDebugInfo());
                     treeView1.Invalidate();
                     break;
+
                 case ShortCutKey.enmContent.Redo:
                     handled = true;
                     UndoRedoManager.Redo();
