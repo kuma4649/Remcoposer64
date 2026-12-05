@@ -50,7 +50,7 @@ namespace Remcoposer64.Common
             setting.shortcut = this.shortcut.Copy();
             setting.ui = this.ui.Copy();
             setting.common = this.common.Copy();
-            setting.SysEx = this.SysEx.Copy();
+            setting.SysEx = this.SysEx.DeepClone();
 
             return setting;
         }

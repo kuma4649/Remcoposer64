@@ -15,7 +15,7 @@ namespace Remcoposer64.Common
 
         public byte[] Data;
 
-        public SysExItem Copy()
+        public SysExItem DeepClone()
         {
             return new SysExItem()
             {

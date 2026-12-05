@@ -12,27 +12,22 @@ namespace Remcoposer64.Common
 
         public List<SysExItem> Items { get; set; } = [];
 
-        public SysExFolder Copy()
+
+        public SysExFolder DeepClone()
         {
-            var folder =
-                  new SysExFolder()
-                  {
-                      Name = this.Name
-                  };
-
-            foreach (var f in Folders)
+            return new SysExFolder()
             {
-                folder.Folders.Add(
-                    f.Copy());
-            }
+                Name = Name,
+                Folders =
+                    Folders
+                    .Select(a => a.DeepClone())
+                    .ToList(),
 
-            foreach (var item in Items)
-            {
-                folder.Items.Add(
-                    item.Copy());
-            }
-
-            return folder;
+                Items =
+                    Items
+                    .Select(a => a.DeepClone())
+                    .ToList()
+            };
         }
     }
 }

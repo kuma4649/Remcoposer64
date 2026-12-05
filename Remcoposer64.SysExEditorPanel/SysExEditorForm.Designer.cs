@@ -31,31 +31,17 @@ namespace Remcoposer64.SysExEditorPanel
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            TreeNode treeNode1 = new TreeNode("GM Reset");
-            SysExItem sysExItem1 = new SysExItem();
-            TreeNode treeNode2 = new TreeNode("GS Reset");
-            SysExItem sysExItem2 = new SysExItem();
-            TreeNode treeNode3 = new TreeNode("XG Reset");
-            SysExItem sysExItem3 = new SysExItem();
-            TreeNode treeNode4 = new TreeNode("Reset", new TreeNode[] { treeNode1, treeNode2, treeNode3 });
-            TreeNode treeNode5 = new TreeNode("Sample SysEx 1");
-            SysExItem sysExItem4 = new SysExItem();
-            TreeNode treeNode6 = new TreeNode("Sample SysEx 2");
-            SysExItem sysExItem5 = new SysExItem();
-            TreeNode treeNode7 = new TreeNode("Sample SysEx 3");
-            SysExItem sysExItem6 = new SysExItem();
-            TreeNode treeNode8 = new TreeNode("Samples", new TreeNode[] { treeNode5, treeNode6, treeNode7 });
-            TreeNode treeNode9 = new TreeNode("User SysEx");
-            SysExItem sysExItem7 = new SysExItem();
-            TreeNode treeNode10 = new TreeNode("SysEx", new TreeNode[] { treeNode4, treeNode8, treeNode9 });
             label1 = new Label();
             btnSetEvent = new Button();
             splitContainer1 = new SplitContainer();
             treeView1 = new TreeView();
             contextMenuStrip1 = new ContextMenuStrip(components);
-            addSysExToolStripMenuItem = new ToolStripMenuItem();
-            deleteSysExToolStripMenuItem = new ToolStripMenuItem();
-            setEventToolStripMenuItem = new ToolStripMenuItem();
+            tsmiAddFolder = new ToolStripMenuItem();
+            tsmiDeleteFolder = new ToolStripMenuItem();
+            tsmiRegistSysEx = new ToolStripMenuItem();
+            tsmiDeleteSysEx = new ToolStripMenuItem();
+            toolStripSeparator1 = new ToolStripSeparator();
+            tsmiSetEvent = new ToolStripMenuItem();
             btnUpdate = new Button();
             tbSysExName = new TextBox();
             pnlData1 = new pnlData();
@@ -90,12 +76,13 @@ namespace Remcoposer64.SysExEditorPanel
             // btnSetEvent
             // 
             btnSetEvent.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnSetEvent.Location = new Point(5, 288);
+            btnSetEvent.Location = new Point(100, 288);
             btnSetEvent.Name = "btnSetEvent";
             btnSetEvent.Size = new Size(75, 23);
             btnSetEvent.TabIndex = 1;
             btnSetEvent.Text = "Set event";
             btnSetEvent.UseVisualStyleBackColor = true;
+            btnSetEvent.Visible = false;
             btnSetEvent.Click += btnSetEvent_Click;
             // 
             // splitContainer1
@@ -130,88 +117,64 @@ namespace Remcoposer64.SysExEditorPanel
             treeView1.ContextMenuStrip = contextMenuStrip1;
             treeView1.LabelEdit = true;
             treeView1.Location = new Point(3, 3);
-            treeView1.Name = "treeView1";
-            treeNode1.Name = "ノード4";
-            sysExItem1.HexString = "";
-            sysExItem1.Name = "";
-            treeNode1.Tag = sysExItem1;
-            treeNode1.Text = "GM Reset";
-            treeNode2.Name = "ノード5";
-            sysExItem2.HexString = "";
-            sysExItem2.Name = "";
-            treeNode2.Tag = sysExItem2;
-            treeNode2.Text = "GS Reset";
-            treeNode3.Name = "ノード6";
-            sysExItem3.HexString = "";
-            sysExItem3.Name = "";
-            treeNode3.Tag = sysExItem3;
-            treeNode3.Text = "XG Reset";
-            treeNode4.Name = "ノード1";
-            treeNode4.Text = "Reset";
-            treeNode5.Name = "ノード7";
-            sysExItem4.HexString = "";
-            sysExItem4.Name = "";
-            treeNode5.Tag = sysExItem4;
-            treeNode5.Text = "Sample SysEx 1";
-            treeNode6.Name = "ノード8";
-            sysExItem5.HexString = "";
-            sysExItem5.Name = "";
-            treeNode6.Tag = sysExItem5;
-            treeNode6.Text = "Sample SysEx 2";
-            treeNode7.Name = "ノード9";
-            sysExItem6.HexString = "";
-            sysExItem6.Name = "";
-            treeNode7.Tag = sysExItem6;
-            treeNode7.Text = "Sample SysEx 3";
-            treeNode8.Name = "ノード2";
-            treeNode8.Text = "Samples";
-            treeNode9.Name = "ノード3";
-            sysExItem7.HexString = "";
-            sysExItem7.Name = "";
-            treeNode9.Tag = sysExItem7;
-            treeNode9.Text = "User SysEx";
-            treeNode10.Name = "ノード0";
-            treeNode10.Text = "SysEx";
-            treeView1.Nodes.AddRange(new TreeNode[] { treeNode10 });
-            treeView1.Size = new Size(167, 250);
+            treeView1.Size = new Size(167, 279);
             treeView1.TabIndex = 0;
             treeView1.AfterLabelEdit += treeView1_AfterLabelEdit;
-            treeView1.BeforeSelect += treeView1_BeforeSelect;
-            treeView1.AfterSelect += treeView1_AfterSelect;
             treeView1.NodeMouseClick += treeView1_NodeMouseClick;
+            treeView1.NodeMouseDoubleClick += treeView1_NodeMouseDoubleClick;
+            treeView1.KeyPress += treeView1_KeyPress;
             // 
             // contextMenuStrip1
             // 
-            contextMenuStrip1.Items.AddRange(new ToolStripItem[] { addSysExToolStripMenuItem, deleteSysExToolStripMenuItem, setEventToolStripMenuItem });
+            contextMenuStrip1.Items.AddRange(new ToolStripItem[] { tsmiAddFolder, tsmiDeleteFolder, tsmiRegistSysEx, tsmiDeleteSysEx, toolStripSeparator1, tsmiSetEvent });
             contextMenuStrip1.Name = "contextMenuStrip1";
-            contextMenuStrip1.Size = new Size(140, 70);
+            contextMenuStrip1.Size = new Size(181, 142);
             contextMenuStrip1.Opening += contextMenuStrip1_Opening;
             // 
-            // addSysExToolStripMenuItem
+            // tsmiAddFolder
             // 
-            addSysExToolStripMenuItem.Name = "addSysExToolStripMenuItem";
-            addSysExToolStripMenuItem.Size = new Size(139, 22);
-            addSysExToolStripMenuItem.Text = "Add SysEx";
-            addSysExToolStripMenuItem.Click += OnAddSysEx;
+            tsmiAddFolder.Name = "tsmiAddFolder";
+            tsmiAddFolder.Size = new Size(180, 22);
+            tsmiAddFolder.Text = "Add Folder";
+            tsmiAddFolder.Click += tsmiAddFolder_Click;
             // 
-            // deleteSysExToolStripMenuItem
+            // tsmiDeleteFolder
             // 
-            deleteSysExToolStripMenuItem.Name = "deleteSysExToolStripMenuItem";
-            deleteSysExToolStripMenuItem.Size = new Size(139, 22);
-            deleteSysExToolStripMenuItem.Text = "Delete SysEx";
-            deleteSysExToolStripMenuItem.Click += OnDeleteSysEx;
+            tsmiDeleteFolder.Name = "tsmiDeleteFolder";
+            tsmiDeleteFolder.Size = new Size(180, 22);
+            tsmiDeleteFolder.Text = "Delete Folder";
+            tsmiDeleteFolder.Click += tsmiDeleteFolder_Click;
             // 
-            // setEventToolStripMenuItem
+            // tsmiRegistSysEx
             // 
-            setEventToolStripMenuItem.Name = "setEventToolStripMenuItem";
-            setEventToolStripMenuItem.Size = new Size(139, 22);
-            setEventToolStripMenuItem.Text = "Set event";
-            setEventToolStripMenuItem.Click += OnSetEvent;
+            tsmiRegistSysEx.Name = "tsmiRegistSysEx";
+            tsmiRegistSysEx.Size = new Size(180, 22);
+            tsmiRegistSysEx.Text = "Register SysEx";
+            tsmiRegistSysEx.Click += tsmiRegistSysEx_Click;
+            // 
+            // tsmiDeleteSysEx
+            // 
+            tsmiDeleteSysEx.Name = "tsmiDeleteSysEx";
+            tsmiDeleteSysEx.Size = new Size(180, 22);
+            tsmiDeleteSysEx.Text = "Delete SysEx";
+            tsmiDeleteSysEx.Click += tsmiDeleteSysEx_Click;
+            // 
+            // toolStripSeparator1
+            // 
+            toolStripSeparator1.Name = "toolStripSeparator1";
+            toolStripSeparator1.Size = new Size(177, 6);
+            // 
+            // tsmiSetEvent
+            // 
+            tsmiSetEvent.Name = "tsmiSetEvent";
+            tsmiSetEvent.Size = new Size(180, 22);
+            tsmiSetEvent.Text = "Set event";
+            tsmiSetEvent.Click += tsmiSetEvent_Click;
             // 
             // btnUpdate
             // 
             btnUpdate.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnUpdate.Location = new Point(3, 259);
+            btnUpdate.Location = new Point(3, 288);
             btnUpdate.Name = "btnUpdate";
             btnUpdate.Size = new Size(96, 23);
             btnUpdate.TabIndex = 8;
@@ -333,6 +296,7 @@ namespace Remcoposer64.SysExEditorPanel
             MinimumSize = new Size(560, 400);
             Name = "SysExEditorForm";
             Text = "SysEx Editor";
+            FormClosing += SysExEditorForm_FormClosing;
             splitContainer1.Panel1.ResumeLayout(false);
             splitContainer1.Panel2.ResumeLayout(false);
             splitContainer1.Panel2.PerformLayout();
@@ -359,9 +323,9 @@ namespace Remcoposer64.SysExEditorPanel
         private Button btnSS;
         private Button btnCS;
         private ContextMenuStrip contextMenuStrip1;
-        private ToolStripMenuItem addSysExToolStripMenuItem;
-        private ToolStripMenuItem deleteSysExToolStripMenuItem;
-        private ToolStripMenuItem setEventToolStripMenuItem;
+        private ToolStripMenuItem tsmiRegistSysEx;
+        private ToolStripMenuItem tsmiDeleteSysEx;
+        private ToolStripMenuItem tsmiSetEvent;
         private pnlData pnlData1;
         private Button btnCH;
         private Button btnVL;
@@ -369,5 +333,8 @@ namespace Remcoposer64.SysExEditorPanel
         private ToolStripContainer toolStripContainer1;
         private StatusStrip statusStrip1;
         private ToolStripStatusLabel tsslStatus;
+        private ToolStripMenuItem tsmiAddFolder;
+        private ToolStripMenuItem tsmiDeleteFolder;
+        private ToolStripSeparator toolStripSeparator1;
     }
 }
