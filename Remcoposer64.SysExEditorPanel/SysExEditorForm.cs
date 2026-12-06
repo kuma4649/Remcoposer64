@@ -4,6 +4,7 @@ using Remcoposer64.UndoRedoManager;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Packaging;
+using System.Text;
 
 namespace Remcoposer64.SysExEditorPanel
 {
@@ -304,7 +305,7 @@ namespace Remcoposer64.SysExEditorPanel
                     (TreeNode)node.Parent,
                     item,
                     node));
-            
+
             treeModified = true;
 
             if (ReferenceEquals(item, currentItem))
@@ -1499,6 +1500,95 @@ namespace Remcoposer64.SysExEditorPanel
                 currentNode.Text = currentItem.Name;
 
             treeModified = true;
+        }
+
+        private void tsbDisplayLetter_Click(object sender, EventArgs e)
+        {
+            frmDisplayLetter frm = new frmDisplayLetter();
+            DialogResult res = frm.ShowDialog();
+
+            if (res != DialogResult.OK)
+                return;
+
+            string text = frm.DisplayText;
+
+            bool isGS = frm.IsGS;
+
+            byte[] data =
+                DisplayLetterGenerator.Make(
+                    text,
+                    isGS);
+
+            tbSysExName.Text = $"LCD:{text}";
+
+            pnlData1.Data = data;
+        }
+
+
+        public static class DisplayLetterGenerator
+        {
+            public static byte[] Make(string text, bool isGS)
+            {
+                if (text.Length > 32)
+                {
+                    text = text[..32];
+                }
+                byte[] txt = new byte[32];
+                Encoding.ASCII.GetBytes(text).CopyTo(txt, 0);
+
+                return isGS
+                    ? MakeGS(txt)
+                    : MakeXG(txt);
+            }
+        }
+
+        private static byte[] MakeGS(byte[] txt)
+        {
+            List<byte> buf = [];
+
+            buf.Add(0xF0);
+            buf.Add(0x41);
+            buf.Add(0x10);
+            buf.Add(0x45);
+            buf.Add(0x12);
+
+            buf.Add(0x83);// 0x83:Clear Sum
+
+            buf.Add(0x10); // 10 00 00 : Displayed letter
+            buf.Add(0x00);
+            buf.Add(0x00);
+
+            buf.AddRange(txt);
+           
+            buf.Add(0x84);// 0x84:Set Sum
+
+            buf.Add(0xF7);
+
+            return buf.ToArray();
+        }
+
+        private static byte[] MakeXG(byte[] txt)
+        {
+            List<byte> buf = [];
+
+            buf.Add(0xF0);
+            buf.Add(0x43);
+
+            // Device
+            buf.Add(0x10);
+
+            // XG Parameter Change
+            buf.Add(0x4C);
+
+            buf.Add(0x06);
+            buf.Add(0x00);
+            buf.Add(0x00);
+
+            buf.AddRange(txt);
+
+            buf.Add(0xF7);
+
+            return buf.ToArray();
         }
     }
 }

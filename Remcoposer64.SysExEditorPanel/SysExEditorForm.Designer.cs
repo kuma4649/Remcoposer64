@@ -31,6 +31,7 @@ namespace Remcoposer64.SysExEditorPanel
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SysExEditorForm));
             label1 = new Label();
             btnSetEvent = new Button();
             splitContainer1 = new SplitContainer();
@@ -53,6 +54,9 @@ namespace Remcoposer64.SysExEditorPanel
             toolStripContainer1 = new ToolStripContainer();
             statusStrip1 = new StatusStrip();
             tsslStatus = new ToolStripStatusLabel();
+            toolStrip1 = new ToolStrip();
+            toolStripLabel1 = new ToolStripLabel();
+            tsbDisplayLetter = new ToolStripButton();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
             splitContainer1.Panel2.SuspendLayout();
@@ -60,8 +64,10 @@ namespace Remcoposer64.SysExEditorPanel
             contextMenuStrip1.SuspendLayout();
             toolStripContainer1.BottomToolStripPanel.SuspendLayout();
             toolStripContainer1.ContentPanel.SuspendLayout();
+            toolStripContainer1.TopToolStripPanel.SuspendLayout();
             toolStripContainer1.SuspendLayout();
             statusStrip1.SuspendLayout();
+            toolStrip1.SuspendLayout();
             SuspendLayout();
             // 
             // label1
@@ -117,6 +123,7 @@ namespace Remcoposer64.SysExEditorPanel
             treeView1.ContextMenuStrip = contextMenuStrip1;
             treeView1.LabelEdit = true;
             treeView1.Location = new Point(3, 3);
+            treeView1.Name = "treeView1";
             treeView1.Size = new Size(167, 279);
             treeView1.TabIndex = 0;
             treeView1.AfterLabelEdit += treeView1_AfterLabelEdit;
@@ -128,46 +135,46 @@ namespace Remcoposer64.SysExEditorPanel
             // 
             contextMenuStrip1.Items.AddRange(new ToolStripItem[] { tsmiAddFolder, tsmiDeleteFolder, tsmiRegistSysEx, tsmiDeleteSysEx, toolStripSeparator1, tsmiSetEvent });
             contextMenuStrip1.Name = "contextMenuStrip1";
-            contextMenuStrip1.Size = new Size(181, 142);
+            contextMenuStrip1.Size = new Size(149, 120);
             contextMenuStrip1.Opening += contextMenuStrip1_Opening;
             // 
             // tsmiAddFolder
             // 
             tsmiAddFolder.Name = "tsmiAddFolder";
-            tsmiAddFolder.Size = new Size(180, 22);
+            tsmiAddFolder.Size = new Size(148, 22);
             tsmiAddFolder.Text = "Add Folder";
             tsmiAddFolder.Click += tsmiAddFolder_Click;
             // 
             // tsmiDeleteFolder
             // 
             tsmiDeleteFolder.Name = "tsmiDeleteFolder";
-            tsmiDeleteFolder.Size = new Size(180, 22);
+            tsmiDeleteFolder.Size = new Size(148, 22);
             tsmiDeleteFolder.Text = "Delete Folder";
             tsmiDeleteFolder.Click += tsmiDeleteFolder_Click;
             // 
             // tsmiRegistSysEx
             // 
             tsmiRegistSysEx.Name = "tsmiRegistSysEx";
-            tsmiRegistSysEx.Size = new Size(180, 22);
+            tsmiRegistSysEx.Size = new Size(148, 22);
             tsmiRegistSysEx.Text = "Register SysEx";
             tsmiRegistSysEx.Click += tsmiRegistSysEx_Click;
             // 
             // tsmiDeleteSysEx
             // 
             tsmiDeleteSysEx.Name = "tsmiDeleteSysEx";
-            tsmiDeleteSysEx.Size = new Size(180, 22);
+            tsmiDeleteSysEx.Size = new Size(148, 22);
             tsmiDeleteSysEx.Text = "Delete SysEx";
             tsmiDeleteSysEx.Click += tsmiDeleteSysEx_Click;
             // 
             // toolStripSeparator1
             // 
             toolStripSeparator1.Name = "toolStripSeparator1";
-            toolStripSeparator1.Size = new Size(177, 6);
+            toolStripSeparator1.Size = new Size(145, 6);
             // 
             // tsmiSetEvent
             // 
             tsmiSetEvent.Name = "tsmiSetEvent";
-            tsmiSetEvent.Size = new Size(180, 22);
+            tsmiSetEvent.Size = new Size(148, 22);
             tsmiSetEvent.Text = "Set event";
             tsmiSetEvent.Click += tsmiSetEvent_Click;
             // 
@@ -272,6 +279,10 @@ namespace Remcoposer64.SysExEditorPanel
             toolStripContainer1.TabIndex = 0;
             toolStripContainer1.Text = "toolStripContainer1";
             // 
+            // toolStripContainer1.TopToolStripPanel
+            // 
+            toolStripContainer1.TopToolStripPanel.Controls.Add(toolStrip1);
+            // 
             // statusStrip1
             // 
             statusStrip1.Dock = DockStyle.None;
@@ -286,6 +297,31 @@ namespace Remcoposer64.SysExEditorPanel
             tsslStatus.Name = "tsslStatus";
             tsslStatus.Size = new Size(39, 17);
             tsslStatus.Text = "Ready";
+            // 
+            // toolStrip1
+            // 
+            toolStrip1.Dock = DockStyle.None;
+            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripLabel1, tsbDisplayLetter });
+            toolStrip1.Location = new Point(3, 0);
+            toolStrip1.Name = "toolStrip1";
+            toolStrip1.Size = new Size(94, 25);
+            toolStrip1.TabIndex = 0;
+            // 
+            // toolStripLabel1
+            // 
+            toolStripLabel1.Name = "toolStripLabel1";
+            toolStripLabel1.Size = new Size(28, 22);
+            toolStripLabel1.Text = "LCD";
+            // 
+            // tsbDisplayLetter
+            // 
+            tsbDisplayLetter.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            tsbDisplayLetter.Image = (Image)resources.GetObject("tsbDisplayLetter.Image");
+            tsbDisplayLetter.ImageTransparentColor = Color.Magenta;
+            tsbDisplayLetter.Name = "tsbDisplayLetter";
+            tsbDisplayLetter.Size = new Size(23, 22);
+            tsbDisplayLetter.Text = "Add Display Letter SysEx";
+            tsbDisplayLetter.Click += tsbDisplayLetter_Click;
             // 
             // SysExEditorForm
             // 
@@ -306,10 +342,14 @@ namespace Remcoposer64.SysExEditorPanel
             toolStripContainer1.BottomToolStripPanel.ResumeLayout(false);
             toolStripContainer1.BottomToolStripPanel.PerformLayout();
             toolStripContainer1.ContentPanel.ResumeLayout(false);
+            toolStripContainer1.TopToolStripPanel.ResumeLayout(false);
+            toolStripContainer1.TopToolStripPanel.PerformLayout();
             toolStripContainer1.ResumeLayout(false);
             toolStripContainer1.PerformLayout();
             statusStrip1.ResumeLayout(false);
             statusStrip1.PerformLayout();
+            toolStrip1.ResumeLayout(false);
+            toolStrip1.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -336,5 +376,8 @@ namespace Remcoposer64.SysExEditorPanel
         private ToolStripMenuItem tsmiAddFolder;
         private ToolStripMenuItem tsmiDeleteFolder;
         private ToolStripSeparator toolStripSeparator1;
+        private ToolStrip toolStrip1;
+        private ToolStripLabel toolStripLabel1;
+        private ToolStripButton tsbDisplayLetter;
     }
 }
