@@ -1522,6 +1522,8 @@ namespace Remcoposer64.SysExEditorPanel
             tbSysExName.Text = $"LCD:{text}";
 
             pnlData1.Data = data;
+            pnlData1.Focus();
+
         }
 
 
@@ -1573,14 +1575,12 @@ namespace Remcoposer64.SysExEditorPanel
 
             buf.Add(0xF0);
             buf.Add(0x43);
-
             // Device
             buf.Add(0x10);
-
             // XG Parameter Change
             buf.Add(0x4C);
 
-            buf.Add(0x06);
+            buf.Add(0x06); // 06 00 00 : Displayed letter
             buf.Add(0x00);
             buf.Add(0x00);
 

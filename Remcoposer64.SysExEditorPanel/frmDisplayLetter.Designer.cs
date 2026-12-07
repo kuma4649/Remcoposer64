@@ -121,6 +121,7 @@
             Controls.Add(rbGS);
             Controls.Add(tbDisplayLetter);
             Name = "frmDisplayLetter";
+            StartPosition = FormStartPosition.CenterParent;
             Text = "Input Display Letter";
             ResumeLayout(false);
             PerformLayout();
