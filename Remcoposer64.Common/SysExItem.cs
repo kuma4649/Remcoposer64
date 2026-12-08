@@ -26,6 +26,10 @@ namespace Remcoposer64.Common
                     : (byte[])this.Data.Clone()
             };
         }
-
+        
+        public override string ToString()
+        {
+            return $"[SysEx] {Name}";
+        }
     }
 }

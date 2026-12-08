@@ -510,12 +510,6 @@ namespace Remcoposer64.SysExEditorPanel
                         }
                         else if (clipboardNodeData is SysExFolder moveFolder)
                         {
-                            //var cmd =
-                            //    new TreeAddFolderCommand(
-                            //        targetFolder,
-                            //        targetNode,
-                            //        moveFolder,
-                            //        BuildTree);
                             var cmd =
                                 new TreeAddFolderCommand(
                                     targetFolder,
@@ -557,12 +551,6 @@ namespace Remcoposer64.SysExEditorPanel
                     }
                     else if (clipboardNodeData is SysExFolder srcFolder)
                     {
-                        //var cmd =
-                        //    new TreeAddFolderCommand(
-                        //        targetFolder,
-                        //        targetNode,
-                        //        srcFolder.DeepClone(),
-                        //        BuildTree);
                         var cmd =
                             new TreeAddFolderCommand(
                                 targetFolder,
@@ -1443,35 +1431,69 @@ namespace Remcoposer64.SysExEditorPanel
         {
             if (node?.Tag is not SysExItem item) return;
 
-            if (IsModified())
-            {
-                var r = MessageBox.Show(
-                    "Discard current edit and load another SysEx?",
-                    "SysEx Editor",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
-                if (r != DialogResult.Yes)
-                    return;
-            }
+            //if (IsModified())
+            //{
+            //    var r = MessageBox.Show(
+            //        "Discard current edit and load another SysEx?",
+            //        "SysEx Editor",
+            //        MessageBoxButtons.YesNo,
+            //        MessageBoxIcon.Question);
+            //    if (r != DialogResult.Yes)
+            //        return;
+            //}
 
-            LoadItem(item, node);
+            SelectItem(item, node);
+            UndoRedoManager.Execute(
+                new SysExLoadCommand(
+                    tbSysExName,
+                    pnlData1,
+                    tbSysExName.Text,
+                    pnlData1.Data,
+                    item.Name,
+                    item.Data));
+            Debug.WriteLine(UndoRedoManager.GetDebugInfo());
+            Debug.WriteLine(workSysEx);
         }
 
 
         private void LoadItem(SysExItem item, TreeNode node)
         {
+            SelectItem(item, node);
+
+            DisplayItem(item);
+        }
+
+        private void SelectItem(SysExItem item, TreeNode node)
+        {
             currentItem = item;
             currentNode = node;
+        }
 
+        private void DisplayItem(SysExItem item)
+        {
             tbSysExName.Text = item.Name;
             pnlData1.Data = (byte[])item.Data.Clone();
         }
 
         private void SaveCurrentItem()
         {
-            if (currentItem == null)
+            if (treeView1.SelectedNode.Tag is SysExFolder)
+            {
+                // フォルダ選択中のアップデートの場合は
+                // そのフォルダ直下に新規でノードを追加する処理とする
+                tsmiRegistSysEx_Click(null, null);
                 return;
+            }
 
+            // 起動直後はcurrentItem/Nodeはnullなのでチェックしない
+            //if (currentItem == null)
+                //return;
+
+            SysExItem targetItem = currentItem;
+            TreeNode? targetNode = currentNode;
+
+            // ツリー選択中のノードが編集中であるはずのノードと
+            // 異なる場合は、上書きしてしまってよいか確認する
             if (treeView1.SelectedNode != currentNode)
             {
                 string loaded =
@@ -1484,20 +1506,40 @@ namespace Remcoposer64.SysExEditorPanel
                     $"Loaded:\r\n   {loaded}\r\n" +
                     $"Selected:\r\n   {selected}\r\n\r\n" +
                     $"The selected node differs from the loaded SysEx.\r\n" +
-                    $"Update the loaded SysEx anyway?",
+                    $"Update the selected SysEx instead?",
                     "SysEx Editor",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question);
 
                 if (r != DialogResult.Yes)
                     return;
+
+                if (treeView1.SelectedNode?.Tag
+                    is not SysExItem selectedItem)
+                {
+                    WinApi.Beep();
+                    return;
+                }
+
+                targetItem = selectedItem;
+                targetNode = treeView1.SelectedNode;
             }
 
-            currentItem.Name = tbSysExName.Text;
-            currentItem.Data = (byte[])pnlData1.Data.Clone();
+            UndoRedoManager.Execute(
+                new SysExUpdateCommand(
+                    targetItem,
+                    tbSysExName,
+                    pnlData1,
+                    targetNode,
+                    targetItem.Name,
+                    (byte[])targetItem.Data.Clone(),
+                    tbSysExName.Text,
+                    (byte[])pnlData1.Data.Clone()));
+            Debug.WriteLine(UndoRedoManager.GetDebugInfo());
 
-            if (currentNode != null)
-                currentNode.Text = currentItem.Name;
+
+            currentItem = targetItem;
+            currentNode = targetNode;
 
             treeModified = true;
         }
@@ -1519,9 +1561,14 @@ namespace Remcoposer64.SysExEditorPanel
                     text,
                     isGS);
 
-            tbSysExName.Text = $"LCD:{text}";
+            UndoRedoManager.Execute(new SysExLoadCommand(
+             tbSysExName,
+             pnlData1,
+             tbSysExName.Text,
+             pnlData1.Data,
+             $"LCD:{text}",
+             data));
 
-            pnlData1.Data = data;
             pnlData1.Focus();
 
         }

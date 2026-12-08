@@ -29,5 +29,42 @@ namespace Remcoposer64.Common
                     .ToList()
             };
         }
+
+        public override string ToString()
+        {
+            StringBuilder sb = new StringBuilder();
+
+            DumpFolder(sb, this, 0);
+
+            return sb.ToString();
+        }
+
+        private static void DumpFolder(
+            StringBuilder sb,
+            SysExFolder folder,
+            int depth)
+        {
+            string indent =
+                new string(' ', depth * 2);
+
+            sb.AppendLine(
+                $"{indent}[Folder] {folder.Name}");
+
+            foreach (var f in folder.Folders)
+            {
+                DumpFolder(
+                    sb,
+                    f,
+                    depth + 1);
+            }
+
+            foreach (var item in folder.Items)
+            {
+                sb.AppendLine(
+                    $"{indent}  [SysEx] {item.Name}");
+            }
+        }
+
+
     }
 }
