@@ -85,14 +85,17 @@ namespace Remcoposer64.Common
             NumD = 2013,
             NumE = 2014,
             NumF = 2015,
-            GT=2020,
-            Vl=2030,
-            SS=2040,
-            H=2050,
+            GT = 2020,
+            Vl = 2030,
+            SS = 2040,
+            H = 2050,
             SelectLeft = 2060,
             SelectRight = 2070,
             Tab = 2080,
             Space = 2090,
+            InsertTreeNode = 2100,
+            InsertTreeFolder = 2110,
+            DeleteTreeNode = 2120,
         };
 
         public ShortCutKeyInfo[] Info { get; set; } = [];

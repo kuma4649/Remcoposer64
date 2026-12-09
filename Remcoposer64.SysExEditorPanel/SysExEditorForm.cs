@@ -4,6 +4,7 @@ using Remcoposer64.UndoRedoManager;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Packaging;
+using System.Reflection.Metadata;
 using System.Text;
 
 namespace Remcoposer64.SysExEditorPanel
@@ -28,6 +29,8 @@ namespace Remcoposer64.SysExEditorPanel
         private bool treeModified;
         private SysExItem? currentItem;
         private TreeNode? currentNode;
+        private SysExItem? srcItem;
+        private TreeNode? srcNode;
         private object? clipboardNodeData;
         private bool clipboardCutMode;
         private TreeNode? clipboardNode;
@@ -55,12 +58,28 @@ namespace Remcoposer64.SysExEditorPanel
 
             treeView1.Nodes.Clear();
             BuildTree(treeView1.Nodes, workSysEx);
+            if (treeView1.Nodes.Count > 0)
+            {
+                treeView1.Nodes[0].Expand();
+            }
         }
 
         public void SetData(string name, byte[] data)
         {
             tbSysExName.Text = name;
             pnlData1.Data = (byte[])data.Clone();
+
+            currentItem = new()
+            {
+                Name = name,
+                Data = (byte[])data.Clone()
+            };
+
+            srcItem = new()
+            {
+                Name = name,
+                Data = (byte[])data.Clone()
+            };
         }
 
 
@@ -71,13 +90,22 @@ namespace Remcoposer64.SysExEditorPanel
             e.Cancel = false;
             DialogResult res = ConfirmSaveCurrentItem();
 
+            if (res == DialogResult.Cancel)
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            // 終了時は必ずツリーの内容をSetting.SysExにセットする
+            Setting.SysEx = workSysEx;
+
             // 返却用のデータをセットしウィンドウを閉じる
             // ・編集を行い、アイテムの更新も必要だった
             if (res == DialogResult.Yes)
             {
-                Setting.SysEx = workSysEx;
                 EditedName = tbSysExName.Text;
                 EditedData = (byte[])pnlData1.Data.Clone();
+                this.DialogResult = DialogResult.OK;
                 return;
             }
 
@@ -90,13 +118,14 @@ namespace Remcoposer64.SysExEditorPanel
                 EditedName = "";
                 EditedData = [];
                 //Setting.SysEx = workSysEx;
+                this.DialogResult = DialogResult.No;
                 return;
             }
 
-            // キャンセルの場合は、編集に戻る
-            // ・まだ編集を行いたい
-            e.Cancel = true;
-            return;
+            //// キャンセルの場合は、編集に戻る
+            //// ・まだ編集を行いたい
+            //e.Cancel = true;
+            //return;
         }
 
 
@@ -355,6 +384,13 @@ namespace Remcoposer64.SysExEditorPanel
 
             if (info != null)
             {
+                if(info.func== ShortCutKey.enmContent.DeleteTreeNode
+                    || info.func == ShortCutKey.enmContent.InsertTreeNode
+                    || info.func == ShortCutKey.enmContent.InsertTreeFolder)
+                {
+                    treeView1.Focus();
+                }
+
                 if (treeView1.Focused)
                 {
                     bool handled = ExecuteShortcutForTree(info);
@@ -364,14 +400,15 @@ namespace Remcoposer64.SysExEditorPanel
 
                 if (pnlData1.Focused)
                 {
-                    ExecuteShortcut(info);
+                    bool handled = ExecuteShortcut(info);
                     int v;
                     v = cursor.Index < pnlData1.Data.Length ? pnlData1.Data[cursor.Index] : -1;
                     if (v != -1)
                     {
                         tsslStatus.Text = $"Value: ${v:X2}({v})";
                     }
-                    return true;
+                    if (handled) return true;
+                    return base.ProcessCmdKey(ref msg, keyData);
                 }
             }
 
@@ -582,6 +619,35 @@ namespace Remcoposer64.SysExEditorPanel
                     Debug.WriteLine(UndoRedoManager.GetDebugInfo());
                     treeView1.Invalidate();
                     break;
+
+                case ShortCutKey.enmContent.Escape:
+                    handled = true;
+                    this.DialogResult = DialogResult.Cancel;
+                    this.Close();
+                    break;
+
+                case ShortCutKey.enmContent.InsertTreeNode:
+                    handled = true;
+                    tsmiRegistSysEx_Click(null, null);
+                    break;
+
+                case ShortCutKey.enmContent.InsertTreeFolder:
+                    handled = true;
+                    tsmiAddFolder_Click(null, null);
+                    break;
+
+                case ShortCutKey.enmContent.DeleteTreeNode:
+                    if (treeView1.SelectedNode == null) break;
+                    if(treeView1.SelectedNode.Tag is SysExItem)
+                    {
+                        tsmiDeleteSysEx_Click(null, null);
+                    }
+                    else if (treeView1.SelectedNode.Tag is SysExFolder)
+                    {
+                        tsmiDeleteFolder_Click(null, null);
+                    }
+                    handled = true;
+                    break;
             }
 
             return handled;
@@ -591,9 +657,9 @@ namespace Remcoposer64.SysExEditorPanel
         {
         }
 
-        private void ExecuteShortcut(ShortCutKeyInfo info)
+        private bool ExecuteShortcut(ShortCutKeyInfo info)
         {
-            if (info == null) return;
+            if (info == null) return false;
 
             DispStatus($"{info}:{info.displayName}");
 
@@ -621,30 +687,35 @@ namespace Remcoposer64.SysExEditorPanel
                 cursor.Editting = false;
 
                 pnlData1.Invalidate();
-                return;
+                return true;
             }
 
             if (!cursor.Editting)
             {
-                ExecuteShortcutNonEditting(info);
+                return ExecuteShortcutNonEditting(info);
             }
             else
             {
-                ExecuteShortcutEditting(info);
+                return ExecuteShortcutEditting(info);
             }
         }
 
-        private void ExecuteShortcutNonEditting(ShortCutKeyInfo info)
+        private bool ExecuteShortcutNonEditting(ShortCutKeyInfo info)
         {
             switch (info.func)
             {
+                case ShortCutKey.enmContent.Escape:
+                    this.DialogResult = DialogResult.Cancel;
+                    this.Close();
+                    return true;
+
                 case ShortCutKey.enmContent.Cut:
                     if (!DoCopy()) break;
                     ExecuteShortcutNonEditting(new ShortCutKeyInfo { func = ShortCutKey.enmContent.DeleteEvent });
                     break;
                 case ShortCutKey.enmContent.Copy:
                     DoCopy();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.Paste:
 
                     string text =
@@ -674,20 +745,20 @@ namespace Remcoposer64.SysExEditorPanel
 
                     pnlData1.Invalidate();
 
-                    break;
+                    return true;
 
                 case ShortCutKey.enmContent.Undo:
                     UndoRedoManager.Undo();
                     cursor.Editting = false;
                     Debug.WriteLine(UndoRedoManager.GetDebugInfo());
                     pnlData1.Invalidate();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.Redo:
                     UndoRedoManager.Redo();
                     cursor.Editting = false;
                     Debug.WriteLine(UndoRedoManager.GetDebugInfo());
                     pnlData1.Invalidate();
-                    break;
+                    return true;
 
                 case ShortCutKey.enmContent.DeleteEvent:
 
@@ -701,11 +772,11 @@ namespace Remcoposer64.SysExEditorPanel
                                 cursor.SelectionMax));
 
                         pnlData1.Invalidate();
-                        break;
+                        return true;
                     }
 
                     if (cursor.Index >= pnlData1.Data.Length)
-                        break;
+                        return false;
 
                     UndoRedoManager.Execute(
                         new SysExDeleteCommand(
@@ -713,10 +784,10 @@ namespace Remcoposer64.SysExEditorPanel
                             cursor.Index));
 
                     pnlData1.Invalidate();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.BackSpace:
                     if (cursor.Index <= 0)
-                        break;
+                        return false;
 
                     UndoRedoManager.Execute(
                         new SysExBackSpaceCommand(
@@ -725,32 +796,32 @@ namespace Remcoposer64.SysExEditorPanel
                             cursor.Index));
 
                     pnlData1.Invalidate();
-                    break;
+                    return true;
 
                 case ShortCutKey.enmContent.Right:
                     cursor.Index++;
                     cursor.ClearSelection();
                     if (cursor.Index > pnlData1.Data.Length) cursor.Index = pnlData1.Data.Length;
                     pnlData1.Invalidate();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.Left:
                     cursor.Index--;
                     cursor.ClearSelection();
                     if (cursor.Index < 0) cursor.Index = 0;
                     pnlData1.Invalidate();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.Down:
                     cursor.Index += pnlData1.rowDataCount;
                     cursor.ClearSelection();
                     if (cursor.Index > pnlData1.Data.Length) cursor.Index = pnlData1.Data.Length;
                     pnlData1.Invalidate();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.Up:
                     cursor.Index -= pnlData1.rowDataCount;
                     cursor.ClearSelection();
                     if (cursor.Index < 0) cursor.Index = 0;
                     pnlData1.Invalidate();
-                    break;
+                    return true;
 
                 case ShortCutKey.enmContent.SelectRight:
                     if (cursor.SelectStart < 0) cursor.SelectStart = cursor.Index;
@@ -758,33 +829,33 @@ namespace Remcoposer64.SysExEditorPanel
                     if (cursor.Index > pnlData1.Data.Length) cursor.Index = pnlData1.Data.Length;
                     cursor.SelectEnd = Math.Min(cursor.Index, pnlData1.Data.Length - 1);
                     pnlData1.Invalidate();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.SelectLeft:
                     if (cursor.SelectStart < 0) cursor.SelectStart = cursor.Index;
                     cursor.Index--;
                     if (cursor.Index < 0) cursor.Index = 0;
                     cursor.SelectEnd = cursor.Index;
                     pnlData1.Invalidate();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.SelectDown:
                     if (cursor.SelectStart < 0) cursor.SelectStart = cursor.Index;
                     cursor.Index += pnlData1.rowDataCount;
                     if (cursor.Index > pnlData1.Data.Length) cursor.Index = pnlData1.Data.Length;
                     cursor.SelectEnd = Math.Min(cursor.Index, pnlData1.Data.Length - 1);
                     pnlData1.Invalidate();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.SelectUp:
                     if (cursor.SelectStart < 0) cursor.SelectStart = cursor.Index;
                     cursor.Index -= pnlData1.rowDataCount;
                     if (cursor.Index < 0) cursor.Index = 0;
                     cursor.SelectEnd = cursor.Index;
                     pnlData1.Invalidate();
-                    break;
+                    return true;
 
                 case ShortCutKey.enmContent.ModeChange:
                     cursor.isInsMode = !cursor.isInsMode;
                     pnlData1.Invalidate();
-                    break;
+                    return true;
 
                 case ShortCutKey.enmContent.Num0:
                 case ShortCutKey.enmContent.Num1:
@@ -809,7 +880,7 @@ namespace Remcoposer64.SysExEditorPanel
                     if (cursor.Index >= pnlData1.Data.Length
                         && !cursor.isInsMode)
                     {
-                        break;
+                        return false;
                     }
 
                     if (cursor.isInsMode)
@@ -834,7 +905,7 @@ namespace Remcoposer64.SysExEditorPanel
 
                         pnlData1.Invalidate();
 
-                        break;
+                        return true;
                     }
 
                     cursor.Editting = true;
@@ -844,21 +915,23 @@ namespace Remcoposer64.SysExEditorPanel
                         cursor.OldValue = pnlData1.Data[cursor.Index];
                     pnlData1.Data[cursor.Index] = (byte)n;
                     pnlData1.Invalidate();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.GT:
                     InsertOrReplaceSpecialCode(0x80);
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.Vl:
                     InsertOrReplaceSpecialCode(0x81);
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.SS:
                     InsertOrReplaceSpecialCode(0x84);
-                    break;
+                    return true;
 
             }
+
+            return false;
         }
 
-        private void ExecuteShortcutEditting(ShortCutKeyInfo info)
+        private bool ExecuteShortcutEditting(ShortCutKeyInfo info)
         {
             switch (info.func)
             {
@@ -879,7 +952,7 @@ namespace Remcoposer64.SysExEditorPanel
                                     (byte[])pnlData1.Data.Clone()));
 
                             pnlData1.Invalidate();
-                            break;
+                            return true;
                         }
 
                         SetSpecialCode(0x82, cursor.OldValue);
@@ -905,9 +978,9 @@ namespace Remcoposer64.SysExEditorPanel
                         WinApi.Beep();
                         pnlData1.Invalidate();
 
-                        return;
+                        return true;
                     }
-                    break;
+                    return false;
                 case ShortCutKey.enmContent.SS:
                     if (pnlData1.Data[cursor.Index] == WaitCHCS)
                     {
@@ -925,7 +998,7 @@ namespace Remcoposer64.SysExEditorPanel
                                     (byte[])pnlData1.Data.Clone()));
 
                             pnlData1.Invalidate();
-                            break;
+                            return true;
                         }
 
                         SetSpecialCode(0x83, cursor.OldValue);
@@ -951,9 +1024,9 @@ namespace Remcoposer64.SysExEditorPanel
                         WinApi.Beep();
                         pnlData1.Invalidate();
 
-                        return;
+                        return true;
                     }
-                    break;
+                    return false;
                 case ShortCutKey.enmContent.Num0:
                 case ShortCutKey.enmContent.Num1:
                 case ShortCutKey.enmContent.Num2:
@@ -997,7 +1070,7 @@ namespace Remcoposer64.SysExEditorPanel
                             WinApi.Beep();
 
                             pnlData1.Invalidate();
-                            return;
+                            return false;
                         }
 
                         pnlData1.Data[cursor.Index]
@@ -1015,7 +1088,7 @@ namespace Remcoposer64.SysExEditorPanel
                         cursor.Editting = false;
 
                         pnlData1.Invalidate();
-                        break;
+                        return true;
                     }
 
                     cursor.Editting = false;
@@ -1033,7 +1106,7 @@ namespace Remcoposer64.SysExEditorPanel
                         WinApi.Beep();
                         pnlData1.Invalidate();
 
-                        return;
+                        return false;
                     }
 
                     UndoRedoManager.Execute(
@@ -1047,7 +1120,7 @@ namespace Remcoposer64.SysExEditorPanel
                             cursor.Index + 1));
                     Debug.WriteLine(UndoRedoManager.GetDebugInfo());
                     pnlData1.Invalidate();
-                    break;
+                    return true;
                 case ShortCutKey.enmContent.Enter:
                 case ShortCutKey.enmContent.Space:
                 case ShortCutKey.enmContent.Tab:
@@ -1070,7 +1143,7 @@ namespace Remcoposer64.SysExEditorPanel
                         cursor.Editting = false;
 
                         pnlData1.Invalidate();
-                        break;
+                        return true;
                     }
 
                     cursor.Editting = false;
@@ -1087,7 +1160,7 @@ namespace Remcoposer64.SysExEditorPanel
                             cursor.Index + 1));
                     Debug.WriteLine(UndoRedoManager.GetDebugInfo());
                     pnlData1.Invalidate();
-                    break;
+                    return true;
 
                 default:
                     if (cursor.isInsMode)
@@ -1114,7 +1187,7 @@ namespace Remcoposer64.SysExEditorPanel
                         WinApi.Beep();
 
                     pnlData1.Invalidate();
-                    break;
+                    return true;
 
             }
         }
@@ -1394,12 +1467,20 @@ namespace Remcoposer64.SysExEditorPanel
 
         private bool IsModified()
         {
-            if (currentItem == null)
+            //if (currentItem == null)
+            //    return false;
+
+            //return
+            //    tbSysExName.Text != currentItem.Name
+            //    || !currentItem.Data.SequenceEqual(
+            //        pnlData1.Data);
+
+            if (srcItem == null)
                 return false;
 
             return
-                tbSysExName.Text != currentItem.Name
-                || !currentItem.Data.SequenceEqual(
+                tbSysExName.Text != srcItem.Name
+                || !srcItem.Data.SequenceEqual(
                     pnlData1.Data);
         }
 
@@ -1487,7 +1568,7 @@ namespace Remcoposer64.SysExEditorPanel
 
             // 起動直後はcurrentItem/Nodeはnullなのでチェックしない
             //if (currentItem == null)
-                //return;
+            //return;
 
             SysExItem targetItem = currentItem;
             TreeNode? targetNode = currentNode;
@@ -1608,7 +1689,7 @@ namespace Remcoposer64.SysExEditorPanel
             buf.Add(0x00);
 
             buf.AddRange(txt);
-           
+
             buf.Add(0x84);// 0x84:Set Sum
 
             buf.Add(0xF7);
@@ -1636,6 +1717,11 @@ namespace Remcoposer64.SysExEditorPanel
             buf.Add(0xF7);
 
             return buf.ToArray();
+        }
+
+        private void SysExEditorForm_Shown(object sender, EventArgs e)
+        {
+            pnlData1.Focus();
         }
     }
 }

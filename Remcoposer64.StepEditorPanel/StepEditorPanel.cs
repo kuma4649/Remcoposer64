@@ -14,6 +14,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using static Remcoposer64.Common.WinApi;
 using static Remcoposer64.StepEditorPanelControl.Keyboard;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace Remcoposer64.StepEditorPanelControl
 {
@@ -553,6 +554,33 @@ namespace Remcoposer64.StepEditorPanelControl
         {
             base.OnMouseLeave(e);
             isDragging = false;
+        }
+
+        protected override void OnMouseDoubleClick(MouseEventArgs e)
+        {
+            base.OnMouseDoubleClick(e);
+
+            int row = e.Y / lineHeight - 1;
+            if (row < 0) return;
+
+            if (isDragging)
+            {
+                isDragging = false;
+                this.Invalidate();
+            }
+
+            int absoluteIndex = scrollOffset + row;
+            cursor.Index = absoluteIndex;
+            cursor.EventNode = eventManager.GetEventNodeAtIndex(absoluteIndex);
+
+            if (SysExEditRequested!=null && cursor.EventNode.Value.Type == MIDIEventType.SysExF0)
+            {
+                MIDISysExEvent se = (MIDISysExEvent)cursor.EventNode.Value;
+                eventManager.mdlSysExEvent.BeginEditExternal(se,cursor,null);
+                this.Invalidate();
+            }
+
+            return;
         }
 
         // keydown はキーが押された瞬間にすべてのキーで発生

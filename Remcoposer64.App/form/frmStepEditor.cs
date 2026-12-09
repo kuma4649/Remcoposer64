@@ -14,6 +14,7 @@ namespace Remcoposer64.App.form
         private frmMain parent;
         private MIDITrack trk;
         private MIDIPart prt;
+        private UndoRedoManager.UndoRedoManager mng;
 
         public frmStepEditor()
         {
@@ -27,6 +28,7 @@ namespace Remcoposer64.App.form
             this.parent = parent;
             this.trk = trk;
             this.prt = prt;
+            this.mng = mng;
 
             stepEditorPanel1.SetTrackData(trk);
             stepEditorPanel1.SetPartData(prt);
@@ -103,6 +105,8 @@ namespace Remcoposer64.App.form
         private SysExEditResult ExecuteSysExEditor(SysExEditRequest request)
         {
             Form sysExEditor = new SysExEditorForm();
+            ((SysExEditorForm)sysExEditor).SetContext(parent.setting, mng);
+            ((SysExEditorForm)sysExEditor).SetData(request.Name, request.RawData);
             if (sysExEditor.ShowDialog() == DialogResult.OK)
             {
                 SysExEditResult result = new SysExEditResult
@@ -114,7 +118,12 @@ namespace Remcoposer64.App.form
             }
             else
             {
-                return null;
+                SysExEditResult result = new SysExEditResult
+                {
+                    RawData = request.RawData,
+                    Name = request.Name
+                };
+                return result;
             }
         }
 

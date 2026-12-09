@@ -304,7 +304,7 @@ namespace Remcoposer64.SysExEditorPanel
             toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripLabel1, tsbDisplayLetter });
             toolStrip1.Location = new Point(3, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Size = new Size(94, 25);
+            toolStrip1.Size = new Size(63, 25);
             toolStrip1.TabIndex = 0;
             // 
             // toolStripLabel1
@@ -333,6 +333,7 @@ namespace Remcoposer64.SysExEditorPanel
             Name = "SysExEditorForm";
             Text = "SysEx Editor";
             FormClosing += SysExEditorForm_FormClosing;
+            Shown += SysExEditorForm_Shown;
             splitContainer1.Panel1.ResumeLayout(false);
             splitContainer1.Panel2.ResumeLayout(false);
             splitContainer1.Panel2.PerformLayout();
