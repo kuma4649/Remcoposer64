@@ -19,6 +19,8 @@ namespace Remcoposer64.SysExEditorPanel
 
         public int SelectionMax => Math.Max(SelectStart, SelectEnd);
 
+        public Point lcdDot;
+
         public bool isInsMode = false;
         public bool Editting = false;
         public byte OldValue = 0;

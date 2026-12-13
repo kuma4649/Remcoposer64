@@ -104,15 +104,15 @@ namespace Remcoposer64.App.form
 
         private SysExEditResult ExecuteSysExEditor(SysExEditRequest request)
         {
-            Form sysExEditor = new SysExEditorForm();
-            ((SysExEditorForm)sysExEditor).SetContext(parent.setting, mng);
-            ((SysExEditorForm)sysExEditor).SetData(request.Name, request.RawData);
+            Form sysExEditor = new frmSysExEditor();
+            ((frmSysExEditor)sysExEditor).SetContext(parent.setting, mng);
+            ((frmSysExEditor)sysExEditor).SetData(request.Name, request.RawData);
             if (sysExEditor.ShowDialog() == DialogResult.OK)
             {
                 SysExEditResult result = new SysExEditResult
                 {
-                    RawData = ((SysExEditorForm)sysExEditor).EditedData,
-                    Name = ((SysExEditorForm)sysExEditor).EditedName
+                    RawData = ((frmSysExEditor)sysExEditor).EditedData,
+                    Name = ((frmSysExEditor)sysExEditor).EditedName
                 };
                 return result;
             }

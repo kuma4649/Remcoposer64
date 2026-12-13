@@ -2,7 +2,7 @@
 
 namespace Remcoposer64.SysExEditorPanel
 {
-    partial class SysExEditorForm
+    partial class frmSysExEditor
     {
         /// <summary>
         /// Required designer variable.
@@ -31,7 +31,7 @@ namespace Remcoposer64.SysExEditorPanel
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SysExEditorForm));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmSysExEditor));
             label1 = new Label();
             btnSetEvent = new Button();
             splitContainer1 = new SplitContainer();
@@ -44,24 +44,38 @@ namespace Remcoposer64.SysExEditorPanel
             toolStripSeparator1 = new ToolStripSeparator();
             tsmiSetEvent = new ToolStripMenuItem();
             btnUpdate = new Button();
-            tbSysExName = new TextBox();
-            pnlData1 = new pnlData();
-            btnCH = new Button();
-            btnVL = new Button();
-            btnGT = new Button();
-            btnSS = new Button();
+            panel4 = new Panel();
+            pnlpXGLCD = new pnlPattern();
+            panel2 = new Panel();
+            pnlpGSLCD = new pnlPattern();
+            panel3 = new Panel();
+            pnlp8850LCD = new pnlPattern();
+            panel1 = new Panel();
+            pnlDataEditor = new pnlData();
             btnCS = new Button();
+            btnSS = new Button();
+            btnCH = new Button();
+            btnGT = new Button();
+            btnVL = new Button();
+            tbSysExName = new TextBox();
             toolStripContainer1 = new ToolStripContainer();
             statusStrip1 = new StatusStrip();
             tsslStatus = new ToolStripStatusLabel();
             toolStrip1 = new ToolStrip();
             toolStripLabel1 = new ToolStripLabel();
             tsbDisplayLetter = new ToolStripButton();
+            tsbGSLCDPatternEditor = new ToolStripButton();
+            tsb8850LCDPatternEditor = new ToolStripButton();
+            tsbXGLCDPatternEditor = new ToolStripButton();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
             splitContainer1.Panel2.SuspendLayout();
             splitContainer1.SuspendLayout();
             contextMenuStrip1.SuspendLayout();
+            panel4.SuspendLayout();
+            panel2.SuspendLayout();
+            panel3.SuspendLayout();
+            panel1.SuspendLayout();
             toolStripContainer1.BottomToolStripPanel.SuspendLayout();
             toolStripContainer1.ContentPanel.SuspendLayout();
             toolStripContainer1.TopToolStripPanel.SuspendLayout();
@@ -105,13 +119,11 @@ namespace Remcoposer64.SysExEditorPanel
             // 
             // splitContainer1.Panel2
             // 
+            splitContainer1.Panel2.Controls.Add(panel4);
+            splitContainer1.Panel2.Controls.Add(panel2);
+            splitContainer1.Panel2.Controls.Add(panel3);
+            splitContainer1.Panel2.Controls.Add(panel1);
             splitContainer1.Panel2.Controls.Add(tbSysExName);
-            splitContainer1.Panel2.Controls.Add(pnlData1);
-            splitContainer1.Panel2.Controls.Add(btnCH);
-            splitContainer1.Panel2.Controls.Add(btnVL);
-            splitContainer1.Panel2.Controls.Add(btnGT);
-            splitContainer1.Panel2.Controls.Add(btnSS);
-            splitContainer1.Panel2.Controls.Add(btnCS);
             splitContainer1.Panel2.Controls.Add(label1);
             splitContainer1.Size = new Size(544, 314);
             splitContainer1.SplitterDistance = 174;
@@ -189,60 +201,104 @@ namespace Remcoposer64.SysExEditorPanel
             btnUpdate.UseVisualStyleBackColor = true;
             btnUpdate.Click += btnUpdate_Click;
             // 
-            // tbSysExName
+            // panel4
             // 
-            tbSysExName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            tbSysExName.Location = new Point(85, 3);
-            tbSysExName.Name = "tbSysExName";
-            tbSysExName.Size = new Size(269, 23);
-            tbSysExName.TabIndex = 1;
+            panel4.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            panel4.Controls.Add(pnlpXGLCD);
+            panel4.Location = new Point(310, 189);
+            panel4.Name = "panel4";
+            panel4.Size = new Size(44, 38);
+            panel4.TabIndex = 11;
+            panel4.Visible = false;
             // 
-            // pnlData1
+            // pnlpXGLCD
             // 
-            pnlData1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            pnlData1.Location = new Point(3, 32);
-            pnlData1.Name = "pnlData1";
-            pnlData1.Size = new Size(360, 250);
-            pnlData1.TabIndex = 2;
-            pnlData1.TabStop = true;
+            pnlpXGLCD.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pnlpXGLCD.LCDType = 2;
+            pnlpXGLCD.Location = new Point(3, 3);
+            pnlpXGLCD.Name = "pnlpXGLCD";
+            pnlpXGLCD.Size = new Size(38, 32);
+            pnlpXGLCD.TabIndex = 0;
+            pnlpXGLCD.TabStop = true;
             // 
-            // btnCH
+            // panel2
             // 
-            btnCH.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnCH.Location = new Point(187, 288);
-            btnCH.Name = "btnCH";
-            btnCH.Size = new Size(40, 23);
-            btnCH.TabIndex = 7;
-            btnCH.Text = "Ch";
-            btnCH.UseVisualStyleBackColor = true;
-            btnCH.Click += btnCH_Click;
+            panel2.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            panel2.Controls.Add(pnlpGSLCD);
+            panel2.Location = new Point(309, 88);
+            panel2.Name = "panel2";
+            panel2.Size = new Size(44, 38);
+            panel2.TabIndex = 9;
+            panel2.Visible = false;
             // 
-            // btnVL
+            // pnlpGSLCD
             // 
-            btnVL.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnVL.Location = new Point(141, 288);
-            btnVL.Name = "btnVL";
-            btnVL.Size = new Size(40, 23);
-            btnVL.TabIndex = 6;
-            btnVL.Text = "Vl";
-            btnVL.UseVisualStyleBackColor = true;
-            btnVL.Click += btnVL_Click;
+            pnlpGSLCD.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pnlpGSLCD.LCDType = 0;
+            pnlpGSLCD.Location = new Point(3, 3);
+            pnlpGSLCD.Name = "pnlpGSLCD";
+            pnlpGSLCD.Size = new Size(38, 32);
+            pnlpGSLCD.TabIndex = 0;
+            pnlpGSLCD.TabStop = true;
             // 
-            // btnGT
+            // panel3
             // 
-            btnGT.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnGT.Location = new Point(95, 288);
-            btnGT.Name = "btnGT";
-            btnGT.Size = new Size(40, 23);
-            btnGT.TabIndex = 5;
-            btnGT.Text = "GT";
-            btnGT.UseVisualStyleBackColor = true;
-            btnGT.Click += btnGT_Click;
+            panel3.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            panel3.Controls.Add(pnlp8850LCD);
+            panel3.Location = new Point(310, 145);
+            panel3.Name = "panel3";
+            panel3.Size = new Size(44, 38);
+            panel3.TabIndex = 10;
+            panel3.Visible = false;
+            // 
+            // pnlp8850LCD
+            // 
+            pnlp8850LCD.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pnlp8850LCD.LCDType = 1;
+            pnlp8850LCD.Location = new Point(3, 3);
+            pnlp8850LCD.Name = "pnlp8850LCD";
+            pnlp8850LCD.Size = new Size(38, 32);
+            pnlp8850LCD.TabIndex = 0;
+            pnlp8850LCD.TabStop = true;
+            // 
+            // panel1
+            // 
+            panel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            panel1.Controls.Add(pnlDataEditor);
+            panel1.Controls.Add(btnCS);
+            panel1.Controls.Add(btnSS);
+            panel1.Controls.Add(btnCH);
+            panel1.Controls.Add(btnGT);
+            panel1.Controls.Add(btnVL);
+            panel1.Location = new Point(0, 32);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(289, 282);
+            panel1.TabIndex = 8;
+            // 
+            // pnlDataEditor
+            // 
+            pnlDataEditor.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pnlDataEditor.Location = new Point(3, 3);
+            pnlDataEditor.Name = "pnlDataEditor";
+            pnlDataEditor.Size = new Size(283, 250);
+            pnlDataEditor.TabIndex = 2;
+            pnlDataEditor.TabStop = true;
+            // 
+            // btnCS
+            // 
+            btnCS.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnCS.Location = new Point(6, 256);
+            btnCS.Name = "btnCS";
+            btnCS.Size = new Size(40, 23);
+            btnCS.TabIndex = 3;
+            btnCS.Text = "CS";
+            btnCS.UseVisualStyleBackColor = true;
+            btnCS.Click += btnCS_Click;
             // 
             // btnSS
             // 
             btnSS.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnSS.Location = new Point(49, 288);
+            btnSS.Location = new Point(52, 256);
             btnSS.Name = "btnSS";
             btnSS.Size = new Size(40, 23);
             btnSS.TabIndex = 4;
@@ -250,16 +306,46 @@ namespace Remcoposer64.SysExEditorPanel
             btnSS.UseVisualStyleBackColor = true;
             btnSS.Click += btnSS_Click;
             // 
-            // btnCS
+            // btnCH
             // 
-            btnCS.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnCS.Location = new Point(3, 288);
-            btnCS.Name = "btnCS";
-            btnCS.Size = new Size(40, 23);
-            btnCS.TabIndex = 3;
-            btnCS.Text = "CS";
-            btnCS.UseVisualStyleBackColor = true;
-            btnCS.Click += btnCS_Click;
+            btnCH.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnCH.Location = new Point(190, 256);
+            btnCH.Name = "btnCH";
+            btnCH.Size = new Size(40, 23);
+            btnCH.TabIndex = 7;
+            btnCH.Text = "Ch";
+            btnCH.UseVisualStyleBackColor = true;
+            btnCH.Click += btnCH_Click;
+            // 
+            // btnGT
+            // 
+            btnGT.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnGT.Location = new Point(98, 256);
+            btnGT.Name = "btnGT";
+            btnGT.Size = new Size(40, 23);
+            btnGT.TabIndex = 5;
+            btnGT.Text = "GT";
+            btnGT.UseVisualStyleBackColor = true;
+            btnGT.Click += btnGT_Click;
+            // 
+            // btnVL
+            // 
+            btnVL.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnVL.Location = new Point(144, 256);
+            btnVL.Name = "btnVL";
+            btnVL.Size = new Size(40, 23);
+            btnVL.TabIndex = 6;
+            btnVL.Text = "Vl";
+            btnVL.UseVisualStyleBackColor = true;
+            btnVL.Click += btnVL_Click;
+            // 
+            // tbSysExName
+            // 
+            tbSysExName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            tbSysExName.Location = new Point(85, 3);
+            tbSysExName.Name = "tbSysExName";
+            tbSysExName.Size = new Size(269, 23);
+            tbSysExName.TabIndex = 1;
             // 
             // toolStripContainer1
             // 
@@ -301,10 +387,10 @@ namespace Remcoposer64.SysExEditorPanel
             // toolStrip1
             // 
             toolStrip1.Dock = DockStyle.None;
-            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripLabel1, tsbDisplayLetter });
+            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripLabel1, tsbDisplayLetter, tsbGSLCDPatternEditor, tsb8850LCDPatternEditor, tsbXGLCDPatternEditor });
             toolStrip1.Location = new Point(3, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Size = new Size(63, 25);
+            toolStrip1.Size = new Size(132, 25);
             toolStrip1.TabIndex = 0;
             // 
             // toolStripLabel1
@@ -323,14 +409,47 @@ namespace Remcoposer64.SysExEditorPanel
             tsbDisplayLetter.Text = "Add Display Letter SysEx";
             tsbDisplayLetter.Click += tsbDisplayLetter_Click;
             // 
-            // SysExEditorForm
+            // tsbGSLCDPatternEditor
+            // 
+            tsbGSLCDPatternEditor.CheckOnClick = true;
+            tsbGSLCDPatternEditor.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            tsbGSLCDPatternEditor.Image = (Image)resources.GetObject("tsbGSLCDPatternEditor.Image");
+            tsbGSLCDPatternEditor.ImageTransparentColor = Color.Magenta;
+            tsbGSLCDPatternEditor.Name = "tsbGSLCDPatternEditor";
+            tsbGSLCDPatternEditor.Size = new Size(23, 22);
+            tsbGSLCDPatternEditor.Text = "Pattern Edit(GS)";
+            tsbGSLCDPatternEditor.Click += tsbGSLCDPatternEditor_Click;
+            // 
+            // tsb8850LCDPatternEditor
+            // 
+            tsb8850LCDPatternEditor.CheckOnClick = true;
+            tsb8850LCDPatternEditor.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            tsb8850LCDPatternEditor.Image = (Image)resources.GetObject("tsb8850LCDPatternEditor.Image");
+            tsb8850LCDPatternEditor.ImageTransparentColor = Color.Magenta;
+            tsb8850LCDPatternEditor.Name = "tsb8850LCDPatternEditor";
+            tsb8850LCDPatternEditor.Size = new Size(23, 22);
+            tsb8850LCDPatternEditor.Text = "Pattern Edit(8850)";
+            tsb8850LCDPatternEditor.Click += tsb8850LCDPatternEditor_Click;
+            // 
+            // tsbXGLCDPatternEditor
+            // 
+            tsbXGLCDPatternEditor.CheckOnClick = true;
+            tsbXGLCDPatternEditor.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            tsbXGLCDPatternEditor.Image = (Image)resources.GetObject("tsbXGLCDPatternEditor.Image");
+            tsbXGLCDPatternEditor.ImageTransparentColor = Color.Magenta;
+            tsbXGLCDPatternEditor.Name = "tsbXGLCDPatternEditor";
+            tsbXGLCDPatternEditor.Size = new Size(23, 22);
+            tsbXGLCDPatternEditor.Text = "Pattern Edit(XG)";
+            tsbXGLCDPatternEditor.Click += tsbXGLCDPatternEditor_Click;
+            // 
+            // frmSysExEditor
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(544, 361);
             Controls.Add(toolStripContainer1);
             MinimumSize = new Size(560, 400);
-            Name = "SysExEditorForm";
+            Name = "frmSysExEditor";
             Text = "SysEx Editor";
             FormClosing += SysExEditorForm_FormClosing;
             Shown += SysExEditorForm_Shown;
@@ -340,6 +459,10 @@ namespace Remcoposer64.SysExEditorPanel
             ((System.ComponentModel.ISupportInitialize)splitContainer1).EndInit();
             splitContainer1.ResumeLayout(false);
             contextMenuStrip1.ResumeLayout(false);
+            panel4.ResumeLayout(false);
+            panel2.ResumeLayout(false);
+            panel3.ResumeLayout(false);
+            panel1.ResumeLayout(false);
             toolStripContainer1.BottomToolStripPanel.ResumeLayout(false);
             toolStripContainer1.BottomToolStripPanel.PerformLayout();
             toolStripContainer1.ContentPanel.ResumeLayout(false);
@@ -367,7 +490,7 @@ namespace Remcoposer64.SysExEditorPanel
         private ToolStripMenuItem tsmiRegistSysEx;
         private ToolStripMenuItem tsmiDeleteSysEx;
         private ToolStripMenuItem tsmiSetEvent;
-        private pnlData pnlData1;
+        private pnlData pnlDataEditor;
         private Button btnCH;
         private Button btnVL;
         private TextBox tbSysExName;
@@ -380,5 +503,15 @@ namespace Remcoposer64.SysExEditorPanel
         private ToolStrip toolStrip1;
         private ToolStripLabel toolStripLabel1;
         private ToolStripButton tsbDisplayLetter;
+        private ToolStripButton tsbGSLCDPatternEditor;
+        private Panel panel1;
+        private Panel panel2;
+        private Panel panel3;
+        private ToolStripButton tsb8850LCDPatternEditor;
+        private Panel panel4;
+        private ToolStripButton tsbXGLCDPatternEditor;
+        private pnlPattern pnlpXGLCD;
+        private pnlPattern pnlpGSLCD;
+        private pnlPattern pnlp8850LCD;
     }
 }

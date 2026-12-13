@@ -15,4 +15,10 @@
     <ProjectReference Include="..\Remcoposer64.UndoRedoManager\Remcoposer64.UndoRedoManager.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="pnlPattern.cs">
+      <SubType>Component</SubType>
+    </Compile>
+  </ItemGroup>
+
 </Project>

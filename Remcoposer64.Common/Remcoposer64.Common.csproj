@@ -31,6 +31,15 @@
     <None Update="Resource\rFont_16.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Resource\rLCD8501.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Resource\rLCD8502.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Resource\rLCD8503.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Resource\rLCDGS01.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
