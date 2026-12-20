@@ -72,6 +72,7 @@ namespace Remcoposer64.SysExEditorPanel
         {
             tbSysExName.Text = name;
             pnlDataEditor.Data = (byte[])data.Clone();
+            tbPage.Text = GetPageNo(data).ToString();
 
             currentItem = new()
             {
@@ -86,8 +87,48 @@ namespace Remcoposer64.SysExEditorPanel
             };
         }
 
+        private static int GetPageNo(byte[] dat)
+        {
+            if (dat == null || dat.Length < 9)
+                return 1;
 
+            // GS Display SysEx判定
+            if (dat[0] != 0xF0 ||
+                dat[1] != 0x41 ||
+                dat[2] != 0x10 ||
+                dat[3] != 0x45 ||
+                dat[4] != 0x12)
+                return 1;
 
+            int ptr = 5;
+
+            // CSをスキップ
+            if (dat[ptr] == 0x83)
+                ptr++;
+
+            if (dat.Length < ptr + 3)
+                return 1;
+
+            // アドレス取得
+            int adr = (dat[ptr] << 16)
+                    | (dat[ptr + 1] << 8)
+                    | dat[ptr + 2];
+
+            // 10ページ分を調査
+            for (int i = 0; i < 10; i++)
+            {
+                int start = 0x10_00_00
+                          + (i / 2 + 1) * 0x100
+                          + (i % 2) * 0x40;
+
+                if (adr >= start && adr <= start + 0x3F)
+                {
+                    return (i + 1);
+                }
+            }
+
+            return 1;
+        }
 
         private void SysExEditorForm_FormClosing(object sender, FormClosingEventArgs e)
         {
@@ -140,19 +181,26 @@ namespace Remcoposer64.SysExEditorPanel
         private void tsbDisplayLetter_Click(object sender, EventArgs e)
         {
             ChangeActivePanel(0);
+            string msg;
+            bool isGS;
+
+            (msg, isGS) = DisplayLetterGenerator.Make(pnlDataEditor.Data);
+
             frmDisplayLetter frm = new frmDisplayLetter();
+            frm.IsGS = isGS;
+            frm.Message = msg;
             DialogResult res = frm.ShowDialog();
 
             if (res != DialogResult.OK)
                 return;
 
-            string text = frm.DisplayText;
+            msg = frm.DisplayText;
 
-            bool isGS = frm.IsGS;
+            isGS = frm.IsGS;
 
             byte[] data =
                 DisplayLetterGenerator.Make(
-                    text,
+                    msg,
                     isGS);
 
             UndoRedoManager.Execute(new SysExLoadCommand(
@@ -160,7 +208,7 @@ namespace Remcoposer64.SysExEditorPanel
              pnlDataEditor,
              tbSysExName.Text,
              pnlDataEditor.Data,
-             $"LCD:{text}",
+             $"LCD:{msg}",
              data));
 
             pnlDataEditor.Focus();
@@ -170,7 +218,76 @@ namespace Remcoposer64.SysExEditorPanel
         private void tsbGSLCDPatternEditor_Click(object sender, EventArgs e)
         {
             ChangeActivePanel(1);
-            pnlpGSLCD.Load(currentItem.Data);
+            if (tsbGSLCDPatternEditor.Checked)
+            {
+                pnlpGSLCD.Load(pnlDataEditor.Data);
+                tbPage.Text = GetPageNo(pnlDataEditor.Data).ToString();
+            }
+            else
+            {
+                // 
+                if (pnlpGSLCD.Edit)
+                {
+                    DialogResult result = CenteredMessageBox.Show(
+                        "Do you want to apply the LCD editing results to the edit data ?",
+                        "LCD",
+                        MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
+                    if (result == DialogResult.OK)
+                    {
+                        // pnlDataEditor.Dataの更新
+                        byte[] data = pnlpGSLCD.SaveGS();
+
+                        if (!int.TryParse(tbPage.Text, out int page)
+                            || page < 1 || page > 10)
+                            page = 1;
+
+                        data = Make(data, page);
+
+                        UndoRedoManager.Execute(new SysExLoadCommand(
+                            tbSysExName,
+                            pnlDataEditor,
+                            tbSysExName.Text,
+                            pnlDataEditor.Data,
+                            tbSysExName.Text,
+                            data));
+                    }
+                }
+            }
+        }
+
+        public static byte[] Make(byte[] pattern, int page)
+        {
+            if (pattern == null || pattern.Length != 64)
+                throw new ArgumentException("Pattern must be 64 bytes.");
+
+            if (page < 1 || page > 10)
+                throw new ArgumentOutOfRangeException(nameof(page));
+
+            byte[] result = new byte[75];
+
+            // ページ番号からアドレスを計算
+            int p = page - 1;
+            byte adrMid = (byte)(p / 2 + 1);
+            byte adrLow = (byte)((p % 2) * 0x40);
+
+            // Header
+            byte[] header =
+            {
+                0xF0, 0x41, 0x10, 0x45, 0x12,
+                0x83,                   // CS
+                0x10, adrMid,  adrLow // Address
+            };
+
+            Array.Copy(header, result, header.Length);
+
+            // LCD Pattern
+            Array.Copy(pattern, 0, result, 9, 64);
+
+            // SS + EOX
+            result[73] = 0x84;
+            result[74] = 0xF7;
+
+            return result;
         }
 
         private void tsb8850LCDPatternEditor_Click(object sender, EventArgs e)
@@ -181,6 +298,55 @@ namespace Remcoposer64.SysExEditorPanel
         private void tsbXGLCDPatternEditor_Click(object sender, EventArgs e)
         {
             ChangeActivePanel(3);
+            if (tsbXGLCDPatternEditor.Checked)
+            {
+                pnlpXGLCD.Load(pnlDataEditor.Data);
+            }
+            else
+            {
+                // 
+                if (pnlpXGLCD.Edit)
+                {
+                    DialogResult result = MessageBox.Show(
+                        "Do you want to apply the LCD editing results to the edit data ?",
+                        "LCD",
+                        MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
+                    if (result == DialogResult.OK)
+                    {
+                        // pnlDataEditor.Dataの更新
+                        byte[] data = pnlpXGLCD.SaveXG();
+                        data = MakeXG(data);
+
+                        UndoRedoManager.Execute(new SysExLoadCommand(
+                            tbSysExName,
+                            pnlDataEditor,
+                            tbSysExName.Text,
+                            pnlDataEditor.Data,
+                            tbSysExName.Text,
+                            data));
+                    }
+                }
+            }
+        }
+
+        public static byte[] MakeXG(byte[] pattern)
+        {
+            ArgumentNullException.ThrowIfNull(pattern);
+
+            byte[] result = new byte[pattern.Length + 8];
+
+            byte[] header =
+            {
+                0xF0, 0x43, 0x10, 0x4C,
+                0x07, 0x00, 0x00
+            };
+
+            Array.Copy(header, result, header.Length);
+            Array.Copy(pattern, 0, result, 7, pattern.Length);
+
+            result[result.Length - 1] = 0xF7;
+
+            return result;
         }
 
         private void treeView1_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
@@ -1695,53 +1861,104 @@ namespace Remcoposer64.SysExEditorPanel
                     ? MakeGS(txt)
                     : MakeXG(txt);
             }
-        }
 
-        private static byte[] MakeGS(byte[] txt)
-        {
-            List<byte> buf = [];
+            public static (string msg, bool isGS) Make(byte[] dat)
+            {
+                string msg = "";
+                bool isGS = true;
 
-            buf.Add(0xF0);
-            buf.Add(0x41);
-            buf.Add(0x10);
-            buf.Add(0x45);
-            buf.Add(0x12);
+                // データが不正な場合(SysExではない場合)は空文字を返す
+                if (dat == null || dat.Length < 5 || dat[0] != 0xf0 || dat[dat.Length - 1] != 0xf7)
+                    return (msg, isGS);
 
-            buf.Add(0x83);// 0x83:Clear Sum
+                int ptr = 0;
+                // GSかXGか判定
+                if (dat[1] == 0x41 && dat[2] == 0x10 && dat[3] == 0x45 && dat[4] == 0x12)
+                {
+                    isGS = true;
+                    ptr = 5;
+                    if (dat.Length > 5 && dat[5] == 0x83) ptr++;// 0x83:Clear Sumがある場合は除外する
+                }
+                else if (dat[1] == 0x43 && dat[2] == 0x10 && dat[3] == 0x4C)
+                {
+                    isGS = false;
+                    ptr = 4;
+                }
+                else return (msg, isGS);
 
-            buf.Add(0x10); // 10 00 00 : Displayed letter
-            buf.Add(0x00);
-            buf.Add(0x00);
+                // addressを取得
+                if (dat.Length < ptr + 3) return (msg, isGS);
+                int adr = (dat[ptr++] << 16) + (dat[ptr++] << 8) + dat[ptr++];
 
-            buf.AddRange(txt);
+                // address チェック
+                if (isGS && (adr < 0x10_00_00 || adr > 0x10_00_1F)) return (msg, isGS);
+                else if (!isGS && (adr < 0x06_00_00 || adr > 0x06_00_1F)) return (msg, isGS);
 
-            buf.Add(0x84);// 0x84:Set Sum
+                // 何文字目かを取得する
+                adr = adr - (isGS ? 0x10_00_00 : 0x06_00_00);
 
-            buf.Add(0xF7);
+                // 文字数を取得する
+                int len = dat.Length - 1; // 0xf7を除外する
+                if (isGS && dat[len - 1] == 0x84) len--;// 0x84:Set Sumがある場合は除外する
+                len -= ptr;
+                if (len > 32 - adr) len = 32 - adr;
+                if (len < 0) return (msg, isGS);
 
-            return buf.ToArray();
-        }
+                // 文字列を取得する
+                msg = Encoding.ASCII.GetString(dat, ptr, len).TrimEnd('\0');
+                // 文字列の先頭に空白を追加する
+                msg = msg.PadLeft(msg.Length + adr, ' ');
 
-        private static byte[] MakeXG(byte[] txt)
-        {
-            List<byte> buf = [];
+                return (msg, isGS);
+            }
 
-            buf.Add(0xF0);
-            buf.Add(0x43);
-            // Device
-            buf.Add(0x10);
-            // XG Parameter Change
-            buf.Add(0x4C);
+            private static byte[] MakeGS(byte[] txt)
+            {
+                List<byte> buf = [];
 
-            buf.Add(0x06); // 06 00 00 : Displayed letter
-            buf.Add(0x00);
-            buf.Add(0x00);
+                buf.Add(0xF0);
+                buf.Add(0x41);
+                buf.Add(0x10);
+                buf.Add(0x45);
+                buf.Add(0x12);
 
-            buf.AddRange(txt);
+                buf.Add(0x83);// 0x83:Clear Sum
 
-            buf.Add(0xF7);
+                buf.Add(0x10); // 10 00 00 : Displayed letter
+                buf.Add(0x00);
+                buf.Add(0x00);
 
-            return buf.ToArray();
+                buf.AddRange(txt);
+
+                buf.Add(0x84);// 0x84:Set Sum
+
+                buf.Add(0xF7);
+
+                return buf.ToArray();
+            }
+
+            private static byte[] MakeXG(byte[] txt)
+            {
+                List<byte> buf = [];
+
+                buf.Add(0xF0);
+                buf.Add(0x43);
+                // Device
+                buf.Add(0x10);
+                // XG Parameter Change
+                buf.Add(0x4C);
+
+                buf.Add(0x06); // 06 00 00 : Displayed letter
+                buf.Add(0x00);
+                buf.Add(0x00);
+
+                buf.AddRange(txt);
+
+                buf.Add(0xF7);
+
+                return buf.ToArray();
+            }
+
         }
 
         /// <summary>
@@ -1750,9 +1967,9 @@ namespace Remcoposer64.SysExEditorPanel
         private void ChangeActivePanel(int v)
         {
             ToolStripButton[] buttons = { tsbDisplayLetter, tsbGSLCDPatternEditor, tsb8850LCDPatternEditor, tsbXGLCDPatternEditor };
-            Panel[] panels = { panel1, panel2, panel3,panel4 };
+            Panel[] panels = { panel1, panel2, panel3, panel4 };
             bool check = buttons[v].Checked;
-            for(int i = 0; i < buttons.Length; i++)
+            for (int i = 0; i < buttons.Length; i++)
             {
                 buttons[i].Checked = v == i ? check : false;
                 panels[i].Visible = false;
@@ -1765,6 +1982,33 @@ namespace Remcoposer64.SysExEditorPanel
             pnl.Size = new Size(splitContainer1.Panel2.ClientSize.Width, splitContainer1.Panel2.ClientSize.Height - 32);
 
             activePanel = v;
+        }
+
+        private void tbPage_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            pnlpGSLCD.Edit = true;
+            // BackSpaceなどの制御文字は許可
+            if (char.IsControl(e.KeyChar))
+                return;
+
+            // 数字以外は禁止
+            if (e.KeyChar < '0' || e.KeyChar > '9')
+            {
+                e.Handled = true;
+                return;
+            }
+
+            // 入力後の文字列を生成
+            string text = tbPage.Text
+                .Remove(tbPage.SelectionStart, tbPage.SelectionLength)
+                .Insert(tbPage.SelectionStart, e.KeyChar.ToString());
+
+            // 1～10以外は禁止
+            if (!int.TryParse(text, out int value)
+                || value < 1 || value > 10)
+            {
+                e.Handled = true;
+            }
         }
     }
 }

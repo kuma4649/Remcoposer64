@@ -19,13 +19,22 @@ namespace Remcoposer64.SysExEditorPanel
             }
         }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool IsGS
         {
             get
             {
                 return rbGS.Checked;
             }
+            set
+            {
+                rbGS.Checked = value;
+                rbXG.Checked = !value;
+            }
         }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string Message { get; internal set; }
 
         public frmDisplayLetter()
         {
@@ -36,7 +45,7 @@ namespace Remcoposer64.SysExEditorPanel
         {
             if (!CheckText())
             {
-                return; 
+                return;
             }
 
             this.DialogResult = DialogResult.OK;
@@ -75,6 +84,11 @@ namespace Remcoposer64.SysExEditorPanel
             }
 
             return true;
+        }
+
+        private void frmDisplayLetter_Shown(object sender, EventArgs e)
+        {
+            tbDisplayLetter.Text = Message;
         }
     }
 }

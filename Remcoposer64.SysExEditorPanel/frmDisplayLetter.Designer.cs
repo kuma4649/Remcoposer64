@@ -123,6 +123,7 @@
             Name = "frmDisplayLetter";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Input Display Letter";
+            Shown += frmDisplayLetter_Shown;
             ResumeLayout(false);
             PerformLayout();
         }

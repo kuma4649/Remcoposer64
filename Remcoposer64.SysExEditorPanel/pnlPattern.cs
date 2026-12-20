@@ -1,7 +1,6 @@
 ﻿using Remcoposer64.Common;
 using Remcoposer64.Common.Render;
 using System.ComponentModel;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Remcoposer64.SysExEditorPanel
 {
@@ -13,6 +12,8 @@ namespace Remcoposer64.SysExEditorPanel
         protected IGraph graph;
         protected int pxFontHeight { get; private set; }
         public Setting Setting { get; private set; } = null;
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool Edit { get; set; } = false;
 
         private CursorInfo cursor;
 
@@ -249,6 +250,8 @@ namespace Remcoposer64.SysExEditorPanel
 
             if (!UpdateCursor(e))
                 return;
+            
+            Edit = true;
 
             if (e.Button == MouseButtons.Left)
             {
@@ -468,7 +471,7 @@ namespace Remcoposer64.SysExEditorPanel
             }
         }
 
-        private byte[] SaveGS()
+        public byte[] SaveGS()
         {
             byte[] buf = new byte[64];
 
@@ -551,7 +554,7 @@ namespace Remcoposer64.SysExEditorPanel
             }
         }
 
-        private byte[] SaveXG()
+        public byte[] SaveXG()
         {
             byte[] buf = new byte[48];
 
@@ -667,6 +670,16 @@ namespace Remcoposer64.SysExEditorPanel
 
         public void Load(byte[] sysEx)
         {
+            Edit = false;
+
+            for (int i = 0; i < data.Length; i++)
+            {
+                for(int j = 0; j < data[i].Length; j++)
+                {
+                    data[i][j] = 0;
+                }
+            }
+
             if (sysEx == null) return;
             if (sysEx.Length < 8) return;
 
@@ -688,8 +701,10 @@ namespace Remcoposer64.SysExEditorPanel
             }
             else if (manufactureID == 0x41)//Roland ID
             {
-                adr = sysEx[5] * 0x10000 + sysEx[6] * 0x100 + sysEx[7];
-                ptr = 8;
+                ptr = 5;
+                if (sysEx[ptr] == 0x83) ptr++;
+                adr = sysEx[ptr] * 0x10000 + sysEx[ptr+1] * 0x100 + sysEx[ptr+2];
+                ptr += 3;
             }
 
 
@@ -697,10 +712,16 @@ namespace Remcoposer64.SysExEditorPanel
             sysExType = -1;
             if (manufactureID == 0x41)
             {
-                if (adr >= 0x100100 && adr <= 0x10013f)
+                // 10Page分調査
+                for(int i = 0; i < 10; i++)
                 {
-                    //GS DISPLAY Dot Data
-                    sysExType = 0;
+                    if (adr >= (0x10_00_00 + (i / 2 + 1) * 0x100 + ((i % 2) == 0 ? 0x00 : 0x40))
+                        && adr <= (0x10_00_00 + (i / 2 + 1) * 0x100 + ((i % 2) == 0 ? 0x3f : 0x7f)))
+                    {
+                        //GS DISPLAY Dot Data
+                        sysExType = 0;
+                        break;
+                    }
                 }
                 if (adr >= 0x200000 && adr < 0x201000)
                 {

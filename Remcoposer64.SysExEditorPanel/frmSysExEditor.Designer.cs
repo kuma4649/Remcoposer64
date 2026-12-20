@@ -47,6 +47,8 @@ namespace Remcoposer64.SysExEditorPanel
             panel4 = new Panel();
             pnlpXGLCD = new pnlPattern();
             panel2 = new Panel();
+            tbPage = new TextBox();
+            label2 = new Label();
             pnlpGSLCD = new pnlPattern();
             panel3 = new Panel();
             pnlp8850LCD = new pnlPattern();
@@ -224,20 +226,40 @@ namespace Remcoposer64.SysExEditorPanel
             // panel2
             // 
             panel2.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            panel2.Controls.Add(tbPage);
+            panel2.Controls.Add(label2);
             panel2.Controls.Add(pnlpGSLCD);
-            panel2.Location = new Point(309, 88);
+            panel2.Location = new Point(222, 64);
             panel2.Name = "panel2";
-            panel2.Size = new Size(44, 38);
+            panel2.Size = new Size(131, 62);
             panel2.TabIndex = 9;
             panel2.Visible = false;
+            // 
+            // tbPage
+            // 
+            tbPage.Location = new Point(51, 3);
+            tbPage.MaxLength = 2;
+            tbPage.Name = "tbPage";
+            tbPage.Size = new Size(40, 23);
+            tbPage.TabIndex = 2;
+            tbPage.KeyPress += tbPage_KeyPress;
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Location = new Point(6, 6);
+            label2.Name = "label2";
+            label2.Size = new Size(39, 15);
+            label2.TabIndex = 1;
+            label2.Text = "Page :";
             // 
             // pnlpGSLCD
             // 
             pnlpGSLCD.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pnlpGSLCD.LCDType = 0;
-            pnlpGSLCD.Location = new Point(3, 3);
+            pnlpGSLCD.Location = new Point(3, 29);
             pnlpGSLCD.Name = "pnlpGSLCD";
-            pnlpGSLCD.Size = new Size(38, 32);
+            pnlpGSLCD.Size = new Size(125, 30);
             pnlpGSLCD.TabIndex = 0;
             pnlpGSLCD.TabStop = true;
             // 
@@ -390,7 +412,7 @@ namespace Remcoposer64.SysExEditorPanel
             toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripLabel1, tsbDisplayLetter, tsbGSLCDPatternEditor, tsb8850LCDPatternEditor, tsbXGLCDPatternEditor });
             toolStrip1.Location = new Point(3, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Size = new Size(132, 25);
+            toolStrip1.Size = new Size(109, 25);
             toolStrip1.TabIndex = 0;
             // 
             // toolStripLabel1
@@ -429,6 +451,7 @@ namespace Remcoposer64.SysExEditorPanel
             tsb8850LCDPatternEditor.Name = "tsb8850LCDPatternEditor";
             tsb8850LCDPatternEditor.Size = new Size(23, 22);
             tsb8850LCDPatternEditor.Text = "Pattern Edit(8850)";
+            tsb8850LCDPatternEditor.Visible = false;
             tsb8850LCDPatternEditor.Click += tsb8850LCDPatternEditor_Click;
             // 
             // tsbXGLCDPatternEditor
@@ -461,6 +484,7 @@ namespace Remcoposer64.SysExEditorPanel
             contextMenuStrip1.ResumeLayout(false);
             panel4.ResumeLayout(false);
             panel2.ResumeLayout(false);
+            panel2.PerformLayout();
             panel3.ResumeLayout(false);
             panel1.ResumeLayout(false);
             toolStripContainer1.BottomToolStripPanel.ResumeLayout(false);
@@ -513,5 +537,7 @@ namespace Remcoposer64.SysExEditorPanel
         private pnlPattern pnlpXGLCD;
         private pnlPattern pnlpGSLCD;
         private pnlPattern pnlp8850LCD;
+        private Label label2;
+        private TextBox tbPage;
     }
 }
