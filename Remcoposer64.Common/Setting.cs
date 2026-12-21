@@ -12,6 +12,7 @@ namespace Remcoposer64.Common
 
         public Log log = new Log();
         public Player player = new Player();
+        public StepEditor stepEditor = new StepEditor();
         public MidiOut midiOut { get; set; } = new();
         public MidiIn midiIn { get; set; } = new();
         public ShortCutKey shortcut { get; set; } = new();
@@ -45,6 +46,7 @@ namespace Remcoposer64.Common
             Setting setting = new Setting();
             setting.log = this.log.Copy();
             setting.player = this.player.Copy();
+            setting.stepEditor = this.stepEditor.Copy();
             setting.midiOut = this.midiOut.Copy();
             setting.midiIn = this.midiIn.Copy();
             setting.shortcut = this.shortcut.Copy();
@@ -155,6 +157,25 @@ namespace Remcoposer64.Common
                 player.SkipModeType = this.SkipModeType;
                 player.QuickMeasure = this.QuickMeasure;
                 return player;
+            }
+        }
+
+        [Serializable]
+        public class StepEditor
+        {
+            public bool NotePreview { get; set; } = true;
+            public int NotePreviewST { get; set; } = 48;
+            public int NotePreviewGT { get; set; } = 48;
+            public int NotePreviewVel { get; set; } = 110;
+
+            public StepEditor Copy()
+            {
+                StepEditor stepEditor = new StepEditor();
+                stepEditor.NotePreview = this.NotePreview;
+                stepEditor.NotePreviewST = this.NotePreviewST;
+                stepEditor.NotePreviewGT = this.NotePreviewGT;
+                stepEditor.NotePreviewVel = this.NotePreviewVel;
+                return stepEditor;
             }
         }
 

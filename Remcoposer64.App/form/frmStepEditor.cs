@@ -133,7 +133,9 @@ namespace Remcoposer64.App.form
 
         private void StepEditorPanel1_PlayNoteRequested(object sender, PlayNoteEventArgs e)
         {
-            parent.NotePreview(e);
+            if(parent.setting.stepEditor.NotePreview)
+                parent.NotePreview(e);
+
             //double freq = 440.0 * Math.Pow(2.0, (e.KeyNumber - 69) / 12.0);
             //Beep((int)freq, 200);
         }

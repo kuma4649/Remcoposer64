@@ -274,7 +274,7 @@ namespace Remcoposer64.Core.Player
                     //try { midiOut?.Close(); } catch { }
                 }
             }
-            Thread.Sleep(500);
+            Thread.Sleep(200);
         }
 
         public void SendBeforeReset()

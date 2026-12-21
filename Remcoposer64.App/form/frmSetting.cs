@@ -15,8 +15,8 @@ namespace Remcoposer64.App.form
         private DataGridView[] dgvMIDIInList;
         private ShortCutKeyInfo waitShortCutInfo;
         private DataGridViewRow waitShortCutRow;
-        private int waitShortCutStep=0;
-        private int waitShortCutStroke=1;
+        private int waitShortCutStep = 0;
+        private int waitShortCutStroke = 1;
 
         public frmSetting()
         {
@@ -179,6 +179,12 @@ namespace Remcoposer64.App.form
 
             rbMeasurePlay_Quick.Checked = setting.player.QuickMeasure;
             rbMeasurePlay_Control.Checked = !setting.player.QuickMeasure;
+
+            // StepEditorのオプション
+            cbNotePreview.Checked = setting.stepEditor.NotePreview;
+            tbNotePreviewST.Text = setting.stepEditor.NotePreviewST.ToString();
+            tbNotePreviewGT.Text = setting.stepEditor.NotePreviewGT.ToString();
+            tbNotePreviewVel.Text = setting.stepEditor.NotePreviewVel.ToString();
 
             // Shortcutのオプション
             RefreshDgvShortCut(setting.shortcut);
@@ -472,10 +478,18 @@ namespace Remcoposer64.App.form
                 setting.midiIn.lstMidiInInfo.Add(lstMii.ToArray());
             }
 
+            // Playerのオプション
             setting.player.RCPMuteMode = cbRCPMuteMode.Checked;
             setting.player.SkipModeType = rbFast.Checked ? 0 : (rbMiddle.Checked ? 1 : 2);
             setting.player.QuickMeasure = rbMeasurePlay_Quick.Checked;
 
+            // StepEditorのオプション
+            setting.stepEditor.NotePreview = cbNotePreview.Checked;
+            setting.stepEditor.NotePreviewST = Math.Clamp(int.TryParse(tbNotePreviewST.Text, out int st) ? st : 48, 1, 1920);
+            setting.stepEditor.NotePreviewGT = Math.Clamp(int.TryParse(tbNotePreviewGT.Text, out int gt) ? gt : 48, 1, 1920);
+            setting.stepEditor.NotePreviewVel = Math.Clamp(int.TryParse(tbNotePreviewVel.Text, out int vel) ? vel : 110, 1, 127);
+
+            // MIDI出力のBeforeSend設定
             setting.midiOut.GMReset = tbBeforeSend_GMReset.Text;
             setting.midiOut.XGReset = tbBeforeSend_XGReset.Text;
             setting.midiOut.GSReset = tbBeforeSend_GSReset.Text;
@@ -483,14 +497,13 @@ namespace Remcoposer64.App.form
 
             // Shortcut設定反映
             List<ShortCutKeyInfo> lstShortcut = new();
-
             foreach (DataGridViewRow row in dgvShortCutKey.Rows)
             {
                 if (row.Tag is ShortCutKeyInfo sc)
                     lstShortcut.Add(sc);
             }
-
             setting.shortcut.Info = lstShortcut.ToArray();
+
 
             this.DialogResult = DialogResult.OK;
             this.Close();
@@ -715,6 +728,11 @@ namespace Remcoposer64.App.form
                 return;
             }
 
+        }
+
+        private void cbNotePreview_CheckedChanged(object sender, EventArgs e)
+        {
+            grpBoxNotePreview.Enabled = cbNotePreview.Checked;
         }
     }
 }

@@ -102,30 +102,41 @@ namespace Remcoposer64.App
             prj.Information.FileName = Path.GetFileNameWithoutExtension(ofd.FileName);
         }
 
-        internal void FileSave()
+        internal bool FileSave()
         {
-            MIDIProject prj = currentProject;
-            string fn = prj.Information.FileFullName;
-            if (string.IsNullOrEmpty(fn))
+            try
             {
-                fn = $"NewSequence_{DateTime.Now:yyMMddHHmmss}";
+                MIDIProject prj = currentProject;
+                string fn = prj.Information.FileFullName;
+                if (string.IsNullOrEmpty(fn))
+                {
+                    fn = $"NewSequence_{DateTime.Now:yyMMddHHmmss}";
+                }
+                else
+                    fn = Path.Combine(fn.Replace(Path.GetFileName(fn), ""), Path.GetFileNameWithoutExtension(fn));
+
+                var sfd = new SaveFileDialog();
+                sfd.FileName = fn;
+                sfd.Filter = "RMC Files (*.rmc)|*.rmc";
+                if (sfd.ShowDialog() != DialogResult.OK)
+                    return false;
+
+                prj.Information.FileFullName = sfd.FileName;
+                prj.Information.FileName = Path.GetFileNameWithoutExtension(sfd.FileName);
+
+                prj.Save(sfd.FileName);
+
+                ((frmProject)currentProject.parentForm).Text = prj.Information.FileName;
+                undoMng.Clear();
             }
-            else
-                fn = Path.Combine(fn.Replace(Path.GetFileName(fn), ""), Path.GetFileNameWithoutExtension(fn));
+            catch (Exception ex)
+            {
+                Common.CenteredMessageBox.Show(this, $"プロジェクトの保存に失敗しました。\r\n{ex.Message}",
+                                "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
 
-            var sfd = new SaveFileDialog();
-            sfd.FileName = fn;
-            sfd.Filter = "RMC Files (*.rmc)|*.rmc";
-            if (sfd.ShowDialog() != DialogResult.OK)
-                return;
-
-            prj.Information.FileFullName = sfd.FileName;
-            prj.Information.FileName = Path.GetFileNameWithoutExtension(sfd.FileName);
-
-            prj.Save(sfd.FileName);
-
-            ((frmProject)currentProject.parentForm).Text = prj.Information.FileName;
-            undoMng.Clear();
+            return true;
         }
 
         internal string GetLocationText()
@@ -229,28 +240,63 @@ namespace Remcoposer64.App
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            // 演奏停止し、発音を消音し、更にMIDIデバイスをクローズする
-            player.StopPlayback();
-            player.Close();
+            // 終了時に保存されていない変更がある場合は確認する
+            if (undoMng.GetUndoCount())
+            {
+                DialogResult result = Common.CenteredMessageBox.Show(
+                    this,
+                    "保存されていない変更があります。\r\n保存して終了しますか？",
+                    "確認",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Warning);
+
+                if (result == DialogResult.Cancel)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+                else if (result == DialogResult.Yes)
+                {
+                    bool saveResult = FileSave();
+                    if (!saveResult)
+                    {
+                        e.Cancel = true;
+                        return;
+                    }
+                }
+            }
 
             try
             {
-                string fullPath = Common.Common.settingFilePath;
-                fullPath = Path.Combine(fullPath, Common.Common.cntLayoutFileName);
-                dockPanel1.SaveAsXml(fullPath);
+                // 演奏停止し、発音を消音し、更にMIDIデバイスをクローズする
+                player.Close();
+
+                try
+                {
+                    string fullPath = Common.Common.settingFilePath;
+                    fullPath = Path.Combine(fullPath, Common.Common.cntLayoutFileName);
+                    dockPanel1.SaveAsXml(fullPath);
+                }
+                catch { }
+
+                SaveFormStatus();
+
+                base.OnFormClosing(e);
+
+                // 開いていたファイルを全て記憶する
+                setting.ui.OpenFiles = new List<string>();
+                if (currentProject != null && !string.IsNullOrWhiteSpace(currentProject.Information.FileFullName))// frmProject?.Tag is MIDIProject prj &&
+                    setting.ui.OpenFiles.Add(currentProject.Information.FileFullName);
+
+                setting.Save();
             }
-            catch { }
-
-            SaveFormStatus();
-
-            base.OnFormClosing(e);
-
-            // 開いていたファイルを全て記憶する
-            setting.ui.OpenFiles = new List<string>();
-            if (currentProject != null && !string.IsNullOrWhiteSpace(currentProject.Information.FileFullName))// frmProject?.Tag is MIDIProject prj &&
-                setting.ui.OpenFiles.Add(currentProject.Information.FileFullName);
-
-            setting.Save();
+            catch (Exception ex)
+            {
+                Common.CenteredMessageBox.Show(this, $"終了処理に失敗しました。\r\n{ex.Message}",
+                                "Exit Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                e.Cancel = true;
+                return;
+            }
         }
 
         private void tsmiSaveSequenceFile_Click(object sender, EventArgs e)
@@ -1244,9 +1290,9 @@ namespace Remcoposer64.App
             ProjectData.Events.MIDINoteEvent evt = new ProjectData.Events.MIDINoteEvent
             {
                 KeyNumber = e.KeyNumber,
-                ST = 48,
-                GT = 48,
-                Vel = 110
+                ST = setting.stepEditor.NotePreviewST,
+                GT = setting.stepEditor.NotePreviewGT,
+                Vel = setting.stepEditor.NotePreviewVel
             };
             lst.Add((e.DeviceNumber, e.Channel, evt));
 
