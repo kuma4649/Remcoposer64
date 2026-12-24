@@ -147,6 +147,14 @@ namespace Remcoposer64.StepEditorPanelControl
             {
                 activeEvent = parent.cursor.EventNode.Value;
                 mdlActiveEvent = parent.eventManager.GetModel(activeEvent.Type);
+                // SysEx の ST 欄は、数値以外のキーでは編集状態に入らない
+                if (activeEvent is MIDISysExEvent
+                    && mdlActiveEvent.AdjustCursorPosition(parent.cursor.Position) == 2
+                    && !char.IsDigit(keyChar))
+                {
+                    WinApi.Beep();
+                    return;
+                }
                 // 上書きキャンセル操作向けにイベントのバックアップを取る
                 parent.backupEvent = activeEvent.Clone();
                 lastKeyChar = keyChar;

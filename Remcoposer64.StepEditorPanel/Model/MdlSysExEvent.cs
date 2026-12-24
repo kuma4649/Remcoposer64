@@ -30,7 +30,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 me.editing = false;
 
                 // 入力値を反映（-1 はUndoRedoのEditSameMEventCommandでやるので不要）
-                if (!int.TryParse(me.editVal, out int newST)) newST = 0;
+                if (!Common.TryParseEither(me.editVal, me.virVal, out int newST)) newST = se.ST;
                 int oldST = se.ST;
 
                 // カーソル位置を維持
@@ -168,7 +168,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
             if (keyChar == '\r')
             {
                 // ST の妥当性チェック（数字のみ）
-                if (!int.TryParse(se.editVal.Trim(), out int newST))
+                if (!Common.TryParseEither(se.editVal, se.virVal, out int newST))
                 {
                     WinApi.Beep();
                     return;
