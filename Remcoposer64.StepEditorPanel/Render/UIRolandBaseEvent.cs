@@ -15,7 +15,7 @@ namespace Remcoposer64.StepEditorPanelControl.Render
         private static readonly FBColor MeasStepNormal = new(Color.White, Color.Black);
         private static readonly FBColor MeasStepSelect = new(Color.Black, Color.Gray);
         private static readonly FBColor EventCursor = new(Color.Black, Color.White);
-        private static readonly FBColor EventNormal = new(Color.LightGreen, Color.Black);
+        private static readonly FBColor EventNormal = new(Color.Yellow, Color.Black);
         private static readonly FBColor EventSelect = new(Color.Black, Color.Gray);
         private static readonly FBColor EventCursorEdit = new(Color.Yellow, Color.Black);
         private static readonly FBColor EventCursorDefault = new(Color.Gray, Color.Black);
