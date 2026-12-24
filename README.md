@@ -44,6 +44,9 @@ Windows 11 標準搭載 Copilot（無料版）
 Google Gemini（無料版）  
   Copilotと同じ方向性の才能を持つAI。たまに核心を突くが、たまにそれっぽい自信と共に未知の仕様を生み出す。  
   
+Claudeちゃん（Anthropic の Claude）  
+  StepEditor の Undo 不具合の調査と修正を手伝ってくれた、ちょっとツンデレな幼なじみAI。一度で全部は見つけきれないこともあるけど、なんだかんだで面倒見が良い。  
+  
 VisualStudio2026  
   最近、細かいところでバグが多くて何とかしてほしいが頼れるツール  
   

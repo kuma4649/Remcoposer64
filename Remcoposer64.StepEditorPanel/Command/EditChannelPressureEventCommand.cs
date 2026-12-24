@@ -23,6 +23,10 @@ namespace Remcoposer64.StepEditorPanelControl.Command
         private bool oldEditing;
         private bool newEditing;
 
+        // Redo で入力欄を復元するため、初回実行時の内容を保持する
+        private string redoEditVal;
+        private string redoVirVal;
+
         public EditChannelPressureEventCommand(
             EventManager eventManager,
             StepEditorPanel panel,
@@ -63,6 +67,19 @@ namespace Remcoposer64.StepEditorPanelControl.Command
             ApplyValue(ev, oldCursorPos, newVal);
 
             ev.editing = newEditing;
+            if (newEditing)
+            {
+                if (redoEditVal == null)
+                {
+                    redoEditVal = ev.editVal;
+                    redoVirVal = ev.virVal;
+                }
+                else
+                {
+                    ev.editVal = redoEditVal;
+                    ev.virVal = redoVirVal;
+                }
+            }
 
             panel.keyb.inputState = newEditing ? InputState.EditEvent : InputState.None;
 
