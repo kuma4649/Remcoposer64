@@ -739,6 +739,9 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.MetaTempo => new MIDITempoEvent(),
                 MIDIEventType.ChannelAfterTouch => new MIDIChannelPressureEvent(),
                 MIDIEventType.KeyAfterTouch => new MIDIPolyphonicKeyPressureEvent(),
+                MIDIEventType.RolandDevice => new MIDIRolandDeviceEvent(),
+                MIDIEventType.RolandBase => new MIDIRolandBaseEvent(),
+                MIDIEventType.RolandPara => new MIDIRolandParaEvent(),
                 _ => throw new NotSupportedException()
             };
         }
