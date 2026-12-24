@@ -3,11 +3,13 @@ using Remcoposer64.ProjectData;
 using Remcoposer64.ProjectData.Events;
 using Remcoposer64.StepEditorPanel.Events;
 using Remcoposer64.StepEditorPanelControl.Command;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlNoteEvent : MdlEvent
     {
+        public new const string ClipboardStr = "NoteEvent";
         public override MIDIEventType Type => MIDIEventType.NoteON;
 
         public static readonly int KEYNUMBER_MAXLEN = 3;
@@ -236,6 +238,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
             {
                 case 0:
                 case 1:
+                    parent.parent.cursor.Position = 1;
                     ne.editVal = KEYNUMBER_SPACE;
                     ne.virVal = ne.KeyNumber.ToString().PadLeft(KEYNUMBER_MAXLEN);
                     return true;
@@ -816,7 +819,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDINoteEvent ne = (MIDINoteEvent)me;
-            return $"{ne.Meas + 1},{ne.Step + 1}: NoteEvent: {ne.NoteName},{ne.KeyNumber},{ne.ST},{ne.GT},{ne.Vel}";
+            return $"{ne.Meas + 1},{ne.Step + 1}: {ClipboardStr}: {ne.NoteName},{ne.KeyNumber},{ne.ST},{ne.GT},{ne.Vel}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)

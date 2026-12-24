@@ -6,6 +6,11 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public abstract class MdlEvent
     {
+        // 派生クラスが種類を識別できるようにする
+        public abstract MIDIEventType Type { get; }
+        public const string ClipboardStr = "各クラスで宣言せよ";
+
+
         public EventManager parent;
 
         public static readonly int ST_MAXLEN = 4;
@@ -23,8 +28,6 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public static readonly int VEL_MINVALUE = 0;
         public static readonly int VEL_MAXVALUE = 127;
 
-        // 派生クラスが種類を識別できるようにする
-        public abstract MIDIEventType Type { get; }
 
         //public string MeasString(int Meas)
         //{
@@ -54,19 +57,22 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         {
             return type switch
             {
-                "ChannelPressure" => MdlChannelPressureEvent.FromClipboardBody(parent, meas, step, body),
-                "ControlChange" => MdlControlChangeEvent.FromClipboardBody(parent, meas, step, body),
-                "Memo" => MdlMemoEvent.FromClipboardBody(parent, meas, step, body),
-                "Marker" => MdlMarkerEvent.FromClipboardBody(parent, meas, step, body),
-                "Meta" => MdlMetaEvent.FromClipboardBody(parent, meas, step, body),
-                "NoteEvent" => MdlNoteEvent.FromClipboardBody(parent, meas, step, body),
-                "PolyphonicKeyPressure" => MdlPolyphonicKeyPressureEvent.FromClipboardBody(parent, meas, step, body),
-                "ProgramChange" => MdlProgramChangeEvent.FromClipboardBody(parent, meas, step, body),
-                "PitchBend" => MdlPitchBendEvent.FromClipboardBody(parent, meas, step, body),
-                "TempoEvent" => MdlTempoEvent.FromClipboardBody(parent, meas, step, body),
-                "SysEx" => MdlSysExEvent.FromClipboardBody(parent, meas, step, body),
-                "BarLine" => MdlBarLineEvent.FromClipboardBody(parent, meas, step, body),
-                "SameMeas" => MdlSameMeasEvent.FromClipboardBody(parent, meas, step, body),
+                MdlChannelPressureEvent.ClipboardStr => MdlChannelPressureEvent.FromClipboardBody(parent, meas, step, body),
+                MdlControlChangeEvent.ClipboardStr => MdlControlChangeEvent.FromClipboardBody(parent, meas, step, body),
+                MdlMemoEvent.ClipboardStr => MdlMemoEvent.FromClipboardBody(parent, meas, step, body),
+                MdlMarkerEvent.ClipboardStr => MdlMarkerEvent.FromClipboardBody(parent, meas, step, body),
+                MdlMetaEvent.ClipboardStr => MdlMetaEvent.FromClipboardBody(parent, meas, step, body),
+                MdlNoteEvent.ClipboardStr => MdlNoteEvent.FromClipboardBody(parent, meas, step, body),
+                MdlPolyphonicKeyPressureEvent.ClipboardStr => MdlPolyphonicKeyPressureEvent.FromClipboardBody(parent, meas, step, body),
+                MdlProgramChangeEvent.ClipboardStr => MdlProgramChangeEvent.FromClipboardBody(parent, meas, step, body),
+                MdlPitchBendEvent.ClipboardStr => MdlPitchBendEvent.FromClipboardBody(parent, meas, step, body),
+                MdlTempoEvent.ClipboardStr => MdlTempoEvent.FromClipboardBody(parent, meas, step, body),
+                MdlSysExEvent.ClipboardStr => MdlSysExEvent.FromClipboardBody(parent, meas, step, body),
+                MdlBarLineEvent.ClipboardStr => MdlBarLineEvent.FromClipboardBody(parent, meas, step, body),
+                MdlSameMeasEvent.ClipboardStr => MdlSameMeasEvent.FromClipboardBody(parent, meas, step, body),
+                MdlRolandDeviceEvent.ClipboardStr => MdlRolandDeviceEvent.FromClipboardBody(parent, meas, step, body),
+                MdlRolandBaseEvent.ClipboardStr => MdlRolandBaseEvent.FromClipboardBody(parent, meas, step, body),
+                MdlRolandParaEvent.ClipboardStr => MdlRolandParaEvent.FromClipboardBody(parent, meas, step, body),
                 _ => null
             };
         }

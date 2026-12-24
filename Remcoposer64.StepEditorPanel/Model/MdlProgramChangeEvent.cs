@@ -8,6 +8,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlProgramChangeEvent : MdlEvent
     {
+        public new const string ClipboardStr = "ProgramChange";
         public override MIDIEventType Type => MIDIEventType.ProgramChange;
 
         public static readonly int PROGRAMNUMBER_MAXLEN = 4;
@@ -164,7 +165,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 );
 
                 // Undo/Redo 用 old/new 値（更新前に oldState を作る）
-                int oldST = pe.backupST;
+                int oldST = pe.ST;
                 // 値を更新（ここで初めて更新する）
                 pe.ST = newST;
 
@@ -462,7 +463,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDIProgramChangeEvent pe = (MIDIProgramChangeEvent)me;
-            return $"{pe.Meas + 1},{pe.Step + 1}: ProgramChange: {pe.ST}, {pe.ProgramNumber}";
+            return $"{pe.Meas + 1},{pe.Step + 1}: {ClipboardStr}: {pe.ST}, {pe.ProgramNumber}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)

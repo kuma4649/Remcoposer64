@@ -8,6 +8,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlPitchBendEvent : MdlEvent
     {
+        public new const string ClipboardStr = "PitchBend";
         public override MIDIEventType Type => MIDIEventType.PitchBend;
 
         public const int PB_MAXLEN = 5;          // PitchBend の最大桁数（Raw 16383 → 5桁）
@@ -168,7 +169,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 );
 
                 // ★ ② Undo/Redo 用 old/new 値
-                int oldST = pe.backupST;
+                int oldST = pe.ST;
 
                 // ★ ③ 値を更新
                 pe.ST = newST;
@@ -282,7 +283,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 int rawValue = pe.ToRawValue(dispValue);
 
                 // Undo/Redo 用 old/new 値
-                object oldValue = pe.backupPitchValue;
+                object oldValue = pe.PitchValue;
                 object newValue = rawValue;
 
                 // 値を更新
@@ -467,7 +468,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDIPitchBendEvent pe = (MIDIPitchBendEvent)me;
-            return $"{pe.Meas + 1},{pe.Step + 1}: PitchBend: {pe.ST},{pe.PitchValue}";
+            return $"{pe.Meas + 1},{pe.Step + 1}: {ClipboardStr}: {pe.ST},{pe.PitchValue}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)

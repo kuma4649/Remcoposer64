@@ -60,7 +60,7 @@ namespace Remcoposer64.StepEditorPanelControl.Command
             var ev = eventManager.GetEventAt(rowIndex) as MIDIProgramChangeEvent;
             if (ev == null) return;
 
-            ApplyValue(ev, newCursorPos, newVal);
+            ApplyValue(ev, oldCursorPos, newVal);
 
             ev.editing = newEditing;
 

@@ -20,6 +20,10 @@ namespace Remcoposer64.StepEditorPanelControl
         public MdlBarLineEvent mdlBarLineEvent;
         public MdlEndEvent mdlEndEvent;
         public MdlMarkerEvent mdlMarkerEvent;
+        public MdlRolandBaseEvent mdlRolandBaseEvent;
+        public MdlRolandParaEvent mdlRolandParaEvent;
+        public MdlRolandDeviceEvent mdlRolandDeviceEvent;
+
 
         private LinkedList<MIDIEvent> events = new();
 
@@ -65,6 +69,9 @@ namespace Remcoposer64.StepEditorPanelControl
 
             mdlMemoEvent = new MdlMemoEvent(this);
             mdlMarkerEvent = new MdlMarkerEvent(this);
+            mdlRolandBaseEvent = new MdlRolandBaseEvent(this);
+            mdlRolandParaEvent = new MdlRolandParaEvent(this);
+            mdlRolandDeviceEvent = new MdlRolandDeviceEvent(this);
 
             mdlPitchBendEvent = new MdlPitchBendEvent(this);
             mdlChannelPressureEvent = new MdlChannelPressureEvent(this);
@@ -825,6 +832,13 @@ namespace Remcoposer64.StepEditorPanelControl
                     return mdlMetaEvent;
                 case MIDIEventType.MetaTrackName:
                     return mdlMemoEvent;
+
+                case MIDIEventType.RolandBase:
+                    return mdlRolandBaseEvent;
+                case MIDIEventType.RolandPara:
+                    return mdlRolandParaEvent;
+                case MIDIEventType.RolandDevice:
+                    return mdlRolandDeviceEvent;
             }
 
             return null;

@@ -8,6 +8,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlPolyphonicKeyPressureEvent : MdlEvent
     {
+        public new const string ClipboardStr = "PolyphonicKeyPressure";
         public override MIDIEventType Type => MIDIEventType.KeyAfterTouch;
 
         public const int KEY_MAXLEN = 3;
@@ -167,7 +168,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                     pe.KeyNumber.ToString()
                 );
 
-                int oldST = pe.backupST;
+                int oldST = pe.ST;
                 pe.ST = newST;
 
                 if (!newEditing) commit(pe);
@@ -270,7 +271,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                     pe.PressureValue.ToString()
                 );
 
-                int oldKey = pe.backupKeyNumber;
+                int oldKey = pe.KeyNumber;
                 pe.KeyNumber = newKey;
 
                 parent.parent.RequestPlayNote(newKey);
@@ -375,7 +376,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
             {
                 ApplyCursorMove(pe,cursorInfo, newCursorInfo, action, 0, "", "");
 
-                int oldPressure = pe.backupPressure;
+                int oldPressure = pe.PressureValue;
                 pe.PressureValue = newPressure;
 
                 if (!newEditing) commit(pe);
@@ -540,6 +541,8 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                         MoveNext_Pressure(pe, cursorInfo, newCursorInfo, ni, false, MoveNextCursorAction.NextEvent);
                         break;
                 }
+
+                return;
             }
 
             // Enter / Arrow keys の場合は UpdateActiveXXX('\r') を呼ぶ
@@ -574,7 +577,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDIPolyphonicKeyPressureEvent pe = (MIDIPolyphonicKeyPressureEvent)me;
-            return $"{pe.Meas + 1},{pe.Step + 1}: PolyphonicKeyPressure: {pe.ST}, {pe.KeyNumber}, {pe.PressureValue}";
+            return $"{pe.Meas + 1},{pe.Step + 1}: {ClipboardStr}: {pe.ST}, {pe.KeyNumber}, {pe.PressureValue}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)

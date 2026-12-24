@@ -8,11 +8,12 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlSameMeasEvent : MdlEvent
     {
+        public new const string ClipboardStr = "SameMeas";
+        public override MIDIEventType Type => MIDIEventType.SameMeas;
+
         public MdlSameMeasEvent(EventManager parent) : base(parent)
         {
         }
-
-        public override MIDIEventType Type => MIDIEventType.SameMeas;
 
         public static readonly string SAMEMEAS_SPACE = "    ";
         public static readonly int SAMEMEAS_MAXLEN = 4;
@@ -145,7 +146,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDISameMeasEvent se = (MIDISameMeasEvent)me;
-            return $"{se.Meas + 1},{se.Step + 1}: SameMeas: {se.RepeatMeas}";
+            return $"{se.Meas + 1},{se.Step + 1}: {ClipboardStr}: {se.RepeatMeas}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)

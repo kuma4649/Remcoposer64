@@ -9,6 +9,9 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlSysExEvent :MdlEvent
     {
+        public new const string ClipboardStr = "SysEx";
+        public override MIDIEventType Type => MIDIEventType.SysExF0;
+
         public static readonly string GT_VEL_SPACE = "        ";
 
 
@@ -16,7 +19,6 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         {
         }
 
-        public override MIDIEventType Type => MIDIEventType.SysExF0;
 
         public override void Commit(MIDIEvent me, CursorInfo cursorInfo, CommitKeyPattern keyPattern)
         {
@@ -29,7 +31,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 
                 // 入力値を反映（-1 はUndoRedoのEditSameMEventCommandでやるので不要）
                 if (!int.TryParse(me.editVal, out int newST)) newST = 0;
-                int oldST = se.backupST;
+                int oldST = se.ST;
 
                 // カーソル位置を維持
                 var newCursorInfo = new CursorInfo();
@@ -255,7 +257,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                     Commit(se, cursorInfo, CommitKeyPattern.EnterKey);
 
                 // ★ ③ Undo/Redo 用 old/new 値（更新前に oldState を作る）
-                int oldST = se.backupST;
+                int oldST = se.ST;
 
                 // ★ ④ 新しい ST を計算
                 int newST_i = int.Parse(newST);
@@ -427,8 +429,9 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         {
             MIDISysExEvent se = (MIDISysExEvent)me;
             string hex = BitConverter.ToString(se.Data).Replace("-", " ");
-            return $"{se.Meas + 1},{se.Step + 1}: SysEx: {se.ST}, {hex}";
+            return $"{se.Meas + 1},{se.Step + 1}: {ClipboardStr}: {se.ST}, {hex}";
         }
+
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)
         {

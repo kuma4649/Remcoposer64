@@ -6,6 +6,12 @@ namespace Remcoposer64.ProjectData.Events
 {
     public class MIDIRolandParaEvent : MIDIEvent
     {
+        public static readonly int GtMin = 0;
+        public static readonly int GtMax = 127;
+
+        public static readonly int VelMin = 0;
+        public static readonly int VelMax = 127;
+
         public byte RolandPara_gt { get; set; }
         public byte RolandPara_vel { get; set; }
         public byte backupRolandPara_gt;

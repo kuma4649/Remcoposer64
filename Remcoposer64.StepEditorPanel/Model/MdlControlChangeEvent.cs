@@ -8,6 +8,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlControlChangeEvent : MdlEvent
     {
+        public new const string ClipboardStr = "ControlChange";
         public override MIDIEventType Type => MIDIEventType.ControlChange;
 
         public static readonly int CONTROLLERNUMBER_MAXLEN = 4;
@@ -175,7 +176,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 );
 
                 // ★ ② Undo/Redo 用 old/new 値（更新前に oldState を作る）
-                int oldST = ce.backupST;
+                int oldST = ce.ST;
                 // ★ ③ 値を更新（ここで初めて更新する）
                 ce.ST = newST;
 
@@ -306,7 +307,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 );
 
                 // ★ ② Undo/Redo 用 old/new 値（更新前に oldState を作る）
-                int oldNumber = ce.backupControllerNumber;
+                int oldNumber = ce.ControllerNumber;
                 // ★ ③ 値を更新（ここで初めて更新する）
                 ce.ControllerNumber = newControllerNumber;
 
@@ -431,7 +432,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 );
 
                 // ★ ② Undo/Redo 用 old/new 値（更新前に oldState を作る）
-                int oldValue = ce.backupControllerValue;
+                int oldValue = ce.ControllerValue;
 
                 // ★ ③ 値を更新（ここで初めて更新する）
                 ce.ControllerValue = newControllerValue;
@@ -636,7 +637,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDIControlChangeEvent ce = (MIDIControlChangeEvent)me;
-            return $"{ce.Meas + 1},{ce.Step + 1}: ControlChange: {ce.ST},{ce.ControllerNumber},{ce.ControllerValue}";
+            return $"{ce.Meas + 1},{ce.Step + 1}: {ClipboardStr}: {ce.ST},{ce.ControllerNumber},{ce.ControllerValue}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)

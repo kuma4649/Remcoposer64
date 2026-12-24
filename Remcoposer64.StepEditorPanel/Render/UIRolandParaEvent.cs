@@ -31,26 +31,63 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                          : (state == RowState.Normal ? [EventNormal, EventCursorEdit, EventCursorDefault, EventCursorReverse]
                          : [EventSelect, EventCursorEdit, EventCursorDefault, EventCursorReverse]);
 
-            FBColor fbC = aryFb[3];
+            if (pe.editing)
+            {
+                FBColor fbC = aryFb[1];
+                string val = pe.editVal;
 
-            drawUtil.DrawCell("Rol Para", ref pos, ref x, COL_NOTENAME, aryFb[0]);
+                if (string.IsNullOrWhiteSpace(pe.editVal))
+                {
+                    val = pe.virVal;
+                    fbC = aryFb[2];
+                }
 
-            x += 4;
+                // Rol Para
+                drawUtil.DrawCell("Rol Para", ref pos, ref x, COL_NOTENAME, aryFb[0]);
 
-            if (state == RowState.Cursor && cursor.Position < 3)
-                drawUtil.DrawCell(pe.ST.ToString(), ref pos, ref x, COL_ST, fbC);
+                x += 4;
+
+                // ST
+                if (cursor.Position < 3)
+                    drawUtil.DrawCell(val, ref pos, ref x, COL_ST, fbC);
+                else
+                    drawUtil.DrawCell(pe.ST.ToString(), ref pos, ref x, COL_ST, aryFb[0]);
+
+                // GT
+                if (cursor.Position == 3)
+                    drawUtil.DrawCell(val, ref pos, ref x, COL_GT, fbC);
+                else
+                    drawUtil.DrawCell(pe.RolandPara_gt.ToString(), ref pos, ref x, COL_GT, aryFb[0]);
+
+                // Velocity
+                if (cursor.Position == 4)
+                    drawUtil.DrawCell(val, ref pos, ref x, COL_VEL, fbC);
+                else
+                    drawUtil.DrawCell(pe.RolandPara_vel.ToString(), ref pos, ref x, COL_VEL, aryFb[0]);
+            }
             else
-                drawUtil.DrawCell(pe.ST != 0 ? pe.ST.ToString() : "    ", ref pos, ref x, COL_ST, aryFb[0]);
+            {
+                FBColor fbC = aryFb[3];
 
-            if (state == RowState.Cursor && cursor.Position == 3)
-                drawUtil.DrawCell(pe.RolandPara_gt.ToString(), ref pos, ref x, COL_GT, fbC);
-            else
-                drawUtil.DrawCell(pe.RolandPara_gt.ToString(), ref pos, ref x, COL_GT, aryFb[0]);
+                drawUtil.DrawCell("Rol Para", ref pos, ref x, COL_NOTENAME, aryFb[0]);
 
-            if (state == RowState.Cursor && cursor.Position == 4)
-                drawUtil.DrawCell(pe.RolandPara_vel.ToString(), ref pos, ref x, COL_VEL, fbC);
-            else
-                drawUtil.DrawCell(pe.RolandPara_vel.ToString(), ref pos, ref x, COL_VEL, aryFb[0]);
+                x += 4;
+
+                if (state == RowState.Cursor && cursor.Position < 3)
+                    drawUtil.DrawCell(pe.ST.ToString(), ref pos, ref x, COL_ST, fbC);
+                else
+                    drawUtil.DrawCell(pe.ST != 0 ? pe.ST.ToString() : "    ", ref pos, ref x, COL_ST, aryFb[0]);
+
+                if (state == RowState.Cursor && cursor.Position == 3)
+                    drawUtil.DrawCell(pe.RolandPara_gt.ToString(), ref pos, ref x, COL_GT, fbC);
+                else
+                    drawUtil.DrawCell(pe.RolandPara_gt.ToString(), ref pos, ref x, COL_GT, aryFb[0]);
+
+                if (state == RowState.Cursor && cursor.Position == 4)
+                    drawUtil.DrawCell(pe.RolandPara_vel.ToString(), ref pos, ref x, COL_VEL, fbC);
+                else
+                    drawUtil.DrawCell(pe.RolandPara_vel.ToString(), ref pos, ref x, COL_VEL, aryFb[0]);
+            }
         }
 
         public override FBColor GetMeasStepColors(RowState state)

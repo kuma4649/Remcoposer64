@@ -7,6 +7,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlMetaEvent : MdlEvent
     {
+        public new const string ClipboardStr = "Meta";
         public override MIDIEventType Type => MIDIEventType.Meta;
 
         public byte MetaType { get; set; }
@@ -30,7 +31,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         {
             MIDIMetaEvent mme = (MIDIMetaEvent)me;
             string hex = BitConverter.ToString(Data).Replace("-", " ");
-            return $"{mme.Meas + 1},{mme.Step + 1}: Meta: {mme.MetaType},{hex}";
+            return $"{mme.Meas + 1},{mme.Step + 1}: {ClipboardStr}: {mme.MetaType},{hex}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)

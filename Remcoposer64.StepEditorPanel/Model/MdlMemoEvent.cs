@@ -9,6 +9,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlMemoEvent : MdlEvent
     {
+        public new const string ClipboardStr = "Memo";
         public override MIDIEventType Type => MIDIEventType.Memo;
 
         public bool memoBoxSwitch;
@@ -147,7 +148,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDIMemoEvent mme = (MIDIMemoEvent)me;
-            return $"{mme.Meas + 1},{mme.Step + 1}: Memo: {mme.Text}";
+            return $"{mme.Meas + 1},{mme.Step + 1}: {ClipboardStr}: {mme.Text}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)

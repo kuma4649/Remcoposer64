@@ -8,6 +8,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlChannelPressureEvent : MdlEvent
     {
+        public new const string ClipboardStr = "ChannelPressure";
         public override MIDIEventType Type => MIDIEventType.ChannelAfterTouch;
 
         public static readonly int CHANNELPRESSURE_MAXLEN = 4;
@@ -166,7 +167,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 );
 
                 // Undo/Redo 用 old/new 値（更新前に oldState を作る）
-                int oldST = ce.backupST;
+                int oldST = ce.ST;
                 // 値を更新（ここで初めて更新する）
                 ce.ST = newST;
 
@@ -450,7 +451,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDIChannelPressureEvent ce = (MIDIChannelPressureEvent)me;
-            return $"{ce.Meas + 1},{ce.Step + 1}: ChannelPressure: {ce.ST}, {ce.PressureValue}";
+            return $"{ce.Meas + 1},{ce.Step + 1}: {ClipboardStr}: {ce.ST}, {ce.PressureValue}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)

@@ -6,6 +6,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlBarLineEvent : MdlEvent
     {
+        public new const string ClipboardStr = "BarLine";
         public override MIDIEventType Type => MIDIEventType.BarLine;
 
         public MdlBarLineEvent(EventManager parent) : base(parent)
@@ -24,7 +25,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDIBarLineEvent be = (MIDIBarLineEvent)me;
-            return $"{be.Meas + 1},{be.Step + 1}: BarLine: ";
+            return $"{be.Meas + 1},{be.Step + 1}: {ClipboardStr}: ";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)

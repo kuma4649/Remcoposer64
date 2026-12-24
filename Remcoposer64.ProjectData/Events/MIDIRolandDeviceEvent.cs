@@ -6,9 +6,13 @@ namespace Remcoposer64.ProjectData.Events
 {
     public class MIDIRolandDeviceEvent : MIDIEvent
     {
-        public byte RolandDev_gt { get; 
-            set; 
-        }
+        public static readonly int GtMin = 0;
+        public static readonly int GtMax = 127;
+
+        public static readonly int VelMin = 0;
+        public static readonly int VelMax = 127;
+
+        public byte RolandDev_gt { get; set; }
         public byte RolandDev_vel { get; set; }
         public byte backupRolandDev_gt;
         public byte backupRolandDev_vel;

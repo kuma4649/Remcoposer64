@@ -8,6 +8,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 {
     public class MdlTempoEvent : MdlEvent
     {
+        public new const string ClipboardStr = "TempoEvent";
         public override MIDIEventType Type => MIDIEventType.MetaTempo;
         public const int TEMPO_MAXLEN = 5;          // TEMPO の最大桁数（99999 → 5桁）
         public const string TEMPO_SPACE = "     ";  // 5桁分の空白
@@ -166,7 +167,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 );
 
                 // ★ ② Undo/Redo 用 old/new 値
-                int oldST = te.backupST;
+                int oldST = te.ST;
 
                 // ★ ③ 値を更新
                 te.ST = newST;
@@ -277,7 +278,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 ApplyCursorMove(te,cursorInfo, newCursorInfo, action, 0, "", "");
 
                 // Undo/Redo 用 old/new 値
-                object oldValue = te.backupTempoValue;
+                object oldValue = te.TempoValue;
                 object newValue = dispValue;
 
                 // 値を更新
@@ -462,7 +463,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDITempoEvent te = (MIDITempoEvent)me;
-            return $"{te.Meas + 1},{te.Step + 1}: TempoEvent: {te.ST}, {te.TempoValue}";
+            return $"{te.Meas + 1},{te.Step + 1}: {ClipboardStr}: {te.ST}, {te.TempoValue}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)
