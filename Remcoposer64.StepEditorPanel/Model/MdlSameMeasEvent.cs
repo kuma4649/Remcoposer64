@@ -113,12 +113,16 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 
         public override void Commit(MIDIEvent me, CursorInfo cursorInfo, CommitKeyPattern keyPattern)
         {
+            // Enter 等では Commit が2回呼ばれるため、確定済みなら何もしない
+            if (!me.editing) return;
+
             me.editing = false;
 
             MIDISameMeasEvent se = (MIDISameMeasEvent)me;
             // 入力値を反映（-1 はUndoRedoのEditSameMEventCommandでやるので不要）
-            if (!int.TryParse(me.editVal, out int newMeas)) newMeas = 0;
-            int oldMeas = se.backupRepeatMeas;
+            if (!int.TryParse(me.editVal, out int newMeas)) newMeas = se.RepeatMeas + 1; // 未入力なら現在の値を維持
+            int oldMeas = se.RepeatMeas + 1; // コマンドは表示番号（1始まり）を受け取る
+            if (newMeas < 1) newMeas = 1; // 0 は小節 1 に補正する
 
             // カーソル位置を維持
             var newCursorInfo = new CursorInfo();
