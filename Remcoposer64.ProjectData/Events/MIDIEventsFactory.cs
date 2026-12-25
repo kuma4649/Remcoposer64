@@ -61,6 +61,12 @@ namespace Remcoposer64.ProjectData.Events
                     return new MIDIRolandParaEvent();
                 case MIDIEventType.RolandDevice:
                     return new MIDIRolandDeviceEvent();
+                case MIDIEventType.YamahaBase:
+                    return new MIDIYamahaBaseEvent();
+                case MIDIEventType.YamahaDevice:
+                    return new MIDIYamahaDeviceEvent();
+                case MIDIEventType.YamahaPara:
+                    return new MIDIYamahaParaEvent();
                 case MIDIEventType.LoopStart:
                     return new MIDILoopStartEvent();
                 case MIDIEventType.LoopEnd:

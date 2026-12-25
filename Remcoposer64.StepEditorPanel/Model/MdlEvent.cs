@@ -73,6 +73,9 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 MdlRolandDeviceEvent.ClipboardStr => MdlRolandDeviceEvent.FromClipboardBody(parent, meas, step, body),
                 MdlRolandBaseEvent.ClipboardStr => MdlRolandBaseEvent.FromClipboardBody(parent, meas, step, body),
                 MdlRolandParaEvent.ClipboardStr => MdlRolandParaEvent.FromClipboardBody(parent, meas, step, body),
+                MdlYamahaDeviceEvent.ClipboardStr => MdlYamahaDeviceEvent.FromClipboardBody(parent, meas, step, body),
+                MdlYamahaBaseEvent.ClipboardStr => MdlYamahaBaseEvent.FromClipboardBody(parent, meas, step, body),
+                MdlYamahaParaEvent.ClipboardStr => MdlYamahaParaEvent.FromClipboardBody(parent, meas, step, body),
                 _ => null
             };
         }

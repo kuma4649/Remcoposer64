@@ -23,6 +23,9 @@ namespace Remcoposer64.StepEditorPanelControl
         public MdlRolandBaseEvent mdlRolandBaseEvent;
         public MdlRolandParaEvent mdlRolandParaEvent;
         public MdlRolandDeviceEvent mdlRolandDeviceEvent;
+        public MdlYamahaBaseEvent mdlYamahaBaseEvent;
+        public MdlYamahaParaEvent mdlYamahaParaEvent;
+        public MdlYamahaDeviceEvent mdlYamahaDeviceEvent;
 
 
         private LinkedList<MIDIEvent> events = new();
@@ -72,6 +75,9 @@ namespace Remcoposer64.StepEditorPanelControl
             mdlRolandBaseEvent = new MdlRolandBaseEvent(this);
             mdlRolandParaEvent = new MdlRolandParaEvent(this);
             mdlRolandDeviceEvent = new MdlRolandDeviceEvent(this);
+            mdlYamahaBaseEvent = new MdlYamahaBaseEvent(this);
+            mdlYamahaParaEvent = new MdlYamahaParaEvent(this);
+            mdlYamahaDeviceEvent = new MdlYamahaDeviceEvent(this);
 
             mdlPitchBendEvent = new MdlPitchBendEvent(this);
             mdlChannelPressureEvent = new MdlChannelPressureEvent(this);
@@ -742,6 +748,9 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.RolandDevice => new MIDIRolandDeviceEvent(),
                 MIDIEventType.RolandBase => new MIDIRolandBaseEvent(),
                 MIDIEventType.RolandPara => new MIDIRolandParaEvent(),
+                MIDIEventType.YamahaDevice => new MIDIYamahaDeviceEvent(),
+                MIDIEventType.YamahaBase => new MIDIYamahaBaseEvent(),
+                MIDIEventType.YamahaPara => new MIDIYamahaParaEvent(),
                 _ => throw new NotSupportedException()
             };
         }
@@ -842,6 +851,12 @@ namespace Remcoposer64.StepEditorPanelControl
                     return mdlRolandParaEvent;
                 case MIDIEventType.RolandDevice:
                     return mdlRolandDeviceEvent;
+                case MIDIEventType.YamahaBase:
+                    return mdlYamahaBaseEvent;
+                case MIDIEventType.YamahaPara:
+                    return mdlYamahaParaEvent;
+                case MIDIEventType.YamahaDevice:
+                    return mdlYamahaDeviceEvent;
             }
 
             return null;

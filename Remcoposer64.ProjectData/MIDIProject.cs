@@ -408,6 +408,15 @@ namespace Remcoposer64.ProjectData
                 case MIDIRolandParaEvent rp:
                     return ConvertRolandParaEvent(rp);
 
+                case MIDIYamahaBaseEvent yb:
+                    return ConvertYamahaBaseEvent(yb);
+
+                case MIDIYamahaDeviceEvent yd:
+                    return ConvertYamahaDeviceEvent(yd);
+
+                case MIDIYamahaParaEvent yp:
+                    return ConvertYamahaParaEvent(yp);
+
                 case MIDISysExEvent sx:
                     return ConvertSysExEvent(sx);
 
@@ -546,6 +555,53 @@ namespace Remcoposer64.ProjectData
             };
         }
 
+        private MIDIEventDto ConvertYamahaParaEvent(MIDIYamahaParaEvent rp)
+        {
+            return new MIDIYamahaParaEventDto
+            {
+                Type = rp.Type,
+                Meas = rp.Meas,
+                Step = rp.Step,
+                ST = rp.ST,
+                MIDIMessage = rp.MIDIMessage,
+                MIDIMessageLst = rp.MIDIMessageLst,
+
+                YamahaPara_gt = rp.YamahaPara_gt,
+                YamahaPara_vel = rp.YamahaPara_vel
+            };
+        }
+
+        private MIDIEventDto ConvertYamahaDeviceEvent(MIDIYamahaDeviceEvent rd)
+        {
+            return new MIDIYamahaDeviceEventDto
+            {
+                Type = rd.Type,
+                Meas = rd.Meas,
+                Step = rd.Step,
+                ST = rd.ST,
+                MIDIMessage = rd.MIDIMessage,
+                MIDIMessageLst = rd.MIDIMessageLst,
+
+                YamahaDev_gt = rd.YamahaDev_gt,
+                YamahaDev_vel = rd.YamahaDev_vel
+            };
+        }
+
+        private MIDIEventDto ConvertYamahaBaseEvent(MIDIYamahaBaseEvent rb)
+        {
+            return new MIDIYamahaBaseEventDto
+            {
+                Type = rb.Type,
+                Meas = rb.Meas,
+                Step = rb.Step,
+                ST = rb.ST,
+                MIDIMessage = rb.MIDIMessage,
+                MIDIMessageLst = rb.MIDIMessageLst,
+
+                YamahaBase_gt = rb.YamahaBase_gt,
+                YamahaBase_vel = rb.YamahaBase_vel
+            };
+        }
 
         private MIDIEventDto ConvertEndEvent(MIDIEndEvent end)
         {
@@ -1113,6 +1169,33 @@ namespace Remcoposer64.ProjectData
                     end.Step = dto.Step;
                     end.ST = dto.ST;
                     return end;
+
+                case MIDIEventType.YamahaBase:
+                    var yb = new MIDIYamahaBaseEvent();
+                    yb.Meas = dto.Meas;
+                    yb.Step = dto.Step;
+                    yb.ST = dto.ST;
+                    yb.YamahaBase_gt = ((MIDIYamahaBaseEventDto)dto).YamahaBase_gt;
+                    yb.YamahaBase_vel = ((MIDIYamahaBaseEventDto)dto).YamahaBase_vel;
+                    return yb;
+
+                case MIDIEventType.YamahaDevice:
+                    var yd = new MIDIYamahaDeviceEvent();
+                    yd.Meas = dto.Meas;
+                    yd.Step = dto.Step;
+                    yd.ST = dto.ST;
+                    yd.YamahaDev_gt = ((MIDIYamahaDeviceEventDto)dto).YamahaDev_gt;
+                    yd.YamahaDev_vel = ((MIDIYamahaDeviceEventDto)dto).YamahaDev_vel;
+                    return yd;
+
+                case MIDIEventType.YamahaPara:
+                    var yp = new MIDIYamahaParaEvent();
+                    yp.Meas = dto.Meas;
+                    yp.Step = dto.Step;
+                    yp.ST = dto.ST;
+                    yp.YamahaPara_gt = ((MIDIYamahaParaEventDto)dto).YamahaPara_gt;
+                    yp.YamahaPara_vel = ((MIDIYamahaParaEventDto)dto).YamahaPara_vel;
+                    return yp;
 
                 case MIDIEventType.RolandBase:
                     var rb = new MIDIRolandBaseEvent();

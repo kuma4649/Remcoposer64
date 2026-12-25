@@ -732,13 +732,13 @@ namespace Remcoposer64.Core
                 case 0xce:
                 case 0xcf:
                 case 0xdc:
-                case 0xd0:
-                case 0xd1:
-                case 0xd2:
+                case 0xd0: // Yam Base
+                case 0xd1: // Yam Para
+                case 0xd2: // Yam Dev#
                 case 0xd3:
-                case 0xdd:
-                case 0xde:
-                case 0xdf:
+                case 0xdd: // Rol Base
+                case 0xde: // Rol Para
+                case 0xdf: // Rol Dev#
                     ImportHelper.insertSpEventNode(
                         trkn.Part.First.Value,
                         pEvt,

@@ -1339,6 +1339,9 @@ namespace Remcoposer64.StepEditorPanelControl
         private const string csRolDev = "$F0 Add Rol Dev#";
         private const string csRolBase = "$F0 Add Rol Base";
         private const string csRolPara = "$F0 Add Rol Para";
+        private const string csYamDev = "$F0 Add Yam Dev#";
+        private const string csYamBase = "$F0 Add Yam Base";
+        private const string csYamPara = "$F0 Add Yam Para";
         private const string csFF = "$FF Add Meta";
         private const string csXXBarLine = "$xx Add BarLine.";
         private const string csXXSameMeas = "$xx Add Same Meas.";
@@ -1380,6 +1383,9 @@ namespace Remcoposer64.StepEditorPanelControl
             sysExMenu.DropDownItems.Add($"1: {csRolDev}.", null, (s, e) => InsertEvent(MIDIEventType.RolandDevice));
             sysExMenu.DropDownItems.Add($"2: {csRolBase}.", null, (s, e) => InsertEvent(MIDIEventType.RolandBase));
             sysExMenu.DropDownItems.Add($"3: {csRolPara}.", null, (s, e) => InsertEvent(MIDIEventType.RolandPara));
+            sysExMenu.DropDownItems.Add($"4: {csYamDev}.", null, (s, e) => InsertEvent(MIDIEventType.YamahaDevice));
+            sysExMenu.DropDownItems.Add($"5: {csYamBase}.", null, (s, e) => InsertEvent(MIDIEventType.YamahaBase));
+            sysExMenu.DropDownItems.Add($"6: {csYamPara}.", null, (s, e) => InsertEvent(MIDIEventType.YamahaPara));
             eventMenu.Items.Add(sysExMenu);
             eventMenu.Items.Add($"8: {csFF}.", null, (s, e) => InsertEvent(MIDIEventType.Meta));
 
@@ -1418,6 +1424,9 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.RolandDevice => csRolDev.Replace("ADD ", ""),
                 MIDIEventType.RolandBase => csRolBase.Replace("ADD ", ""),
                 MIDIEventType.RolandPara => csRolPara.Replace("ADD ", ""),
+                MIDIEventType.YamahaDevice => csYamDev.Replace("ADD ", ""),
+                MIDIEventType.YamahaBase => csYamBase.Replace("ADD ", ""),
+                MIDIEventType.YamahaPara => csYamPara.Replace("ADD ", ""),
                 MIDIEventType.Meta => csFF.Replace("ADD ", ""),
                 MIDIEventType.MetaTempo => csXXTempo.Replace("ADD ", ""),
                 MIDIEventType.BarLine => csXXBarLine.Replace("ADD ", ""),

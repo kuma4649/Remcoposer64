@@ -23,6 +23,10 @@ namespace Remcoposer64.StepEditorPanelControl.Render
         private readonly UIRolandBaseEvent rolandBaseEvent;
         private readonly UIRolandParaEvent rolandParaEvent;
 
+        private readonly UIYamahaDeviceEvent yamahaDeviceEvent;
+        private readonly UIYamahaBaseEvent yamahaBaseEvent;
+        private readonly UIYamahaParaEvent yamahaParaEvent;
+
         private readonly UILoopStartEvent loopStartEvent;
         private readonly UILoopEndEvent loopEndEvent;
 
@@ -51,6 +55,9 @@ namespace Remcoposer64.StepEditorPanelControl.Render
             rolandDeviceEvent = new(drawUtil);
             rolandBaseEvent = new(drawUtil);
             rolandParaEvent = new(drawUtil);
+            yamahaDeviceEvent = new(drawUtil);
+            yamahaBaseEvent = new(drawUtil);
+            yamahaParaEvent = new(drawUtil);
             loopStartEvent = new(drawUtil);
             loopEndEvent = new(drawUtil);
             bankProgramEvent = new(drawUtil);
@@ -97,6 +104,10 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                 MIDIEventType.RolandDevice => rolandDeviceEvent,
                 MIDIEventType.RolandBase => rolandBaseEvent,
                 MIDIEventType.RolandPara => rolandParaEvent,
+
+                MIDIEventType.YamahaDevice => yamahaDeviceEvent,
+                MIDIEventType.YamahaBase => yamahaBaseEvent,
+                MIDIEventType.YamahaPara => yamahaParaEvent,
 
                 MIDIEventType.LoopStart => loopStartEvent,
                 MIDIEventType.LoopEnd => loopEndEvent,
