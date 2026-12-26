@@ -290,5 +290,27 @@ namespace Remcoposer64.ProjectData
         public List<MarkerPoint> Markers { get; set; } = new();
         public List<MeasureInfo> Measures { get; set; } = new();
 
+        public MIDIInformation Clone()
+        {
+            MIDIInformation inf = (MIDIInformation)this.MemberwiseClone();
+
+            // List<int> は参照型なので個別に複製
+            inf.Marker = Marker != null
+                ? new List<int>(Marker)
+                : new List<int>();
+
+            // 以下のリストは現段階では要素を共有する
+            // 必要になった時点で要素のCloneを検討
+            inf.Markers = Markers != null
+                ? new List<MarkerPoint>(Markers)
+                : new List<MarkerPoint>();
+
+            inf.Measures = Measures != null
+                ? new List<MeasureInfo>(Measures)
+                : new List<MeasureInfo>();
+
+            return inf;
+        }
+
     }
 }

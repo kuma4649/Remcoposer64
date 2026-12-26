@@ -24,12 +24,12 @@ namespace Remcoposer64.ProjectData
                 {
                     //nPrt.Value.Played = false;
                     nPrt.Value.CurrentEvent = nPrt.Value.Event.First;
-                    nPrt.Value.CurrentEventFrame = 0;
+                    nPrt.Value.CurrentEventFrame = -1;
                     LinkedListNode<MIDIEvent> nEvt = nPrt.Value.Event.First;
-                    while (nEvt != null)
-                    {
-                        nEvt = nEvt.Next;
-                    }
+                    //while (nEvt != null)
+                    //{
+                    //    nEvt = nEvt.Next;
+                    //}
                     nPrt = nPrt.Next;
                 }
                 nTrk = nTrk.Next;

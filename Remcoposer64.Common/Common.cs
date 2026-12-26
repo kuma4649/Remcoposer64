@@ -314,5 +314,48 @@ namespace Remcoposer64.Common
             return xmlString;
         }
 
+        public static void WriteUInt16BE(BinaryWriter writer, ushort value)
+        {
+            writer.Write((byte)(value >> 8));
+            writer.Write((byte)value);
+        }
+
+        public static void WriteUInt32BE(BinaryWriter writer, uint value)
+        {
+            writer.Write((byte)(value >> 24));
+            writer.Write((byte)(value >> 16));
+            writer.Write((byte)(value >> 8));
+            writer.Write((byte)value);
+        }
+
+        /// <summary>
+        /// SMF用の可変長数値（VLQ）を書き込む。
+        /// </summary>
+        /// <param name="writer">書き込み先</param>
+        /// <param name="value">0 ～ 0x0FFFFFFF</param>
+        public static void WriteVLQ(BinaryWriter writer, uint value)
+        {
+            if (value > 0x0FFFFFFF)
+                throw new ArgumentOutOfRangeException(nameof(value));
+
+            uint buffer = value & 0x7F;
+
+            while ((value >>= 7) != 0)
+            {
+                buffer <<= 8;
+                buffer |= (value & 0x7F) | 0x80;
+            }
+
+            while (true)
+            {
+                writer.Write((byte)buffer);
+
+                if ((buffer & 0x80) == 0)
+                    break;
+
+                buffer >>= 8;
+            }
+        }
+
     }
 }

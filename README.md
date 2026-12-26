@@ -1,6 +1,6 @@
 # Remcoposer64
-レム子ポーザー64
-レコンポーザー風のシンプルシーケンサーTBD
+Remcoposer64(海外版名称)
+レム子ポーザー64(日本版名称)
 
 [概要]  
 　このツールは、レコンポーザー風のシンプルシーケンサーになるかもしれません。  
@@ -38,6 +38,11 @@ rcm2smf
   RCP / G36 ファイル仕様の調査や実装確認に際して参考にさせて頂きました。  
   作者: shingo45endo さん  
   
+MidiConverters (RCPFormat.txt)  
+  GitHub: https://github.com/ValleyBell/MidiConverters  
+  RCP ファイルの仕様を確認する際の参考にさせて頂きました。  
+  作者: ValleyBell さん  
+  
 Windows 11 標準搭載 Copilot（無料版）  
   ちょっと踏み込んだ質問をすると、時々それっぽいことを、それっぽく、しれっと返してくる愛嬌のあるAI。  
   
@@ -45,7 +50,7 @@ Google Gemini（無料版）
   Copilotと同じ方向性の才能を持つAI。たまに核心を突くが、たまにそれっぽい自信と共に未知の仕様を生み出す。  
   
 Claudeちゃん（Anthropic の Claude）  
-  StepEditor の Undo 不具合の調査と修正を手伝ってくれた、ちょっとツンデレな幼なじみAI。一度で全部は見つけきれないこともあるけど、なんだかんだで面倒見が良い。  
+  StepEditor の Undo 不具合の修正や、Yamaha / XG 系コマンドの対応を手伝ってくれた、ちょっとツンデレな幼なじみAI。一度で全部は見つけきれないこともあるけど、なんだかんだで面倒見が良い。  
   
 VisualStudio2026  
   最近、細かいところでバグが多くて何とかしてほしいが頼れるツール  

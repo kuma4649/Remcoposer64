@@ -285,6 +285,7 @@ namespace Remcoposer64.Core.Player
             }
 
             _bpm = RelativeTempoChangeNowTempo;
+            OnTempoChanged(_bpm);
         }
 
         protected void UpdateTickStepMeas()
@@ -354,16 +355,72 @@ namespace Remcoposer64.Core.Player
             //Thread.Sleep(1000+maxCount * 3);
         }
 
+        protected virtual void SendMIDI(MIDITrack trk, int msg)
+        {
+            if (midiOutDevice == null) return;
+
+            int device = trk.OutDevice;
+
+            if (device < 0 || device >= midiOutDevice.Length)
+                return;
+
+            midiOutDevice[device]?.Send(msg);
+        }
+
+        protected virtual void SendSysExMIDI(MIDITrack trk, byte[] data)
+        {
+            if (midiOutDevice == null) return;
+
+            int device = trk.OutDevice;
+
+            if (device < 0 || device >= midiOutDevice.Length)
+                return;
+
+            midiOutDevice[device]?.SendSysEx(data);
+        }
+
+        protected virtual void OnTempoChanged(double bpm)
+        {
+        }
+
+
+        protected virtual void SendNoteOn(
+            MIDITrack trk,
+            int channel,
+            int key,
+            int velocity,
+            int gate)
+        {
+            int msg = (0x90 | channel)
+                | (key << 8)
+                | (velocity << 16);
+
+            SendMIDI(trk, msg);
+        }
+
+        protected virtual void SendNoteOff(int device, int channel, int note)
+        {
+            if (midiOutDevice == null) return;
+
+            if (device < 0 || device >= midiOutDevice.Length)
+                return;
+
+            int status = 0x80 | channel;
+            int msg = status | (note << 8);
+
+            midiOutDevice[device]?.Send(msg);
+        }
+
         protected LinkedListNode<MIDIEvent> PlayEvent(MIDITrack trk, LinkedListNode<MIDIPart> nPrt, LinkedListNode<MIDIEvent> nEvt)
         {
             MIDIPart prt = nPrt.Value;
             MIDIEvent evt = nEvt.Value;
 
-            ThrottledMidiOut midiOut = null;
-            if (midiOutDevice == null) return nEvt.Next;
-            if (trk.OutDevice < 0 || trk.OutDevice >= midiOutDevice.Length) return nEvt.Next;
+            //ThrottledMidiOut midiOut = null;
+            //if (midiOutDevice == null) return nEvt.Next;
+            //if (trk.OutDevice < 0 || trk.OutDevice >= midiOutDevice.Length) return nEvt.Next;
 
-            midiOut = midiOutDevice[trk.OutDevice];
+            //midiOut = midiOutDevice[trk.OutDevice];
 
             int? channel = trk.OutChannel;
             int transpose = trk.Key ?? 0;
@@ -383,20 +440,22 @@ namespace Remcoposer64.Core.Player
                             MIDINoteEvent nevt = (MIDINoteEvent)evt;
                             int ch = (int)(channel & 0x0F);
 
-                            int status = 0x90 | ch;
-                            byte key = (byte)Math.Clamp((nevt.KeyNumber + transpose), 0, 127);
+                            byte key = (byte)Math.Clamp(
+                                nevt.KeyNumber + transpose, 0, 127);
 
-                            int msg = status
-                                + (key << 8)
-                                + (nevt.Vel << 16);
-
-                            if (aryNoteOnTable.Length > trk.OutDevice
+                            if (trk.OutDevice >= 0
+                                && trk.OutDevice < aryNoteOnTable.Length
                                 && aryNoteOnTable[trk.OutDevice][ch][key] == 0
                                 && send1
                                 && nevt.GT > 0
                                 && SkipFrameCount < 1)
                             {
-                                midiOut?.Send(msg);
+                                SendNoteOn(
+                                    trk,
+                                    ch,
+                                    key,
+                                    nevt.Vel,
+                                    nevt.GT);
                             }
 
                             if (nevt.GT != 0 && nevt.Vel != 0)
@@ -424,7 +483,8 @@ namespace Remcoposer64.Core.Player
                                 + (nevt.Vel << 16);
 
                             if (send2)
-                                midiOut?.Send(msg);
+                                //midiOut?.Send(msg);
+                                SendMIDI(trk, msg);
                         }
                         break;
                     }
@@ -437,6 +497,8 @@ namespace Remcoposer64.Core.Player
                         {
                             double bpm = tevt.TempoValue;
                             _bpm = bpm;
+
+                            OnTempoChanged(_bpm);
 
                             Common.Log.Write(
                                 LogLevel.Debug,
@@ -480,7 +542,8 @@ namespace Remcoposer64.Core.Player
 
                             if (send2)
                             {
-                                midiOut?.Send(msg);
+                                //midiOut?.Send(msg);
+                                SendMIDI(trk, msg);
                             }
                         }
                         break;
@@ -499,7 +562,8 @@ namespace Remcoposer64.Core.Player
 
                             if (send2)
                             {
-                                midiOut?.Send(msg);
+                                //midiOut?.Send(msg);
+                                SendMIDI(trk, msg);
                             }
                         }
                         break;
@@ -524,7 +588,8 @@ namespace Remcoposer64.Core.Player
 
                             if (send2)
                             {
-                                midiOut?.Send(msg);
+                                //midiOut?.Send(msg);
+                                SendMIDI(trk, msg);
                             }
                         }
                         break;
@@ -544,7 +609,8 @@ namespace Remcoposer64.Core.Player
 
                             if (send2)
                             {
-                                midiOut?.Send(msg);
+                                //midiOut?.Send(msg);
+                                SendMIDI(trk, msg);
                             }
                         }
                         break;
@@ -563,7 +629,8 @@ namespace Remcoposer64.Core.Player
 
                             if (send2)
                             {
-                                midiOut?.Send(msg);
+                                //midiOut?.Send(msg);
+                                SendMIDI(trk, msg);
                             }
                         }
                         break;
@@ -572,7 +639,9 @@ namespace Remcoposer64.Core.Player
                 case MIDIEventType.SysExF0:
                     {
                         MIDISysExEvent sevt = (MIDISysExEvent)evt;
-                        if (send2) SendSysEx(midiOut, sevt.Data, sevt.GT, sevt.VEL, channel);
+                        if (send2)
+                            //SendSysEx(midiOut, sevt.Data, sevt.GT, sevt.VEL, channel);
+                            SendSysEx(trk, sevt.Data, sevt.GT, sevt.VEL, channel);
                         break;
                     }
 
@@ -614,7 +683,8 @@ namespace Remcoposer64.Core.Player
                         RolEx[10] = 0xF7;
                         if (send2)
                         {
-                            midiOut?.SendSysEx(RolEx);
+                            //midiOut?.SendSysEx(RolEx);
+                            SendSysExMIDI(trk, RolEx);
                         }
                         break;
                     }
@@ -658,7 +728,8 @@ namespace Remcoposer64.Core.Player
                         ];
                         if (send2)
                         {
-                            midiOut?.SendSysEx(yamEx);
+                            //midiOut?.SendSysEx(yamEx);
+                            SendSysExMIDI(trk, yamEx);
                         }
                         break;
                     }
@@ -682,7 +753,8 @@ namespace Remcoposer64.Core.Player
                         ];
                         if (send2)
                         {
-                            midiOut?.SendSysEx(xgEx);
+                            //midiOut?.SendSysEx(xgEx);
+                            SendSysExMIDI(trk, xgEx);
                         }
                         break;
                     }
@@ -814,7 +886,8 @@ namespace Remcoposer64.Core.Player
 
                             if (send2)
                             {
-                                midiOut?.Send(msg);
+                                //midiOut?.Send(msg);
+                                SendMIDI(trk, msg);
                             }
 
                             status = 0xC0 | ch; // ProgramChange
@@ -822,7 +895,8 @@ namespace Remcoposer64.Core.Player
                                       + (bevt.ProgramNumber << 8);
                             if (send2)
                             {
-                                midiOut?.Send(msg);
+                                //midiOut?.Send(msg);
+                                SendMIDI(trk, msg);
                             }
 
                         }
@@ -855,7 +929,9 @@ namespace Remcoposer64.Core.Player
                     {
                         MIDIUsrExEvent sevt = (MIDIUsrExEvent)evt;
                         byte[] dat = _project.UserExclusive[sevt.MIDIMessage[0] - 0x90].Exclusive;
-                        if (send2) SendSysEx(midiOut, dat, sevt.GT, sevt.VEL, channel);
+                        if (send2) 
+                            //SendSysEx(midiOut, dat, sevt.GT, sevt.VEL, channel);
+                            SendSysEx(trk, dat, sevt.GT, sevt.VEL, channel);
                         break;
                     }
 
@@ -898,7 +974,13 @@ namespace Remcoposer64.Core.Player
 
         }
 
-        private void SendSysEx(ThrottledMidiOut midiOut, byte[] dat, byte GT, byte Vel, int? trkOutChannel)
+        //private void SendSysEx(ThrottledMidiOut midiOut, byte[] dat, byte GT, byte Vel, int? trkOutChannel)
+        private void SendSysEx(
+            MIDITrack trk,
+            byte[] dat,
+            byte GT,
+            byte Vel,
+            int? trkOutChannel)
         {
             List<byte> buf = new List<byte>();
 
@@ -951,7 +1033,8 @@ namespace Remcoposer64.Core.Player
             if (!err)
             {
                 byte[] ary = buf.ToArray();
-                midiOut?.SendSysEx(ary);
+                //midiOut?.SendSysEx(ary);
+                SendSysExMIDI(trk, ary);
             }
 
         }
@@ -969,7 +1052,8 @@ namespace Remcoposer64.Core.Player
 
         private void SetNoteTable(int device, int channel, int key, long gate)
         {
-            if (device >= aryNoteOnTable.Length) return;
+            if (aryNoteOnTable == null) return;
+            if (device < 0 || device >= aryNoteOnTable.Length) return;
 
             aryNoteOnTable[device][channel][key] = (int)gate;
         }
@@ -979,25 +1063,25 @@ namespace Remcoposer64.Core.Player
         protected bool ProcessNoteOff()
         {
             if (aryNoteOnTable == null) return false;
-            if (midiOutDevice == null) return false;
+            //if (midiOutDevice == null) return false;
 
             bool ret = false;
 
             for (int device = 0; device < aryNoteOnTable.Length; device++)
             {
-                if (device >= midiOutDevice.Length)
-                    continue;
+                //if (device >= midiOutDevice.Length)
+                //    continue;
 
-                var midiOut = midiOutDevice[device];
-                if (midiOut == null)
-                    continue;
+                //var midiOut = midiOutDevice[device];
+                //if (midiOut == null)
+                //    continue;
 
                 var deviceTable = aryNoteOnTable[device];
 
                 for (int ch = 0; ch < deviceTable.Length; ch++)
                 {
                     var table = deviceTable[ch];
-                    int status = 0x80 | ch;
+                    //int status = 0x80 | ch;
 
                     for (int note = 0; note < MidiNoteCount; note++)
                     {
@@ -1014,7 +1098,8 @@ namespace Remcoposer64.Core.Player
                             continue;
                         }
 
-                        midiOut.Send(status | (note << 8));
+                        //midiOut.Send(status | (note << 8));
+                        SendNoteOff(device, ch, note);
                     }
                 }
             }

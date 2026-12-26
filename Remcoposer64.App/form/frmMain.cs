@@ -7,6 +7,7 @@ using Remcoposer64.StepEditorPanel.EventArgs;
 using Remcoposer64.StepEditorPanelControl.EventArgs;
 using Remcoposer64.TrackEditor;
 using System.Text;
+using System.Text.Json.Schema;
 using WeifenLuo.WinFormsUI.Docking;
 
 namespace Remcoposer64.App
@@ -59,7 +60,7 @@ namespace Remcoposer64.App
             player.PlayMusic(currentProject);
         }
 
-        internal void Stop(bool sendAllSoundOff=true)
+        internal void Stop(bool sendAllSoundOff = true)
         {
             player.StopPlayback(sendAllSoundOff);
         }
@@ -229,6 +230,26 @@ namespace Remcoposer64.App
 
             SetDevice();
             undoMng.Clear();
+        }
+
+        private void tsmiExportMid0_Click(object sender, EventArgs e)
+        {
+            ExportMidiFile(0);
+        }
+
+        private void tsmiExportMid1_Click(object sender, EventArgs e)
+        {
+            ExportMidiFile(1);
+        }
+
+        private void tsmiExportRcp_Click(object sender, EventArgs e)
+        {
+            ExportMidiFile(2);
+        }
+
+        private void tsmiExportG36_Click(object sender, EventArgs e)
+        {
+            ExportMidiFile(3);
         }
 
         private void tsmiImport_Click(object sender, EventArgs e)
@@ -513,7 +534,7 @@ namespace Remcoposer64.App
                 tsmiStatusLabel.Text = "";
                 statusTimer.Stop();
             };
-            
+
             dockPanel1.Theme = vS2015DarkTheme1;
             dockPanel1.DocumentStyle = DocumentStyle.DockingSdi;
 
@@ -702,6 +723,37 @@ namespace Remcoposer64.App
             undoMng.Clear();
         }
 
+        /// <summary>
+        /// Opens a file dialog and imports the selected MIDI-compatible file.
+        /// </summary>
+        /// <param name="fileType">Identifies the MIDI file type.</param>
+        private void ExportMidiFile(int fileType)
+        {
+            var sfd = new SaveFileDialog();
+            switch (fileType)
+            {
+                case 0:
+                    sfd.Filter = "Standard MIDI files format 0 (*.mid)|*.mid|All Files (*.*)|*.*";
+                    break;
+                case 1:
+                    sfd.Filter = "Standard MIDI files format 1 (*.mid)|*.mid|All Files (*.*)|*.*";
+                    break;
+                case 2:
+                    sfd.Filter = "RCP files (*.rcp)|*.rcp|All Files (*.*)|*.*";
+                    break;
+                case 3:
+                    sfd.Filter = "G36 files (*.g36)|*.g36|All Files (*.*)|*.*";
+                    break;
+            }
+
+            if (sfd.ShowDialog() != DialogResult.OK)
+                return;
+
+            ExportMidiFile(sfd.FileName, fileType);
+            undoMng.Clear();
+        }
+
+
         private void ImportMidiFile(string fileName, bool openForm = true)
         {
             CloseProject();
@@ -747,6 +799,43 @@ namespace Remcoposer64.App
             AddProjectTab(project, openForm);
             UpdateTitle();
             UpdateInformation(project);
+        }
+
+        private void ExportMidiFile(string fileName, int fileType = 0)
+        {
+            bool result = false;
+            Exporter exporter = null;
+
+            string ext = Path.GetExtension(fileName).ToLower();
+            if (ext == ".mid")
+            {
+                // StandardMIDIExporter を作成
+                exporter = new ExportStandardMIDI(fileName, fileType, setting, currentProject);
+            }
+            else if (ext == ".rcp" || ext == ".g36")
+            {
+                // RCPExporter を作成
+                exporter = new ExportRCP(fileName, fileType - 2, setting, currentProject);
+            }
+
+            try
+            {
+                result = exporter.Save();
+            }
+            catch
+            {
+                result = false;
+            }
+
+            if (!result)
+            {
+                Log.Write(LogLevel.Error, $"Export {fileName} is fail.");
+                Common.CenteredMessageBox.Show(this, $"Export {fileName} is fail.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            Log.Write(LogLevel.Information, $"Export {fileName} is success.");
+
         }
 
         private void AddProjectTab(MIDIProject project, bool openForm)
@@ -1323,7 +1412,7 @@ namespace Remcoposer64.App
 
             bool flg = true;
             if (e.isMeasureMode && setting.player.QuickMeasure) flg = false;
-            if (player.GetTrackPlayerState() == RmPlayer.PlayerState.Processing 
+            if (player.GetTrackPlayerState() == RmPlayer.PlayerState.Processing
                 || player.GetMusicState() == RmPlayer.PlayerState.Processing) flg = true;
             Stop(flg);
 
@@ -1369,7 +1458,7 @@ namespace Remcoposer64.App
                     break;
 
                 case ShortCutKey.enmContent.Marker0:
-                    if (currentProject == null || currentProject.Information == null || currentProject.Information.Markers == null 
+                    if (currentProject == null || currentProject.Information == null || currentProject.Information.Markers == null
                         || currentProject.Information.Markers.Count < 1) return;
                     Play((MarkerPoint)currentProject.Information.Markers[0]);
                     break;
