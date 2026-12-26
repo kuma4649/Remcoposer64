@@ -27,8 +27,8 @@ namespace Remcoposer64.Core
 
             if (eve is MIDIMemoEvent)
             {
-                Encoding encoding = Common.Common.GetCode(MIDImessage, 0, MIDImessage.Length);
-                if (encoding == null) encoding = Encoding.UTF8;
+                // この経路のコメントは RCP/G36 専用なので Shift-JIS 固定 (半角カナの誤判定を防ぐ)
+                Encoding encoding = Encoding.GetEncoding(932);
                 string strFromByte = encoding.GetString(MIDImessage).Replace("\0", "");
                 ((MIDIMemoEvent)eve).Text = strFromByte;
             }
@@ -78,6 +78,15 @@ namespace Remcoposer64.Core
             else if (eve is MIDIProgramChangeEvent)
             {
                 ((MIDIProgramChangeEvent)eve).ProgramNumber = MIDImessage[1];
+            }
+            else if (eve is MIDIChannelPressureEvent)
+            {
+                ((MIDIChannelPressureEvent)eve).PressureValue = MIDImessage[1];
+            }
+            else if (eve is MIDIPolyphonicKeyPressureEvent)
+            {
+                ((MIDIPolyphonicKeyPressureEvent)eve).KeyNumber = MIDImessage[1];
+                ((MIDIPolyphonicKeyPressureEvent)eve).PressureValue = MIDImessage[2];
             }
             else if (eve is MIDIPitchBendEvent)
             {
