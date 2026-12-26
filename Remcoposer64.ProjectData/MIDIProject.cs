@@ -1,9 +1,6 @@
 ﻿using Remcoposer64.Common;
 using Remcoposer64.ProjectData.DTO;
 using Remcoposer64.ProjectData.Events;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Xml.Serialization;
 
 namespace Remcoposer64.ProjectData
@@ -77,7 +74,7 @@ namespace Remcoposer64.ProjectData
         }
 
         //指定した小節の次の小節を得る
-        public LinkedListNode<MIDITrack> getNextTrackNode(LinkedListNode<MIDITrack>  trk)
+        public LinkedListNode<MIDITrack> getNextTrackNode(LinkedListNode<MIDITrack> trk)
         {
             if (trk == null
                 //|| trk.AfterIndex == null
@@ -87,9 +84,9 @@ namespace Remcoposer64.ProjectData
         }
 
         //指定した小節の前の小節を得る
-        public LinkedListNode<MIDITrack> getPrevTrackNode(LinkedListNode< MIDITrack> trk)
+        public LinkedListNode<MIDITrack> getPrevTrackNode(LinkedListNode<MIDITrack> trk)
         {
-            if (trk == null 
+            if (trk == null
                 //|| trk.BeforeIndex == null
                 ) return null;
 
@@ -251,7 +248,7 @@ namespace Remcoposer64.ProjectData
                 tEndIndex = inf.tEndIndex,
                 tNumber = inf.tNumber,
                 tCounter = inf.tCounter,
-                MaxLengthMIDIOut=inf.MaxLengthMIDIOut
+                MaxLengthMIDIOut = inf.MaxLengthMIDIOut
             };
         }
 
@@ -414,6 +411,9 @@ namespace Remcoposer64.ProjectData
                 case MIDIYamahaDeviceEvent yd:
                     return ConvertYamahaDeviceEvent(yd);
 
+                case MIDIXGParaEvent xg: // Yam Para の派生なので先に判定する
+                    return ConvertXGParaEvent(xg);
+
                 case MIDIYamahaParaEvent yp:
                     return ConvertYamahaParaEvent(yp);
 
@@ -555,6 +555,22 @@ namespace Remcoposer64.ProjectData
             };
         }
 
+        private MIDIEventDto ConvertXGParaEvent(MIDIXGParaEvent xg)
+        {
+            return new MIDIXGParaEventDto
+            {
+                Type = xg.Type,
+                Meas = xg.Meas,
+                Step = xg.Step,
+                ST = xg.ST,
+                MIDIMessage = xg.MIDIMessage,
+                MIDIMessageLst = xg.MIDIMessageLst,
+
+                YamahaPara_gt = xg.YamahaPara_gt,
+                YamahaPara_vel = xg.YamahaPara_vel
+            };
+        }
+
         private MIDIEventDto ConvertYamahaParaEvent(MIDIYamahaParaEvent rp)
         {
             return new MIDIYamahaParaEventDto
@@ -678,8 +694,8 @@ namespace Remcoposer64.ProjectData
                 MIDIMessageLst = te.MIDIMessageLst,
 
                 TempoValue = te.TempoValue,
-                RelativeTempoChange=te.RelativeTempoChange,
-                RelativeTempoChangeValue=te.RelativeTempoChangeValue
+                RelativeTempoChange = te.RelativeTempoChange,
+                RelativeTempoChangeValue = te.RelativeTempoChangeValue
             };
         }
 
@@ -844,7 +860,7 @@ namespace Remcoposer64.ProjectData
                 MIDIMessage = pfe.MIDIMessage,
                 MIDIMessageLst = pfe.MIDIMessageLst,
 
-                PortNumber=pfe.PortNumber,
+                PortNumber = pfe.PortNumber,
             };
         }
 
@@ -866,7 +882,7 @@ namespace Remcoposer64.ProjectData
                 }
 
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 Log.ForcedWrite(e);
             }
@@ -1223,6 +1239,15 @@ namespace Remcoposer64.ProjectData
                     rp.RolandPara_gt = ((MIDIRolandParaEventDto)dto).RolandPara_gt;
                     rp.RolandPara_vel = ((MIDIRolandParaEventDto)dto).RolandPara_vel;
                     return rp;
+
+                case MIDIEventType.XGPara:
+                    var xg = new MIDIXGParaEvent();
+                    xg.Meas = dto.Meas;
+                    xg.Step = dto.Step;
+                    xg.ST = dto.ST;
+                    xg.YamahaPara_gt = ((MIDIXGParaEventDto)dto).YamahaPara_gt;
+                    xg.YamahaPara_vel = ((MIDIXGParaEventDto)dto).YamahaPara_vel;
+                    return xg;
 
                 case MIDIEventType.SysExF0:
                     var sx = new MIDISysExEvent();

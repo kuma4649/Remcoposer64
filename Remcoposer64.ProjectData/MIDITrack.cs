@@ -30,6 +30,11 @@ namespace Remcoposer64.ProjectData
         private byte _RolandDev_vel = 0;
         private byte _RolandPara_gt = 0;
         private byte _RolandPara_vel = 0;
+        // Yamaha の初期値は rcm2smf に合わせる (Dev# 10 4C / Base 00 00)
+        private byte _YamahaDev_gt = 0x10;
+        private byte _YamahaDev_vel = 0x4C;
+        private byte _YamahaBase_gt = 0;
+        private byte _YamahaBase_vel = 0;
         private int[] _NoteGateTime = new int[128];
 
 
@@ -348,6 +353,42 @@ namespace Remcoposer64.ProjectData
             {
                 return _RolandPara_vel;
             }
+        }
+        /// <summary>
+        /// 演奏時専用なのでそれ以外の用途で使用不可
+        /// </summary>
+        [XmlIgnore]
+        public byte YamahaDev_gt
+        {
+            set { _YamahaDev_gt = value; }
+            get { return _YamahaDev_gt; }
+        }
+        /// <summary>
+        /// 演奏時専用なのでそれ以外の用途で使用不可
+        /// </summary>
+        [XmlIgnore]
+        public byte YamahaDev_vel
+        {
+            set { _YamahaDev_vel = value; }
+            get { return _YamahaDev_vel; }
+        }
+        /// <summary>
+        /// 演奏時専用なのでそれ以外の用途で使用不可
+        /// </summary>
+        [XmlIgnore]
+        public byte YamahaBase_gt
+        {
+            set { _YamahaBase_gt = value; }
+            get { return _YamahaBase_gt; }
+        }
+        /// <summary>
+        /// 演奏時専用なのでそれ以外の用途で使用不可
+        /// </summary>
+        [XmlIgnore]
+        public byte YamahaBase_vel
+        {
+            set { _YamahaBase_vel = value; }
+            get { return _YamahaBase_vel; }
         }
         /// <summary>
         /// 演奏時専用なのでそれ以外の用途で使用不可

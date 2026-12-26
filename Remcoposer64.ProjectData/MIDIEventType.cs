@@ -58,6 +58,7 @@ namespace Remcoposer64.ProjectData
         YamahaBase = 0x1D0,
         YamahaPara = 0x1D1,
         YamahaDevice = 0x1D2,
+        XGPara = 0x1D3,
         RolandBase = 0x1DD,
         RolandPara = 0x1DE,
         RolandDevice = 0x1DF,

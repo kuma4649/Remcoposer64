@@ -619,6 +619,74 @@ namespace Remcoposer64.Core.Player
                         break;
                     }
 
+                case MIDIEventType.YamahaDevice:
+                    {
+                        MIDIYamahaDeviceEvent sevt = (MIDIYamahaDeviceEvent)evt;
+
+                        trk.YamahaDev_gt = sevt.YamahaDev_gt;
+                        trk.YamahaDev_vel = sevt.YamahaDev_vel;
+                        break;
+                    }
+
+                case MIDIEventType.YamahaBase:
+                    {
+                        MIDIYamahaBaseEvent sevt = (MIDIYamahaBaseEvent)evt;
+
+                        trk.YamahaBase_gt = sevt.YamahaBase_gt;
+                        trk.YamahaBase_vel = sevt.YamahaBase_vel;
+                        break;
+                    }
+
+                case MIDIEventType.YamahaPara:
+                    {
+                        MIDIYamahaParaEvent sevt = (MIDIYamahaParaEvent)evt;
+
+                        // F0 43 dev model baseH baseM gt vel sum F7 (rcm2smf の YamPara と同じ形式)
+                        int sum = trk.YamahaBase_gt + trk.YamahaBase_vel + sevt.YamahaPara_gt + sevt.YamahaPara_vel;
+                        byte[] yamEx =
+                        [
+                            0xF0,
+                            0x43,
+                            trk.YamahaDev_gt,
+                            trk.YamahaDev_vel,
+                            trk.YamahaBase_gt,
+                            trk.YamahaBase_vel,
+                            sevt.YamahaPara_gt,
+                            sevt.YamahaPara_vel,
+                            (byte)((128 - (sum % 128)) & 0x7F),
+                            0xF7
+                        ];
+                        if (send2)
+                        {
+                            midiOut?.SendSysEx(yamEx);
+                        }
+                        break;
+                    }
+
+                case MIDIEventType.XGPara:
+                    {
+                        MIDIXGParaEvent sevt = (MIDIXGParaEvent)evt;
+
+                        // F0 43 dev model baseH baseM gt vel F7 (チェックサムなし)
+                        byte[] xgEx =
+                        [
+                            0xF0,
+                            0x43,
+                            trk.YamahaDev_gt,
+                            trk.YamahaDev_vel,
+                            trk.YamahaBase_gt,
+                            trk.YamahaBase_vel,
+                            sevt.YamahaPara_gt,
+                            sevt.YamahaPara_vel,
+                            0xF7
+                        ];
+                        if (send2)
+                        {
+                            midiOut?.SendSysEx(xgEx);
+                        }
+                        break;
+                    }
+
                 case MIDIEventType.SameMeas:
                     {
                         if (trk.SameMeasStack.Count > 0)

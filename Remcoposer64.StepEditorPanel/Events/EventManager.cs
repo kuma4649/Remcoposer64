@@ -25,6 +25,7 @@ namespace Remcoposer64.StepEditorPanelControl
         public MdlRolandDeviceEvent mdlRolandDeviceEvent;
         public MdlYamahaBaseEvent mdlYamahaBaseEvent;
         public MdlYamahaParaEvent mdlYamahaParaEvent;
+        public MdlXGParaEvent mdlXGParaEvent;
         public MdlYamahaDeviceEvent mdlYamahaDeviceEvent;
 
 
@@ -77,6 +78,7 @@ namespace Remcoposer64.StepEditorPanelControl
             mdlRolandDeviceEvent = new MdlRolandDeviceEvent(this);
             mdlYamahaBaseEvent = new MdlYamahaBaseEvent(this);
             mdlYamahaParaEvent = new MdlYamahaParaEvent(this);
+            mdlXGParaEvent = new MdlXGParaEvent(this);
             mdlYamahaDeviceEvent = new MdlYamahaDeviceEvent(this);
 
             mdlPitchBendEvent = new MdlPitchBendEvent(this);
@@ -750,6 +752,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.RolandPara => new MIDIRolandParaEvent(),
                 MIDIEventType.YamahaDevice => new MIDIYamahaDeviceEvent(),
                 MIDIEventType.YamahaBase => new MIDIYamahaBaseEvent(),
+                MIDIEventType.XGPara => new MIDIXGParaEvent(),
                 MIDIEventType.YamahaPara => new MIDIYamahaParaEvent(),
                 _ => throw new NotSupportedException()
             };
@@ -853,6 +856,8 @@ namespace Remcoposer64.StepEditorPanelControl
                     return mdlRolandDeviceEvent;
                 case MIDIEventType.YamahaBase:
                     return mdlYamahaBaseEvent;
+                case MIDIEventType.XGPara:
+                    return mdlXGParaEvent;
                 case MIDIEventType.YamahaPara:
                     return mdlYamahaParaEvent;
                 case MIDIEventType.YamahaDevice:

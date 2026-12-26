@@ -161,6 +161,21 @@ namespace Remcoposer64.Core
                 ((MIDIRolandParaEvent)eve).RolandPara_gt = eve.MIDIMessageLst[0][0];
                 ((MIDIRolandParaEvent)eve).RolandPara_vel = eve.MIDIMessageLst[0][1];
             }
+            else if (eve.Type == MIDIEventType.YamahaBase)
+            {
+                ((MIDIYamahaBaseEvent)eve).YamahaBase_gt = eve.MIDIMessageLst[0][0];
+                ((MIDIYamahaBaseEvent)eve).YamahaBase_vel = eve.MIDIMessageLst[0][1];
+            }
+            else if (eve.Type == MIDIEventType.YamahaPara || eve.Type == MIDIEventType.XGPara)
+            {
+                ((MIDIYamahaParaEvent)eve).YamahaPara_gt = eve.MIDIMessageLst[0][0];
+                ((MIDIYamahaParaEvent)eve).YamahaPara_vel = eve.MIDIMessageLst[0][1];
+            }
+            else if (eve.Type == MIDIEventType.YamahaDevice)
+            {
+                ((MIDIYamahaDeviceEvent)eve).YamahaDev_gt = eve.MIDIMessageLst[0][0];
+                ((MIDIYamahaDeviceEvent)eve).YamahaDev_vel = eve.MIDIMessageLst[0][1];
+            }
             else if (eve.Type == MIDIEventType.LoopEnd)
             {
                 ((MIDILoopEndEvent)eve).LoopCounter = eve.MIDIMessageLst[0][0] + (eve.MIDIMessageLst[0][1] << 8);
