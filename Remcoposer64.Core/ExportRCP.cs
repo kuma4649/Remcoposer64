@@ -164,7 +164,7 @@ namespace Remcoposer64.Core
             WriteString(info.Title, 64);
 
             // Dummy（64byte）
-            WriteDummy(64);
+            bw.Write(Enumerable.Repeat((byte)0x20, 64).ToArray()); // 本家は空白埋め
 
             // Memo（360byte）
             WriteString(info.Memo, 360);
@@ -197,7 +197,7 @@ namespace Remcoposer64.Core
 
             // Dummy
             WriteDummy(6);
-            WriteDummy(16);
+            bw.Write(Enumerable.Repeat((byte)0x40, 16).ToArray()); // 本家は 0x40 埋め
             WriteDummy(112);
 
             // GSD
@@ -407,8 +407,11 @@ namespace Remcoposer64.Core
             AddContinuation(lines, data, first, 0x20);
         }
 
+        private readonly List<(int Index, MIDISameMeasEvent Same)> sameMeasList = new();
+
         private List<byte[]> BuildEventLines(MIDITrack t)
         {
+            sameMeasList.Clear();
             List<byte[]> lines = new List<byte[]>();
             // 各小節の先頭行の番号（SameMeas の参照先）
             List<int> measStart = new List<int> { 0 };
@@ -426,7 +429,12 @@ namespace Remcoposer64.Core
                 }
             }
 
-            lines.Add(Line(0xfe, 0xfe, 0xfe, 0xfe)); // 本家は全バイトを FE で埋める
+            // 全小節の位置が決まってから SameMeas を書く (後ろの小節を参照する場合がある)
+            foreach (var (index, same) in sameMeasList)
+                lines[index] = SameMeasLine(measStart, same);
+
+            // 本家は全バイトを FE で埋める
+            lines.Add(Line(0xfe, 0xfe, 0xfe, 0xfe));
             return lines;
         }
 
@@ -439,12 +447,17 @@ namespace Remcoposer64.Core
                     break;
 
                 case MIDIBarLineEvent:
-                    lines.Add(Line(0xfd, 0));
+                    // G36 は FD FD FD 00 FD 00、RCP は FD 00 00 00
+                    lines.Add(fileType == 0 ? Line(0xfd, 0) : Line(0xfd, 0xfd, 0xfd, 0xfd));
                     measStart.Add(lines.Count);
                     break;
 
                 case MIDISameMeasEvent same:
-                    AddSameMeas(lines, measStart, same);
+                    // 小節線なしで SameMeas が来たら、そこまでを1小節と数える (本家と同じ)
+                    if (measStart[^1] != lines.Count)
+                        measStart.Add(lines.Count);
+                    sameMeasList.Add((lines.Count, same));
+                    lines.Add([]); // 後で差し替える
                     measStart.Add(lines.Count);
                     break;
 
@@ -531,7 +544,8 @@ namespace Remcoposer64.Core
                     }
 
                 case MIDILoopStartEvent:
-                    lines.Add(Line(0xf9, 0));
+                    // RCP の本家は F9 01 00 00 (G36 は実物が未確認なので 0 のまま)
+                    lines.Add(fileType == 0 ? Line(0xf9, 1) : Line(0xf9, 0));
                     break;
 
                 case MIDILoopEndEvent le:
@@ -559,7 +573,7 @@ namespace Remcoposer64.Core
             }
         }
 
-        private void AddSameMeas(List<byte[]> lines, List<int> measStart, MIDISameMeasEvent same)
+        private byte[] SameMeasLine(List<int> measStart, MIDISameMeasEvent same)
         {
             int meas = same.RepeatMeas;
             int target = 0;
@@ -573,13 +587,13 @@ namespace Remcoposer64.Core
             {
                 // 参照先のトラック先頭からのバイト位置
                 int offset = 44 + 4 * target;
-                lines.Add([0xfc, (byte)meas, (byte)((offset & 0xfc) | ((meas >> 8) & 0x03)), (byte)(offset >> 8)]);
+                return [0xfc, (byte)meas, (byte)((offset & 0xfc) | ((meas >> 8) & 0x03)), (byte)(offset >> 8)];
             }
             else
             {
                 // (バイト位置 + 0xf2) / 6 = 48 + 行番号
                 int offset = 48 + target;
-                lines.Add([0xfc, 0, (byte)meas, (byte)(meas >> 8), (byte)offset, (byte)(offset >> 8)]);
+                return [0xfc, 0, (byte)meas, (byte)(meas >> 8), (byte)offset, (byte)(offset >> 8)];
             }
         }
 
