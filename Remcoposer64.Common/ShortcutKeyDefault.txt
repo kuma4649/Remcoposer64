@@ -23,6 +23,8 @@
 #   JumpPlay       ジャンプ演奏
 #   MeasPlay       小節演奏
 #   SpecialEvent   スペシャルイベント挿入
+#   InsLoopStart   ループ開始を挿入
+#   InsLoopEnd     ループ終了を挿入
 #   Cut            カット
 #   Copy           コピー
 #   Paste          ペースト
@@ -88,6 +90,8 @@
     MeasPlay       | Play Measure               | Ctrl + Decimal
     SpecialEvent   | Insert Special Event       | OemQuestion
     SpecialEvent   | Insert Special Event       | Divide
+    InsLoopStart   | Insert Loop Start          | OemOpenBrackets
+    InsLoopEnd     | Insert Loop End            | OemCloseBrackets
     Cut            | Cut                        | Ctrl + X
     Copy           | Copy                       | Ctrl + C
     Paste          | Paste                      | Ctrl + V

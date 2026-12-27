@@ -688,6 +688,8 @@ namespace Remcoposer64.StepEditorPanelControl
                 case ShortCutKey.enmContent.JumpPlay: scJumpPlay(); break;
                 case ShortCutKey.enmContent.MeasPlay: scMeasPlay(); break;
                 case ShortCutKey.enmContent.SpecialEvent: scSpecialEvent(); break;
+                case ShortCutKey.enmContent.InsLoopStart: scInsertEvent(MIDIEventType.LoopStart); break;
+                case ShortCutKey.enmContent.InsLoopEnd: scInsertEvent(MIDIEventType.LoopEnd); break;
                 case ShortCutKey.enmContent.Cut: scCutEvent(); break;
                 case ShortCutKey.enmContent.Copy: scCopyEvent(); break;
                 case ShortCutKey.enmContent.Paste: scPasteEvent(); break;
@@ -738,6 +740,26 @@ namespace Remcoposer64.StepEditorPanelControl
             }
             if (parent.OverwriteMode) parent.ToggleOverwriteMode();
             parent.ShowEventContextMenu();
+            CancelKeyPress = true;
+        }
+
+        /// <summary>
+        /// ショートカットキーからイベントを挿入する
+        /// </summary>
+        private void scInsertEvent(MIDIEventType type)
+        {
+            // コメントやマーカーの入力中は、キーを文字として扱う
+            if (inputState == InputState.EditEvent
+                && parent.cursor.EventNode.Value is MIDIMemoEvent or MIDIMarkerEvent)
+                return;
+
+            if (inputState == InputState.EditEvent)
+                CommitActiveEvent(parent.cursor.EventNode.Value, CommitKeyPattern.OtherKey);
+
+            // コンテキストメニューからの挿入と同じく、挿入モードで行う
+            if (parent.OverwriteMode) parent.ToggleOverwriteMode();
+            parent.InsertEvent(type);
+            parent.ScreenUpdate();
             CancelKeyPress = true;
         }
 

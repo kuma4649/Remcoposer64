@@ -65,6 +65,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 MdlNoteEvent.ClipboardStr => MdlNoteEvent.FromClipboardBody(parent, meas, step, body),
                 MdlPolyphonicKeyPressureEvent.ClipboardStr => MdlPolyphonicKeyPressureEvent.FromClipboardBody(parent, meas, step, body),
                 MdlProgramChangeEvent.ClipboardStr => MdlProgramChangeEvent.FromClipboardBody(parent, meas, step, body),
+                MdlBankProgramEvent.ClipboardStr => MdlBankProgramEvent.FromClipboardBody(parent, meas, step, body),
                 MdlPitchBendEvent.ClipboardStr => MdlPitchBendEvent.FromClipboardBody(parent, meas, step, body),
                 MdlTempoEvent.ClipboardStr => MdlTempoEvent.FromClipboardBody(parent, meas, step, body),
                 MdlSysExEvent.ClipboardStr => MdlSysExEvent.FromClipboardBody(parent, meas, step, body),
@@ -75,6 +76,8 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 MdlRolandParaEvent.ClipboardStr => MdlRolandParaEvent.FromClipboardBody(parent, meas, step, body),
                 MdlYamahaDeviceEvent.ClipboardStr => MdlYamahaDeviceEvent.FromClipboardBody(parent, meas, step, body),
                 MdlYamahaBaseEvent.ClipboardStr => MdlYamahaBaseEvent.FromClipboardBody(parent, meas, step, body),
+                MdlLoopStartEvent.ClipboardStr => MdlLoopStartEvent.FromClipboardBody(parent, meas, step, body),
+                MdlLoopEndEvent.ClipboardStr => MdlLoopEndEvent.FromClipboardBody(parent, meas, step, body),
                 MdlXGParaEvent.ClipboardStr => MdlXGParaEvent.FromClipboardBody(parent, meas, step, body),
                 MdlYamahaParaEvent.ClipboardStr => MdlYamahaParaEvent.FromClipboardBody(parent, meas, step, body),
                 _ => null

@@ -31,26 +31,59 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                          : (state == RowState.Normal ? [EventNormal, EventCursorEdit, EventCursorDefault, EventCursorReverse]
                          : [EventSelect, EventCursorEdit, EventCursorDefault, EventCursorReverse]);
 
-            FBColor fbC = aryFb[3];
+            if (be.editing)
+            {
+                FBColor fbC = aryFb[1];
+                string val = be.editVal;
 
-            drawUtil.DrawCell("Bank Pg.", ref pos, ref x, COL_NOTENAME, aryFb[0]);
+                if (string.IsNullOrWhiteSpace(be.editVal))
+                {
+                    val = be.virVal;
+                    fbC = aryFb[2];
+                }
 
-            x += 4;
+                drawUtil.DrawCell("Bank Pg.", ref pos, ref x, COL_NOTENAME, aryFb[0]);
 
-            if (state == RowState.Cursor && cursor.Position < 3)
-                drawUtil.DrawCell(be.ST.ToString(), ref pos, ref x, COL_ST, fbC);
+                x += 4;
+
+                if (cursor.Position < 3)
+                    drawUtil.DrawCell(val, ref pos, ref x, COL_ST, fbC);
+                else
+                    drawUtil.DrawCell(be.ST.ToString(), ref pos, ref x, COL_ST, aryFb[0]);
+
+                if (cursor.Position == 3)
+                    drawUtil.DrawCell(val, ref pos, ref x, COL_GT, fbC);
+                else
+                    drawUtil.DrawCell(be.ControlChange.ToString(), ref pos, ref x, COL_GT, aryFb[0]);
+
+                if (cursor.Position == 4)
+                    drawUtil.DrawCell(val, ref pos, ref x, COL_VEL, fbC);
+                else
+                    drawUtil.DrawCell(be.ProgramNumber.ToString(), ref pos, ref x, COL_VEL, aryFb[0]);
+            }
             else
-                drawUtil.DrawCell(be.ST != 0 ? be.ST.ToString() : "    ", ref pos, ref x, COL_ST, aryFb[0]);
+            {
+                FBColor fbC = aryFb[3];
 
-            if (state == RowState.Cursor && cursor.Position == 3)
-                drawUtil.DrawCell(be.ControlChange.ToString(), ref pos, ref x, COL_GT, fbC);
-            else
-                drawUtil.DrawCell(be.ControlChange.ToString(), ref pos, ref x, COL_GT, aryFb[0]);
+                drawUtil.DrawCell("Bank Pg.", ref pos, ref x, COL_NOTENAME, aryFb[0]);
 
-            if (state == RowState.Cursor && cursor.Position == 4)
-                drawUtil.DrawCell(be.ProgramNumber.ToString(), ref pos, ref x, COL_VEL, fbC);
-            else
-                drawUtil.DrawCell(be.ProgramNumber.ToString(), ref pos, ref x, COL_VEL, aryFb[0]);
+                x += 4;
+
+                if (state == RowState.Cursor && cursor.Position < 3)
+                    drawUtil.DrawCell(be.ST.ToString(), ref pos, ref x, COL_ST, fbC);
+                else
+                    drawUtil.DrawCell(be.ST != 0 ? be.ST.ToString() : "    ", ref pos, ref x, COL_ST, aryFb[0]);
+
+                if (state == RowState.Cursor && cursor.Position == 3)
+                    drawUtil.DrawCell(be.ControlChange.ToString(), ref pos, ref x, COL_GT, fbC);
+                else
+                    drawUtil.DrawCell(be.ControlChange.ToString(), ref pos, ref x, COL_GT, aryFb[0]);
+
+                if (state == RowState.Cursor && cursor.Position == 4)
+                    drawUtil.DrawCell(be.ProgramNumber.ToString(), ref pos, ref x, COL_VEL, fbC);
+                else
+                    drawUtil.DrawCell(be.ProgramNumber.ToString(), ref pos, ref x, COL_VEL, aryFb[0]);
+            }
         }
 
         public override FBColor GetMeasStepColors(RowState state)

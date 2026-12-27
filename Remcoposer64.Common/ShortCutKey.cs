@@ -43,6 +43,8 @@ namespace Remcoposer64.Common
             JumpPlay = 1010,
             MeasPlay = 1020,
             SpecialEvent = 1030,
+            InsLoopStart = 1031,
+            InsLoopEnd = 1032,
             Cut = 1040,
             Copy = 1050,
             Paste = 1060,

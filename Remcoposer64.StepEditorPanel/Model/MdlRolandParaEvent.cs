@@ -3,9 +3,6 @@ using Remcoposer64.ProjectData;
 using Remcoposer64.ProjectData.Events;
 using Remcoposer64.StepEditorPanel.Events;
 using Remcoposer64.StepEditorPanelControl.Command;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Remcoposer64.StepEditorPanelControl.Model
 {

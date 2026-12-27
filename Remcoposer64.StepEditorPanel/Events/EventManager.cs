@@ -8,6 +8,7 @@ namespace Remcoposer64.StepEditorPanelControl
     {
         public MdlControlChangeEvent mdlControlChangeEvent;
         public MdlProgramChangeEvent mdlProgramChangeEvent;
+        public MdlBankProgramEvent mdlBankProgramEvent;
         public MdlMetaEvent mdlMetaEvent;
         public MdlTempoEvent mdlTempoEvent;
         public MdlMemoEvent mdlMemoEvent;
@@ -26,6 +27,8 @@ namespace Remcoposer64.StepEditorPanelControl
         public MdlYamahaBaseEvent mdlYamahaBaseEvent;
         public MdlYamahaParaEvent mdlYamahaParaEvent;
         public MdlXGParaEvent mdlXGParaEvent;
+        public MdlLoopStartEvent mdlLoopStartEvent;
+        public MdlLoopEndEvent mdlLoopEndEvent;
         public MdlYamahaDeviceEvent mdlYamahaDeviceEvent;
 
 
@@ -68,6 +71,7 @@ namespace Remcoposer64.StepEditorPanelControl
         {
             mdlControlChangeEvent = new MdlControlChangeEvent(this);
             mdlProgramChangeEvent = new MdlProgramChangeEvent(this);
+            mdlBankProgramEvent = new MdlBankProgramEvent(this);
             mdlMetaEvent = new MdlMetaEvent(this);
             mdlTempoEvent = new MdlTempoEvent(this);
 
@@ -79,6 +83,8 @@ namespace Remcoposer64.StepEditorPanelControl
             mdlYamahaBaseEvent = new MdlYamahaBaseEvent(this);
             mdlYamahaParaEvent = new MdlYamahaParaEvent(this);
             mdlXGParaEvent = new MdlXGParaEvent(this);
+            mdlLoopStartEvent = new MdlLoopStartEvent(this);
+            mdlLoopEndEvent = new MdlLoopEndEvent(this);
             mdlYamahaDeviceEvent = new MdlYamahaDeviceEvent(this);
 
             mdlPitchBendEvent = new MdlPitchBendEvent(this);
@@ -741,6 +747,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.Memo => new MIDIMemoEvent(),
                 MIDIEventType.MetaMarker => new MIDIMarkerEvent(),
                 MIDIEventType.ProgramChange => new MIDIProgramChangeEvent(),
+                MIDIEventType.BankProgram => new MIDIBankProgramEvent(),
                 MIDIEventType.ControlChange => new MIDIControlChangeEvent(),
                 MIDIEventType.PitchBend => new MIDIPitchBendEvent(),
                 MIDIEventType.Meta => new MIDIMetaEvent(),
@@ -752,6 +759,8 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.RolandPara => new MIDIRolandParaEvent(),
                 MIDIEventType.YamahaDevice => new MIDIYamahaDeviceEvent(),
                 MIDIEventType.YamahaBase => new MIDIYamahaBaseEvent(),
+                MIDIEventType.LoopStart => new MIDILoopStartEvent(),
+                MIDIEventType.LoopEnd => new MIDILoopEndEvent { LoopCounter = 2 },
                 MIDIEventType.XGPara => new MIDIXGParaEvent(),
                 MIDIEventType.YamahaPara => new MIDIYamahaParaEvent(),
                 _ => throw new NotSupportedException()
@@ -790,6 +799,8 @@ namespace Remcoposer64.StepEditorPanelControl
                     return mdlControlChangeEvent;
                 case MIDIEventType.ProgramChange:
                     return mdlProgramChangeEvent;
+                case MIDIEventType.BankProgram:
+                    return mdlBankProgramEvent;
                 case MIDIEventType.Meta:
                     return mdlMetaEvent;
                 case MIDIEventType.MetaTempo:
@@ -856,6 +867,10 @@ namespace Remcoposer64.StepEditorPanelControl
                     return mdlRolandDeviceEvent;
                 case MIDIEventType.YamahaBase:
                     return mdlYamahaBaseEvent;
+                case MIDIEventType.LoopStart:
+                    return mdlLoopStartEvent;
+                case MIDIEventType.LoopEnd:
+                    return mdlLoopEndEvent;
                 case MIDIEventType.XGPara:
                     return mdlXGParaEvent;
                 case MIDIEventType.YamahaPara:

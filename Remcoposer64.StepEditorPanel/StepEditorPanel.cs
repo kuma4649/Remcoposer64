@@ -221,6 +221,8 @@ namespace Remcoposer64.StepEditorPanelControl
             autoScrollTimer.Interval = 120; // 30msごとにスクロール
             autoScrollTimer.Tick += AutoScrollTimer_Tick;
 
+            if (eventMenu == null) InitializeContextMenu();
+
         }
 
         protected override void Dispose(bool disposing)
@@ -1332,6 +1334,8 @@ namespace Remcoposer64.StepEditorPanelControl
         private const string csAn = "$An Add Polyphonic Key Pressure(After K.)";
         private const string csBn = "$Bn Add Control Change";
         private const string csCn = "$Cn Add Program Change";
+        private const string csXXBankPrg = "$xx Add Bank Prg.";
+        private const string csXXBankPrgL = "$xx Add Bank PrgL";
         private const string csDn = "$Dn Add Channel Pressure(After C.)";
         private const string csEn = "$En Add Pitch Bend";
         private const string csSysExEvents = "$F0 SysEx Events";
@@ -1343,6 +1347,8 @@ namespace Remcoposer64.StepEditorPanelControl
         private const string csYamBase = "$F0 Add Yam Base";
         private const string csYamPara = "$F0 Add Yam Para";
         private const string csXGPara = "$F0 Add XG Para";
+        private const string csLoopStart = "[ Add Loop Start";
+        private const string csLoopEnd = "] Add Loop End";
         private const string csFF = "$FF Add Meta";
         private const string csXXBarLine = "$xx Add BarLine.";
         private const string csXXSameMeas = "$xx Add Same Meas.";
@@ -1368,8 +1374,10 @@ namespace Remcoposer64.StepEditorPanelControl
             midiChannelMenu.DropDownItems.Add($"0: {csAn}.", null, (s, e) => InsertEvent(MIDIEventType.KeyAfterTouch));
             midiChannelMenu.DropDownItems.Add($"1: {csBn}.", null, (s, e) => InsertEvent(MIDIEventType.ControlChange));
             midiChannelMenu.DropDownItems.Add($"2: {csCn}.", null, (s, e) => InsertEvent(MIDIEventType.ProgramChange));
-            midiChannelMenu.DropDownItems.Add($"3: {csDn}.", null, (s, e) => InsertEvent(MIDIEventType.ChannelAfterTouch));
-            midiChannelMenu.DropDownItems.Add($"4: {csEn}.", null, (s, e) => InsertEvent(MIDIEventType.PitchBend));
+            midiChannelMenu.DropDownItems.Add($"3: {csXXBankPrg}.", null, (s, e) => InsertEvent(MIDIEventType.BankProgram));
+            midiChannelMenu.DropDownItems.Add($"4: {csXXBankPrgL}.", null, (s, e) => InsertEvent(MIDIEventType.BankProgram));
+            midiChannelMenu.DropDownItems.Add($"5: {csDn}.", null, (s, e) => InsertEvent(MIDIEventType.ChannelAfterTouch));
+            midiChannelMenu.DropDownItems.Add($"6: {csEn}.", null, (s, e) => InsertEvent(MIDIEventType.PitchBend));
             eventMenu.Items.Add(midiChannelMenu);
 
             eventMenu.Items.Add($"2: {csXXBarLine}.", null, (s, e) => InsertEvent(MIDIEventType.BarLine));
@@ -1390,6 +1398,10 @@ namespace Remcoposer64.StepEditorPanelControl
             sysExMenu.DropDownItems.Add($"7: {csXGPara}.", null, (s, e) => InsertEvent(MIDIEventType.XGPara));
             eventMenu.Items.Add(sysExMenu);
             eventMenu.Items.Add($"8: {csFF}.", null, (s, e) => InsertEvent(MIDIEventType.Meta));
+            var loopMenu = new ToolStripMenuItem("9: Loop");
+            loopMenu.DropDownItems.Add($"0: {csLoopStart}.", null, (s, e) => InsertEvent(MIDIEventType.LoopStart));
+            loopMenu.DropDownItems.Add($"1: {csLoopEnd}.", null, (s, e) => InsertEvent(MIDIEventType.LoopEnd));
+            eventMenu.Items.Add(loopMenu);
 
         }
 
@@ -1420,6 +1432,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.KeyAfterTouch => csAn.Replace("ADD ", ""),
                 MIDIEventType.ControlChange => csBn.Replace("ADD ", ""),
                 MIDIEventType.ProgramChange => csCn.Replace("ADD ", ""),
+                MIDIEventType.BankProgram => csXXBankPrg.Replace("ADD ", ""),
                 MIDIEventType.ChannelAfterTouch => csDn.Replace("ADD ", ""),
                 MIDIEventType.PitchBend => csEn.Replace("ADD ", ""),
                 MIDIEventType.SysExF0 => csF0.Replace("ADD ", ""),
@@ -1429,6 +1442,8 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.YamahaDevice => csYamDev.Replace("ADD ", ""),
                 MIDIEventType.YamahaBase => csYamBase.Replace("ADD ", ""),
                 MIDIEventType.YamahaPara => csYamPara.Replace("ADD ", ""),
+                MIDIEventType.LoopStart => csLoopStart,
+                MIDIEventType.LoopEnd => csLoopEnd,
                 MIDIEventType.XGPara => csXGPara.Replace("ADD ", ""),
                 MIDIEventType.Meta => csFF.Replace("ADD ", ""),
                 MIDIEventType.MetaTempo => csXXTempo.Replace("ADD ", ""),

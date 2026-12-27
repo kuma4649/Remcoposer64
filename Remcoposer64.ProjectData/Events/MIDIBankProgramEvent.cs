@@ -6,6 +6,13 @@ namespace Remcoposer64.ProjectData.Events
 {
     public class MIDIBankProgramEvent : MIDIEvent
     {
+        public static readonly int CCMin = 0;
+        public static readonly int CCMax = 127;
+
+        public static readonly int PrgMin = 0;
+        public static readonly int PrgMax = 127;
+
+
         public byte ProgramNumber { get; set; }
         public byte ControlChange { get; set; }
         public byte backupProgramNumber;
