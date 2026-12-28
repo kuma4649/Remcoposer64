@@ -1277,7 +1277,7 @@ namespace Remcoposer64.SysExEditorPanel
                                 + n
                             );
 
-                        if (newValue > 0x84)
+                        if (newValue > 0x84 && newValue != 0xF0 && newValue != 0xF7)
                         {
                             pnlDataEditor.Data =
                                 (byte[])cursor.InsertOldData!.Clone();
@@ -1319,7 +1319,7 @@ namespace Remcoposer64.SysExEditorPanel
                         + n
                     );
 
-                    if (newValue > 0x84)
+                    if (newValue > 0x84 && newValue != 0xF0 && newValue != 0xF7)
                     {
                         pnlDataEditor.Data[cursor.Index] = cursor.OldValue;
 
