@@ -119,15 +119,19 @@ namespace Remcoposer64.App.form
             byte[] data = ux.Exclusive ?? new byte[] { 0xF0, 0xF7 };
             SysExEditResult result = ExecuteSysExEditor(new SysExEditRequest { Name = ux.Name, RawData = data });
 
-            // キャンセル時は元の内容がそのまま返る
-            if (ReferenceEquals(result.RawData, data) && result.Name == ux.Name) return false;
+            // キャンセルや変更なしの場合は履歴に積まない
+            bool sameData = ReferenceEquals(result.RawData, data)
+                || (result.RawData != null && result.RawData.AsSpan().SequenceEqual(data));
+            if (sameData && result.Name == ux.Name) return false;
 
+            // 本体は曲全体で共有する定義なので、StepEditor の Undo/Redo の対象にしない
             ux.Exclusive = result.RawData;
             ux.Name = result.Name;
 
             while (prj.UserExclusive.Count <= no)
                 prj.UserExclusive.Add(new MIDIUserExclusive());
             prj.UserExclusive[no] = ux;
+            stepEditorPanel1.Invalidate();
 
             // RCP は 25 byte、G36 は 26 byte (F0 を含む) までしか保存できない。末尾の F7 の埋め草は数えない
             int length = result.RawData?.Length ?? 0;
@@ -144,7 +148,8 @@ namespace Remcoposer64.App.form
         private SysExEditResult ExecuteSysExEditor(SysExEditRequest request)
         {
             Form sysExEditor = new frmSysExEditor();
-            ((frmSysExEditor)sysExEditor).SetContext(parent.setting, mng);
+            // エディタ内の操作は専用の履歴にする (StepEditor の Undo に混ぜない)
+            ((frmSysExEditor)sysExEditor).SetContext(parent.setting, new UndoRedoManager.UndoRedoManager());
             ((frmSysExEditor)sysExEditor).SetData(request.Name, request.RawData);
             if (sysExEditor.ShowDialog() == DialogResult.OK)
             {

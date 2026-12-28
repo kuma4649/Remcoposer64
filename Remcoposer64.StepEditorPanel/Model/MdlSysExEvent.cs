@@ -380,7 +380,8 @@ namespace Remcoposer64.StepEditorPanelControl.Model
             // 外部プログラムに渡すデータ
             var request = new SysExEditRequest
             {
-                RawData = se.Data,
+                // 空の場合は F0 F7 を初期状態にして開く
+                RawData = se.Data is { Length: > 0 } ? se.Data : new byte[] { 0xF0, 0xF7 },
                 Name = se.Name,
                 Measure = se.Meas,
                 Step = se.Step
@@ -395,12 +396,23 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 return false;
             }
 
-            // ★ 結果を反映
-            se.Data = result.RawData;
-            se.Name = result.Name;
-
-            // 編集終了
+            // ★ 結果を反映 (Undo/Redo できるようにコマンドで書き換える)
             se.editing = false;
+
+            // キャンセルや変更なしの場合は履歴に積まない
+            bool sameData = ReferenceEquals(result.RawData, request.RawData)
+                || (result.RawData != null && result.RawData.AsSpan().SequenceEqual(request.RawData));
+            if (!sameData || result.Name != se.Name)
+            {
+                ExecuteUndoRedoCommand(new EditSysExDataCommand(
+                    parent,
+                    parent.parent,
+                    cursor.Index,
+                    se.Data,
+                    se.Name,
+                    result.RawData,
+                    result.Name));
+            }
 
             return true;
         }
