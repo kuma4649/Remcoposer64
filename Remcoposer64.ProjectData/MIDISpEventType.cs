@@ -16,6 +16,7 @@ namespace Remcoposer64.ProjectData
         UserExclusive8 = 0x97,
         ChExclusive = 0x98,
         OutSideProc = 0x99,
+        BankProgramL = 0xE1,
         BankProgram = 0xE2,
         KeyScan = 0xE5,
         MIDICh = 0xE6,

@@ -749,6 +749,20 @@ namespace Remcoposer64.Core
                     pt += skipPtr;
                     break;
 
+                case 0xe1: // Bank & Program (LSB)
+                    ImportHelper.insertSpEventNode(
+                        trkn.Part.First.Value,
+                        pEvt,
+                        pk[1],
+                        MIDISpEventType.BankProgramL,
+                        new byte[2][] {
+                    new byte[2]{ (byte)MIDIEventType.ProgramChange, (byte)pk[2] },
+                    new byte[3]{ (byte)MIDIEventType.ControlChange, 0x20, (byte)pk[3] }
+                        }
+                    );
+                    pt += skipPtr;
+                    break;
+
                 case 0xe2: // Bank & Program
                     ImportHelper.insertSpEventNode(
                         trkn.Part.First.Value,

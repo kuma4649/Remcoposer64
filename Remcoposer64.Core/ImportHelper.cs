@@ -196,7 +196,7 @@ namespace Remcoposer64.Core
                 ((MIDISysExEvent)eve).GT = eve.MIDIMessageLst[0][eve.MIDIMessageLst[0].Length - 2];
                 ((MIDISysExEvent)eve).VEL = eve.MIDIMessageLst[0][eve.MIDIMessageLst[0].Length - 1];
             }
-            else if (eve.Type == MIDIEventType.BankProgram)
+            else if (eve.Type == MIDIEventType.BankProgram || eve.Type == MIDIEventType.BankProgramL)
             {
                 ((MIDIBankProgramEvent)eve).ProgramNumber = eve.MIDIMessageLst[0][1];
                 ((MIDIBankProgramEvent)eve).ControlChange = eve.MIDIMessageLst[1][2];
@@ -205,7 +205,7 @@ namespace Remcoposer64.Core
             {
                 ((MIDITempoEvent)eve).TempoValue = -1;
             }
-            else if (eve.Type == MIDIEventType.UserExclusive1)
+            else if (eve.Type >= MIDIEventType.UserExclusive1 && eve.Type <= MIDIEventType.UserExclusive8)
             {
                 ((MIDIUsrExEvent)eve).GT = eve.MIDIMessageLst[0][eve.MIDIMessageLst[0].Length - 2];
                 ((MIDIUsrExEvent)eve).VEL = eve.MIDIMessageLst[0][eve.MIDIMessageLst[0].Length - 1];

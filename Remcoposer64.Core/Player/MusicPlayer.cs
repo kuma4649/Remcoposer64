@@ -869,6 +869,23 @@ namespace Remcoposer64.Core.Player
                         break;
                     }
 
+                case MIDIEventType.BankProgramL:
+                    {
+                        if (channel != null)
+                        {
+                            MIDIBankProgramLEvent bevt = (MIDIBankProgramLEvent)evt;
+                            int ch = (int)(channel & 0x0F);
+                            if (send2)
+                            {
+                                // MSB(CC0)=0, LSB(CC32)=バンク番号, Program Change (rcm2smf と同じ)
+                                SendMIDI(trk, (0xB0 | ch) + (0 << 8) + (0 << 16));
+                                SendMIDI(trk, (0xB0 | ch) + (32 << 8) + (bevt.ControlChange << 16));
+                                SendMIDI(trk, (0xC0 | ch) + (bevt.ProgramNumber << 8));
+                            }
+                        }
+                        break;
+                    }
+
                 case MIDIEventType.BankProgram:
                     {
                         if (channel != null)
@@ -926,10 +943,18 @@ namespace Remcoposer64.Core.Player
                     }
 
                 case MIDIEventType.UserExclusive1:
+                case MIDIEventType.UserExclusive2:
+                case MIDIEventType.UserExclusive3:
+                case MIDIEventType.UserExclusive4:
+                case MIDIEventType.UserExclusive5:
+                case MIDIEventType.UserExclusive6:
+                case MIDIEventType.UserExclusive7:
+                case MIDIEventType.UserExclusive8:
                     {
                         MIDIUsrExEvent sevt = (MIDIUsrExEvent)evt;
-                        byte[] dat = _project.UserExclusive[sevt.MIDIMessage[0] - 0x90].Exclusive;
-                        if (send2) 
+                        int no = sevt.Type - MIDIEventType.UserExclusive1;
+                        byte[] dat = no < _project.UserExclusive.Count ? _project.UserExclusive[no].Exclusive : null;
+                        if (send2 && dat != null)
                             //SendSysEx(midiOut, dat, sevt.GT, sevt.VEL, channel);
                             SendSysEx(trk, dat, sevt.GT, sevt.VEL, channel);
                         break;

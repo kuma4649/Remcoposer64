@@ -65,6 +65,8 @@ namespace Remcoposer64.ProjectData.Events
                     return new MIDIYamahaBaseEvent();
                 case MIDIEventType.YamahaDevice:
                     return new MIDIYamahaDeviceEvent();
+                case MIDIEventType.BankProgramL:
+                    return new MIDIBankProgramLEvent();
                 case MIDIEventType.XGPara:
                     return new MIDIXGParaEvent();
                 case MIDIEventType.YamahaPara:
@@ -91,7 +93,7 @@ namespace Remcoposer64.ProjectData.Events
                 case MIDIEventType.UserExclusive6:
                 case MIDIEventType.UserExclusive7:
                 case MIDIEventType.UserExclusive8:
-                    return new MIDIUsrExEvent();
+                    return new MIDIUsrExEvent(type);
                 case MIDIEventType.MetaPortPrefix:
                     return new MIDIPortPrefixEvent();
                 default:

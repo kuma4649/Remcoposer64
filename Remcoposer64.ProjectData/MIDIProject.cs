@@ -429,6 +429,9 @@ namespace Remcoposer64.ProjectData
                 case MIDILoopEndEvent le:
                     return ConvertLoopEndEvent(le);
 
+                case MIDIBankProgramLEvent bl: // Bank Prg の派生なので先に判定する
+                    return ConvertBankProgramLEvent(bl);
+
                 case MIDIBankProgramEvent bp:
                     return ConvertBankProgramEvent(bp);
 
@@ -778,6 +781,22 @@ namespace Remcoposer64.ProjectData
 
                 ControllerNumber = cc.ControllerNumber,
                 ControllerValue = cc.ControllerValue
+            };
+        }
+
+        private MIDIEventDto ConvertBankProgramLEvent(MIDIBankProgramLEvent bl)
+        {
+            return new MIDIBankProgramLEventDto
+            {
+                Type = bl.Type,
+                Meas = bl.Meas,
+                Step = bl.Step,
+                ST = bl.ST,
+                MIDIMessage = bl.MIDIMessage,
+                MIDIMessageLst = bl.MIDIMessageLst,
+
+                ProgramNumber = bl.ProgramNumber,
+                ControlChange = bl.ControlChange
             };
         }
 
@@ -1290,6 +1309,15 @@ namespace Remcoposer64.ProjectData
                         LoopCounter = leDto.LoopCounter
                     };
 
+                case MIDIEventType.BankProgramL:
+                    var bl = new MIDIBankProgramLEvent();
+                    bl.Meas = dto.Meas;
+                    bl.Step = dto.Step;
+                    bl.ST = dto.ST;
+                    bl.ProgramNumber = ((MIDIBankProgramLEventDto)dto).ProgramNumber;
+                    bl.ControlChange = ((MIDIBankProgramLEventDto)dto).ControlChange;
+                    return bl;
+
                 case MIDIEventType.BankProgram:
                     var bp = new MIDIBankProgramEvent();
                     bp.Meas = dto.Meas;
@@ -1316,7 +1344,7 @@ namespace Remcoposer64.ProjectData
                 case MIDIEventType.UserExclusive6:
                 case MIDIEventType.UserExclusive7:
                 case MIDIEventType.UserExclusive8:
-                    var uee = new MIDIUsrExEvent();
+                    var uee = new MIDIUsrExEvent(dto.Type);
                     uee.Meas = dto.Meas;
                     uee.Step = dto.Step;
                     uee.ST = dto.ST;

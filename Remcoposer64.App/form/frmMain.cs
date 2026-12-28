@@ -18,6 +18,7 @@ namespace Remcoposer64.App
         private UndoRedoManager.UndoRedoManager undoMng;
         private MeasureInfoManager measInfoMng;
         private MIDIProject currentProject = null;
+        internal MIDIProject CurrentProject => currentProject;
         private RmPlayer player = null;
 
         private frmLogViewer logViewer;

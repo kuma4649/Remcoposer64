@@ -36,6 +36,7 @@ namespace Remcoposer64.App.form
             stepEditorPanel1.InputModeChanged += stepEditorPanel1_InputModeChanged;
             stepEditorPanel1.ExitStepEditor += stepEditorPanel1_ExitStepEditor;
             stepEditorPanel1.SysExEditRequested = ExecuteSysExEditor;
+            stepEditorPanel1.UsrExEditRequested = ExecuteUsrExEditor;
             stepEditorPanel1.PlayNoteRequested += StepEditorPanel1_PlayNoteRequested;
             stepEditorPanel1.PlayMeasureOrPointRequested += StepEditorPanel1_PlayMeasureOrPointRequested;
             stepEditorPanel1.GetScrollLockState = GetScrollLockState;
@@ -100,6 +101,43 @@ namespace Remcoposer64.App.form
         {
             parent.CloseStepEditor(this);
             this.Close();
+        }
+
+        private bool ExecuteUsrExEditor(int no)
+        {
+            MIDIProject prj = parent.CurrentProject;
+            // 別のプロジェクトがアクティブな場合は、取り違えないように何もしない
+            if (prj == null || !prj.Track.Contains(trk))
+            {
+                System.Media.SystemSounds.Beep.Play();
+                return false;
+            }
+
+            prj.UserExclusive ??= new List<MIDIUserExclusive>();
+            // 未定義の番号は空の状態で開き、確定したときだけ登録する
+            MIDIUserExclusive ux = no < prj.UserExclusive.Count ? prj.UserExclusive[no] : new MIDIUserExclusive();
+            byte[] data = ux.Exclusive ?? new byte[] { 0xF0, 0xF7 };
+            SysExEditResult result = ExecuteSysExEditor(new SysExEditRequest { Name = ux.Name, RawData = data });
+
+            // キャンセル時は元の内容がそのまま返る
+            if (ReferenceEquals(result.RawData, data) && result.Name == ux.Name) return false;
+
+            ux.Exclusive = result.RawData;
+            ux.Name = result.Name;
+
+            while (prj.UserExclusive.Count <= no)
+                prj.UserExclusive.Add(new MIDIUserExclusive());
+            prj.UserExclusive[no] = ux;
+
+            // RCP は 25 byte、G36 は 26 byte (F0 を含む) までしか保存できない。末尾の F7 の埋め草は数えない
+            int length = result.RawData?.Length ?? 0;
+            while (length > 1 && result.RawData[length - 1] == 0xF7) length--;
+            if (length > 24)
+                MessageBox.Show(
+                    "Because \"UsrExc\" is a long string, the end may be truncated when exported in RCP/G36 format. \\n(RCP is limited to 24 bytes and G36 to 25 bytes, excluding the terminating F7.)",
+                    "UsrExc", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+            return true;
         }
 
         private SysExEditResult ExecuteSysExEditor(SysExEditRequest request)

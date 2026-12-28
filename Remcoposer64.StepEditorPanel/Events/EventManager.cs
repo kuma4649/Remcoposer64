@@ -9,6 +9,7 @@ namespace Remcoposer64.StepEditorPanelControl
         public MdlControlChangeEvent mdlControlChangeEvent;
         public MdlProgramChangeEvent mdlProgramChangeEvent;
         public MdlBankProgramEvent mdlBankProgramEvent;
+        public MdlBankProgramLEvent mdlBankProgramLEvent;
         public MdlMetaEvent mdlMetaEvent;
         public MdlTempoEvent mdlTempoEvent;
         public MdlMemoEvent mdlMemoEvent;
@@ -27,6 +28,7 @@ namespace Remcoposer64.StepEditorPanelControl
         public MdlYamahaBaseEvent mdlYamahaBaseEvent;
         public MdlYamahaParaEvent mdlYamahaParaEvent;
         public MdlXGParaEvent mdlXGParaEvent;
+        public MdlUsrExEvent[] mdlUsrExEvents;
         public MdlLoopStartEvent mdlLoopStartEvent;
         public MdlLoopEndEvent mdlLoopEndEvent;
         public MdlYamahaDeviceEvent mdlYamahaDeviceEvent;
@@ -72,6 +74,7 @@ namespace Remcoposer64.StepEditorPanelControl
             mdlControlChangeEvent = new MdlControlChangeEvent(this);
             mdlProgramChangeEvent = new MdlProgramChangeEvent(this);
             mdlBankProgramEvent = new MdlBankProgramEvent(this);
+            mdlBankProgramLEvent = new MdlBankProgramLEvent(this);
             mdlMetaEvent = new MdlMetaEvent(this);
             mdlTempoEvent = new MdlTempoEvent(this);
 
@@ -83,6 +86,9 @@ namespace Remcoposer64.StepEditorPanelControl
             mdlYamahaBaseEvent = new MdlYamahaBaseEvent(this);
             mdlYamahaParaEvent = new MdlYamahaParaEvent(this);
             mdlXGParaEvent = new MdlXGParaEvent(this);
+            mdlUsrExEvents = new MdlUsrExEvent[8];
+            for (int i = 0; i < mdlUsrExEvents.Length; i++)
+                mdlUsrExEvents[i] = new MdlUsrExEvent(this, MIDIEventType.UserExclusive1 + i);
             mdlLoopStartEvent = new MdlLoopStartEvent(this);
             mdlLoopEndEvent = new MdlLoopEndEvent(this);
             mdlYamahaDeviceEvent = new MdlYamahaDeviceEvent(this);
@@ -747,6 +753,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.Memo => new MIDIMemoEvent(),
                 MIDIEventType.MetaMarker => new MIDIMarkerEvent(),
                 MIDIEventType.ProgramChange => new MIDIProgramChangeEvent(),
+                MIDIEventType.BankProgramL => new MIDIBankProgramLEvent(),
                 MIDIEventType.BankProgram => new MIDIBankProgramEvent(),
                 MIDIEventType.ControlChange => new MIDIControlChangeEvent(),
                 MIDIEventType.PitchBend => new MIDIPitchBendEvent(),
@@ -761,6 +768,14 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.YamahaBase => new MIDIYamahaBaseEvent(),
                 MIDIEventType.LoopStart => new MIDILoopStartEvent(),
                 MIDIEventType.LoopEnd => new MIDILoopEndEvent { LoopCounter = 2 },
+                MIDIEventType.UserExclusive1 => new MIDIUsrExEvent(MIDIEventType.UserExclusive1),
+                MIDIEventType.UserExclusive2 => new MIDIUsrExEvent(MIDIEventType.UserExclusive2),
+                MIDIEventType.UserExclusive3 => new MIDIUsrExEvent(MIDIEventType.UserExclusive3),
+                MIDIEventType.UserExclusive4 => new MIDIUsrExEvent(MIDIEventType.UserExclusive4),
+                MIDIEventType.UserExclusive5 => new MIDIUsrExEvent(MIDIEventType.UserExclusive5),
+                MIDIEventType.UserExclusive6 => new MIDIUsrExEvent(MIDIEventType.UserExclusive6),
+                MIDIEventType.UserExclusive7 => new MIDIUsrExEvent(MIDIEventType.UserExclusive7),
+                MIDIEventType.UserExclusive8 => new MIDIUsrExEvent(MIDIEventType.UserExclusive8),
                 MIDIEventType.XGPara => new MIDIXGParaEvent(),
                 MIDIEventType.YamahaPara => new MIDIYamahaParaEvent(),
                 _ => throw new NotSupportedException()
@@ -799,6 +814,8 @@ namespace Remcoposer64.StepEditorPanelControl
                     return mdlControlChangeEvent;
                 case MIDIEventType.ProgramChange:
                     return mdlProgramChangeEvent;
+                case MIDIEventType.BankProgramL:
+                    return mdlBankProgramLEvent;
                 case MIDIEventType.BankProgram:
                     return mdlBankProgramEvent;
                 case MIDIEventType.Meta:
@@ -871,6 +888,22 @@ namespace Remcoposer64.StepEditorPanelControl
                     return mdlLoopStartEvent;
                 case MIDIEventType.LoopEnd:
                     return mdlLoopEndEvent;
+                case MIDIEventType.UserExclusive1:
+                    return mdlUsrExEvents[0];
+                case MIDIEventType.UserExclusive2:
+                    return mdlUsrExEvents[1];
+                case MIDIEventType.UserExclusive3:
+                    return mdlUsrExEvents[2];
+                case MIDIEventType.UserExclusive4:
+                    return mdlUsrExEvents[3];
+                case MIDIEventType.UserExclusive5:
+                    return mdlUsrExEvents[4];
+                case MIDIEventType.UserExclusive6:
+                    return mdlUsrExEvents[5];
+                case MIDIEventType.UserExclusive7:
+                    return mdlUsrExEvents[6];
+                case MIDIEventType.UserExclusive8:
+                    return mdlUsrExEvents[7];
                 case MIDIEventType.XGPara:
                     return mdlXGParaEvent;
                 case MIDIEventType.YamahaPara:

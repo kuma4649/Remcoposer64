@@ -27,6 +27,8 @@ namespace Remcoposer64.StepEditorPanelControl.Render
         private readonly UIYamahaBaseEvent yamahaBaseEvent;
         private readonly UIYamahaParaEvent yamahaParaEvent;
         private readonly UIXGParaEvent xgParaEvent;
+        private readonly UIUsrExEvent usrExEvent;
+        private readonly UIBankProgramLEvent bankProgramLEvent;
 
         private readonly UILoopStartEvent loopStartEvent;
         private readonly UILoopEndEvent loopEndEvent;
@@ -60,6 +62,8 @@ namespace Remcoposer64.StepEditorPanelControl.Render
             yamahaBaseEvent = new(drawUtil);
             yamahaParaEvent = new(drawUtil);
             xgParaEvent = new(drawUtil);
+            usrExEvent = new(drawUtil);
+            bankProgramLEvent = new(drawUtil);
             loopStartEvent = new(drawUtil);
             loopEndEvent = new(drawUtil);
             bankProgramEvent = new(drawUtil);
@@ -110,20 +114,13 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                 MIDIEventType.YamahaDevice => yamahaDeviceEvent,
                 MIDIEventType.YamahaBase => yamahaBaseEvent,
                 MIDIEventType.YamahaPara => yamahaParaEvent,
+                MIDIEventType.BankProgramL => bankProgramLEvent,
+                >= MIDIEventType.UserExclusive1 and <= MIDIEventType.UserExclusive8 => usrExEvent,
                 MIDIEventType.XGPara => xgParaEvent,
 
                 MIDIEventType.LoopStart => loopStartEvent,
                 MIDIEventType.LoopEnd => loopEndEvent,
                 MIDIEventType.BankProgram => bankProgramEvent,
-
-                MIDIEventType.UserExclusive1 => metaEvent,
-                MIDIEventType.UserExclusive2 => metaEvent,
-                MIDIEventType.UserExclusive3 => metaEvent,
-                MIDIEventType.UserExclusive4 => metaEvent,
-                MIDIEventType.UserExclusive5 => metaEvent,
-                MIDIEventType.UserExclusive6 => metaEvent,
-                MIDIEventType.UserExclusive7 => metaEvent,
-                MIDIEventType.UserExclusive8 => metaEvent,
 
                 _ => throw new NotSupportedException()
             };

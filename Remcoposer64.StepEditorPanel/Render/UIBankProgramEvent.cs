@@ -20,6 +20,8 @@ namespace Remcoposer64.StepEditorPanelControl.Render
         private static readonly FBColor EventCursorDefault = new(Color.Gray, Color.Black);
         private static readonly FBColor EventCursorReverse = new(Color.White, Color.Black);
 
+        protected virtual string Label => "Bank Pg.";
+
         public UIBankProgramEvent(DrawUtil drawUtil) : base(drawUtil)
         {
         }
@@ -42,7 +44,7 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                     fbC = aryFb[2];
                 }
 
-                drawUtil.DrawCell("Bank Pg.", ref pos, ref x, COL_NOTENAME, aryFb[0]);
+                drawUtil.DrawCell(Label, ref pos, ref x, COL_NOTENAME, aryFb[0]);
 
                 x += 4;
 
@@ -65,7 +67,7 @@ namespace Remcoposer64.StepEditorPanelControl.Render
             {
                 FBColor fbC = aryFb[3];
 
-                drawUtil.DrawCell("Bank Pg.", ref pos, ref x, COL_NOTENAME, aryFb[0]);
+                drawUtil.DrawCell(Label, ref pos, ref x, COL_NOTENAME, aryFb[0]);
 
                 x += 4;
 

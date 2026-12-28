@@ -469,6 +469,10 @@ namespace Remcoposer64.Core
                     lines.Add(Line(0xec, pc.ST, pc.ProgramNumber));
                     break;
 
+                case MIDIBankProgramLEvent bl: // Bank Prg の派生なので先に判定する
+                    lines.Add(Line(0xe1, bl.ST, bl.ProgramNumber, bl.ControlChange));
+                    break;
+
                 case MIDIBankProgramEvent bp:
                     lines.Add(Line(0xe2, bp.ST, bp.ProgramNumber, bp.ControlChange));
                     break;

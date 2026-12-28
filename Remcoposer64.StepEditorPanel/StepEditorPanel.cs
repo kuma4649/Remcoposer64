@@ -558,6 +558,11 @@ namespace Remcoposer64.StepEditorPanelControl
             isDragging = false;
         }
 
+        /// <summary>
+        /// UsrExc の本体 (0～7) を編集する要求。書き換えた場合は true
+        /// </summary>
+        public Func<int, bool> UsrExEditRequested;
+
         protected override void OnMouseDoubleClick(MouseEventArgs e)
         {
             base.OnMouseDoubleClick(e);
@@ -574,6 +579,13 @@ namespace Remcoposer64.StepEditorPanelControl
             int absoluteIndex = scrollOffset + row;
             cursor.Index = absoluteIndex;
             cursor.EventNode = eventManager.GetEventNodeAtIndex(absoluteIndex);
+
+            if (cursor.EventNode.Value.Type >= MIDIEventType.UserExclusive1
+                && cursor.EventNode.Value.Type <= MIDIEventType.UserExclusive8)
+            {
+                UsrExEditRequested?.Invoke(cursor.EventNode.Value.Type - MIDIEventType.UserExclusive1);
+                this.Invalidate();
+            }
 
             if (SysExEditRequested!=null && cursor.EventNode.Value.Type == MIDIEventType.SysExF0)
             {
@@ -1375,7 +1387,7 @@ namespace Remcoposer64.StepEditorPanelControl
             midiChannelMenu.DropDownItems.Add($"1: {csBn}.", null, (s, e) => InsertEvent(MIDIEventType.ControlChange));
             midiChannelMenu.DropDownItems.Add($"2: {csCn}.", null, (s, e) => InsertEvent(MIDIEventType.ProgramChange));
             midiChannelMenu.DropDownItems.Add($"3: {csXXBankPrg}.", null, (s, e) => InsertEvent(MIDIEventType.BankProgram));
-            midiChannelMenu.DropDownItems.Add($"4: {csXXBankPrgL}.", null, (s, e) => InsertEvent(MIDIEventType.BankProgram));
+            midiChannelMenu.DropDownItems.Add($"4: {csXXBankPrgL}.", null, (s, e) => InsertEvent(MIDIEventType.BankProgramL));
             midiChannelMenu.DropDownItems.Add($"5: {csDn}.", null, (s, e) => InsertEvent(MIDIEventType.ChannelAfterTouch));
             midiChannelMenu.DropDownItems.Add($"6: {csEn}.", null, (s, e) => InsertEvent(MIDIEventType.PitchBend));
             eventMenu.Items.Add(midiChannelMenu);
@@ -1396,6 +1408,13 @@ namespace Remcoposer64.StepEditorPanelControl
             sysExMenu.DropDownItems.Add($"5: {csYamBase}.", null, (s, e) => InsertEvent(MIDIEventType.YamahaBase));
             sysExMenu.DropDownItems.Add($"6: {csYamPara}.", null, (s, e) => InsertEvent(MIDIEventType.YamahaPara));
             sysExMenu.DropDownItems.Add($"7: {csXGPara}.", null, (s, e) => InsertEvent(MIDIEventType.XGPara));
+            var usrExMenu = new ToolStripMenuItem("8: UsrExc");
+            for (int i = 0; i < 8; i++)
+            {
+                MIDIEventType usrType = MIDIEventType.UserExclusive1 + i;
+                usrExMenu.DropDownItems.Add($"{i}: $F0 Add UsrExc{i}.", null, (s, e) => InsertEvent(usrType));
+            }
+            sysExMenu.DropDownItems.Add(usrExMenu);
             eventMenu.Items.Add(sysExMenu);
             eventMenu.Items.Add($"8: {csFF}.", null, (s, e) => InsertEvent(MIDIEventType.Meta));
             var loopMenu = new ToolStripMenuItem("9: Loop");
@@ -1432,6 +1451,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.KeyAfterTouch => csAn.Replace("ADD ", ""),
                 MIDIEventType.ControlChange => csBn.Replace("ADD ", ""),
                 MIDIEventType.ProgramChange => csCn.Replace("ADD ", ""),
+                MIDIEventType.BankProgramL => csXXBankPrgL,
                 MIDIEventType.BankProgram => csXXBankPrg.Replace("ADD ", ""),
                 MIDIEventType.ChannelAfterTouch => csDn.Replace("ADD ", ""),
                 MIDIEventType.PitchBend => csEn.Replace("ADD ", ""),
@@ -1444,6 +1464,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.YamahaPara => csYamPara.Replace("ADD ", ""),
                 MIDIEventType.LoopStart => csLoopStart,
                 MIDIEventType.LoopEnd => csLoopEnd,
+                >= MIDIEventType.UserExclusive1 and <= MIDIEventType.UserExclusive8 => $"$F0 Add UsrExc{type - MIDIEventType.UserExclusive1}",
                 MIDIEventType.XGPara => csXGPara.Replace("ADD ", ""),
                 MIDIEventType.Meta => csFF.Replace("ADD ", ""),
                 MIDIEventType.MetaTempo => csXXTempo.Replace("ADD ", ""),

@@ -22,15 +22,15 @@ namespace Remcoposer64.ProjectData.Events
         public string backupName;
         public static string oName;
 
-        public MIDIUsrExEvent()
+        public MIDIUsrExEvent(MIDIEventType type = MIDIEventType.UserExclusive1)
         {
-            Type = MIDIEventType.UserExclusive1;
+            Type = type;
         }
 
         public override MIDIEvent Clone()
         {
             var e =
-                new MIDIUsrExEvent();
+                new MIDIUsrExEvent(Type);
 
             e.CopyFrom(this);
 
