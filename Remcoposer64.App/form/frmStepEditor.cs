@@ -133,8 +133,9 @@ namespace Remcoposer64.App.form
             int length = result.RawData?.Length ?? 0;
             while (length > 1 && result.RawData[length - 1] == 0xF7) length--;
             if (length > 24)
-                MessageBox.Show(
-                    "Because \"UsrExc\" is a long string, the end may be truncated when exported in RCP/G36 format. \\n(RCP is limited to 24 bytes and G36 to 25 bytes, excluding the terminating F7.)",
+                CenteredMessageBox.Show(
+                    this,
+                    "Because \"UsrExc\" is a long string, the end may be truncated when exported in RCP/G36 format. \n(RCP is limited to 24 bytes and G36 to 25 bytes, excluding the terminating F7.)",
                     "UsrExc", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
             return true;
