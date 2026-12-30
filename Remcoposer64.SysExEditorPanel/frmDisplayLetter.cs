@@ -59,7 +59,7 @@ namespace Remcoposer64.SysExEditorPanel
             if (text.Length > 32)
             {
                 WinApi.Beep();
-                MessageBox.Show(
+                Remcoposer64.Common.CenteredMessageBox.Show(this,
                     "Please enter up to 32 characters.",
                     "Display Letter",
                     MessageBoxButtons.OK,
@@ -73,7 +73,7 @@ namespace Remcoposer64.SysExEditorPanel
                 if (c < 0x20 || c > 0x7F)
                 {
                     WinApi.Beep();
-                    MessageBox.Show(
+                    Remcoposer64.Common.CenteredMessageBox.Show(this,
                         "Only ASCII characters may be used.",
                         "Display Letter",
                         MessageBoxButtons.OK,

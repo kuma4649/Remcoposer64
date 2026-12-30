@@ -45,14 +45,23 @@ namespace Remcoposer64.StepEditorPanelControl.Render
 
             x += 4;
 
+            // 入力中の値
+            bool empty = pfe.editing && string.IsNullOrWhiteSpace(pfe.editVal);
+            string val = empty ? pfe.virVal : pfe.editVal;
+            FBColor editColor = aryFb[empty ? 2 : 1];
+
             // ST
-            if (state == RowState.Cursor && cursor.Position < 3)
+            if (pfe.editing && cursor.Position < 3)
+                drawUtil.DrawCell(val, ref pos, ref x, COL_ST, editColor);
+            else if (state == RowState.Cursor && cursor.Position < 3)
                 drawUtil.DrawCell(pfe.ST.ToString(), ref pos, ref x, COL_ST, fbC);
             else
                 drawUtil.DrawCell(pfe.ST != 0 ? pfe.ST.ToString() : "    ", ref pos, ref x, COL_ST, aryFb[0]);
 
             // Port number(GT)
-            if (state == RowState.Cursor && cursor.Position == 3)
+            if (pfe.editing && cursor.Position == 3)
+                drawUtil.DrawCell(val, ref pos, ref x, COL_GT, editColor);
+            else if (state == RowState.Cursor && cursor.Position == 3)
                 drawUtil.DrawCell(pfe.PortNumber.ToString(), ref pos, ref x, COL_GT, fbC);
             else
                 drawUtil.DrawCell(pfe.PortNumber.ToString(), ref pos, ref x, COL_GT, aryFb[0]);

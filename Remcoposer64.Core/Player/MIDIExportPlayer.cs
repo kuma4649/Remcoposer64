@@ -185,7 +185,7 @@ namespace Remcoposer64.Core.Player
             exportNotes.Add(new ExportNote
             {
                 Track = trk,
-                Device = trk.OutDevice,
+                Device = trk.PlayOutDevice,
                 Channel = channel,
                 Key = key,
                 NoteOnTick = frameCounter,

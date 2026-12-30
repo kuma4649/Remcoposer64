@@ -233,13 +233,16 @@ namespace Remcoposer64.TrackEditor.Internal
                         backColor);
 
                     // MIDI Out
-                    name = "";
+                    name = "( Not Selected )";
                     if (midiOutDevices != null && midiOutDevices.Length > 0)
                     {
-                        int dev = Math.Clamp(trk.Value.OutDevice, 0, midiOutDevices.Length - 1);
-                        name = string.IsNullOrWhiteSpace(midiOutDevices[dev]?.alias)
-                            ? midiOutDevices[dev]?.name ?? ""
-                            : midiOutDevices[dev].alias;
+                        if (trk.Value.OutDevice >= 0)
+                        {
+                            int dev = Math.Clamp(trk.Value.OutDevice, 0, midiOutDevices.Length - 1);
+                            name = string.IsNullOrWhiteSpace(midiOutDevices[dev]?.alias)
+                                ? midiOutDevices[dev]?.name ?? ""
+                                : midiOutDevices[dev].alias;
+                        }
                     }
                     pos.X = ColX(COL_MIDIOUT);
                     pos.Y = LineY(trackPanelPosY, 1);
@@ -273,14 +276,16 @@ namespace Remcoposer64.TrackEditor.Internal
                         backColor);
 
                     // MIDI In
-                    name = "";
-                    if (midiInDevices != null
-                        && midiInDevices.Length > 0)
+                    name = "( Not Selected )";
+                    if (midiInDevices != null && midiInDevices.Length > 0)
                     {
-                        int dev = Math.Clamp(trk.Value.InDevice, 0, midiInDevices.Length - 1);
-                        name = string.IsNullOrWhiteSpace(midiInDevices[dev]?.alias)
-                            ? midiInDevices[dev]?.name ?? ""
-                            : midiInDevices[dev].alias;
+                        if (trk.Value.InDevice >= 0)
+                        {
+                            int dev = Math.Clamp(trk.Value.InDevice, 0, midiInDevices.Length - 1);
+                            name = string.IsNullOrWhiteSpace(midiInDevices[dev]?.alias)
+                                ? midiInDevices[dev]?.name ?? ""
+                                : midiInDevices[dev].alias;
+                        }
                     }
                     pos.X = ColX(COL_MIDIIN);
                     pos.Y = LineY(trackPanelPosY, 2);

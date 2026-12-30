@@ -692,7 +692,7 @@ namespace Remcoposer64.App.form
             bool result = sck.Load(ofd.FileName);
             if (!result)
             {
-                MessageBox.Show("Fail import shortcut setting file.",
+                Remcoposer64.Common.CenteredMessageBox.Show(this, "Fail import shortcut setting file.",
                                 "Import Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -723,7 +723,7 @@ namespace Remcoposer64.App.form
             {
                 string msg = "Fail export shortcut setting file.";
                 Common.Log.ForcedWrite(ex);
-                MessageBox.Show(msg,
+                Remcoposer64.Common.CenteredMessageBox.Show(this, msg,
                                 "Export Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }

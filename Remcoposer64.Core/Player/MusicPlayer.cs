@@ -102,6 +102,7 @@ namespace Remcoposer64.Core.Player
             int minSt = 0;
             foreach (var trk in _project.Track)
             {
+                trk.ResetPlayState(); // ポートなどを初期設定に戻す
                 minSt = Math.Min(minSt, trk.St);
             }
 
@@ -137,6 +138,10 @@ namespace Remcoposer64.Core.Player
         {
             FireFrameProcess = 0;
             IsFinished = true;
+
+            if (_project != null)
+                foreach (var trk in _project.Track)
+                    trk.ResetPlayState();
         }
 
         public void UpdateTimer()
@@ -359,7 +364,7 @@ namespace Remcoposer64.Core.Player
         {
             if (midiOutDevice == null) return;
 
-            int device = trk.OutDevice;
+            int device = trk.PlayOutDevice;
 
             if (device < 0 || device >= midiOutDevice.Length)
                 return;
@@ -371,7 +376,7 @@ namespace Remcoposer64.Core.Player
         {
             if (midiOutDevice == null) return;
 
-            int device = trk.OutDevice;
+            int device = trk.PlayOutDevice;
 
             if (device < 0 || device >= midiOutDevice.Length)
                 return;
@@ -443,9 +448,9 @@ namespace Remcoposer64.Core.Player
                             byte key = (byte)Math.Clamp(
                                 nevt.KeyNumber + transpose, 0, 127);
 
-                            if (trk.OutDevice >= 0
-                                && trk.OutDevice < aryNoteOnTable.Length
-                                && aryNoteOnTable[trk.OutDevice][ch][key] == 0
+                            if (trk.PlayOutDevice >= 0
+                                && trk.PlayOutDevice < aryNoteOnTable.Length
+                                && aryNoteOnTable[trk.PlayOutDevice][ch][key] == 0
                                 && send1
                                 && nevt.GT > 0
                                 && SkipFrameCount < 1)
@@ -459,7 +464,7 @@ namespace Remcoposer64.Core.Player
                             }
 
                             if (nevt.GT != 0 && nevt.Vel != 0)
-                                SetNoteTable(trk.OutDevice, ch, key, nevt.GT);
+                                SetNoteTable(trk.PlayOutDevice, ch, key, nevt.GT);
                         }
                         break;
                     }
@@ -963,7 +968,7 @@ namespace Remcoposer64.Core.Player
                 case MIDIEventType.MetaPortPrefix:
                     {
                         MIDIPortPrefixEvent pfe = (MIDIPortPrefixEvent)evt;
-                        trk.OutDevice = pfe.PortNumber;
+                        trk.PlayOutDevice = pfe.PortNumber;
                         break;
                     }
 
@@ -977,7 +982,7 @@ namespace Remcoposer64.Core.Player
                             && evt.MIDIMessage[4] == 0x01)
                         {
                             //YAMAHA独自のMIDIポート指定
-                            trk.OutDevice = evt.MIDIMessage[5];
+                            trk.PlayOutDevice = evt.MIDIMessage[5];
                         }
                         else
                         {

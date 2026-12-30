@@ -35,6 +35,27 @@ namespace Remcoposer64.ProjectData
         private byte _YamahaDev_vel = 0x4C;
         private byte _YamahaBase_gt = 0;
         private byte _YamahaBase_vel = 0;
+
+        // 演奏中に PortPrefix などで変更されたポート。null は初期設定 (OutDevice) のまま
+        private int? _playOutDevice;
+
+        /// <summary>
+        /// 演奏時に使用するポート。変更しても OutDevice は書き換わらない
+        /// </summary>
+        [XmlIgnore]
+        public int PlayOutDevice
+        {
+            set { _playOutDevice = value; }
+            get { return _playOutDevice ?? OutDevice; }
+        }
+
+        /// <summary>
+        /// 演奏中に変更された状態を初期設定に戻す
+        /// </summary>
+        public void ResetPlayState()
+        {
+            _playOutDevice = null;
+        }
         private int[] _NoteGateTime = new int[128];
 
 

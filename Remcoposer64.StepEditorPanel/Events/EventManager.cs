@@ -28,6 +28,7 @@ namespace Remcoposer64.StepEditorPanelControl
         public MdlYamahaBaseEvent mdlYamahaBaseEvent;
         public MdlYamahaParaEvent mdlYamahaParaEvent;
         public MdlXGParaEvent mdlXGParaEvent;
+        public MdlPortPrefixEvent mdlPortPrefixEvent;
         public MdlUsrExEvent[] mdlUsrExEvents;
         public MdlLoopStartEvent mdlLoopStartEvent;
         public MdlLoopEndEvent mdlLoopEndEvent;
@@ -86,6 +87,7 @@ namespace Remcoposer64.StepEditorPanelControl
             mdlYamahaBaseEvent = new MdlYamahaBaseEvent(this);
             mdlYamahaParaEvent = new MdlYamahaParaEvent(this);
             mdlXGParaEvent = new MdlXGParaEvent(this);
+            mdlPortPrefixEvent = new MdlPortPrefixEvent(this);
             mdlUsrExEvents = new MdlUsrExEvent[8];
             for (int i = 0; i < mdlUsrExEvents.Length; i++)
                 mdlUsrExEvents[i] = new MdlUsrExEvent(this, MIDIEventType.UserExclusive1 + i);
@@ -776,6 +778,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.UserExclusive6 => new MIDIUsrExEvent(MIDIEventType.UserExclusive6),
                 MIDIEventType.UserExclusive7 => new MIDIUsrExEvent(MIDIEventType.UserExclusive7),
                 MIDIEventType.UserExclusive8 => new MIDIUsrExEvent(MIDIEventType.UserExclusive8),
+                MIDIEventType.MetaPortPrefix => new MIDIPortPrefixEvent(),
                 MIDIEventType.XGPara => new MIDIXGParaEvent(),
                 MIDIEventType.YamahaPara => new MIDIYamahaParaEvent(),
                 _ => throw new NotSupportedException()
@@ -860,7 +863,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 case MIDIEventType.MetaMarker:
                     return mdlMarkerEvent;
                 case MIDIEventType.MetaPortPrefix:
-                    return mdlMetaEvent;
+                    return mdlPortPrefixEvent;
                 case MIDIEventType.MetaProgramName:
                     return mdlMemoEvent;
                 case MIDIEventType.MetaSeqNumber:

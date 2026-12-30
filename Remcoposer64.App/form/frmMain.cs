@@ -51,7 +51,7 @@ namespace Remcoposer64.App
         {
             if (currentProject == null)
             {
-                MessageBox.Show("再生するプロジェクトがありません。");
+                Common.CenteredMessageBox.Show(this, "There are no projects to play.");
                 return;
             }
 
@@ -79,6 +79,8 @@ namespace Remcoposer64.App
             {
                 ImportMidiFile(ofd.FileName);
                 undoMng.Clear();
+                AddRecentFile(ofd.FileName);
+                UpdateRecentFiles();
                 return;
             }
 
@@ -86,13 +88,15 @@ namespace Remcoposer64.App
             MIDIProject prj = MIDIProject.Load(ofd.FileName);
             if (prj == null)
             {
-                MessageBox.Show("プロジェクトの読み込みに失敗しました。",
+                Common.CenteredMessageBox.Show(this, "Failed to load the project.",
                                 "Load Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             CloseProject();
             undoMng.Clear();
+            AddRecentFile(ofd.FileName);
+            UpdateRecentFiles();
 
             // プロジェクトの UI を構築
             AddProjectTab(prj, true);
@@ -130,10 +134,13 @@ namespace Remcoposer64.App
 
                 ((frmProject)currentProject.parentForm).Text = prj.Information.FileName;
                 undoMng.Clear();
+
+                AddRecentFile(sfd.FileName);
+                UpdateRecentFiles();
             }
             catch (Exception ex)
             {
-                Common.CenteredMessageBox.Show(this, $"プロジェクトの保存に失敗しました。\r\n{ex.Message}",
+                Common.CenteredMessageBox.Show(this, $"Failed to save the project.\r\n{ex.Message}",
                                 "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -195,6 +202,23 @@ namespace Remcoposer64.App
 
         private void tsmiNewSequence_Click(object sender, EventArgs e)
         {
+            // 新規作成時に保存されていない変更がある場合は確認する
+            if (undoMng.GetUndoCount())
+            {
+                DialogResult result = Common.CenteredMessageBox.Show(
+                    this,
+                    "There are unsaved changes. \r\nWould you like to save them before creating a new one?",
+                    "Confirmation",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Warning);
+
+                if (result == DialogResult.Cancel) return;
+                else if (result == DialogResult.Yes)
+                {
+                    bool saveResult = FileSave();
+                    if (!saveResult) return;
+                }
+            }
 
             CloseProject();
             undoMng.Clear();
@@ -212,7 +236,26 @@ namespace Remcoposer64.App
 
         private void tsmiOpenSequenceFile_Click(object sender, EventArgs e)
         {
+            // ファイルを開く時に保存されていない変更がある場合は確認する
+            if (undoMng.GetUndoCount())
+            {
+                DialogResult result = Common.CenteredMessageBox.Show(
+                    this,
+                    "There are unsaved changes. \r\nDo you want to save them before opening the file?",
+                    "Confirmation",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Warning);
+
+                if (result == DialogResult.Cancel) return;
+                else if (result == DialogResult.Yes)
+                {
+                    bool saveResult = FileSave();
+                    if (!saveResult) return;
+                }
+            }
+
             FileOpen();
+
         }
 
         private void tsmiExit_Click(object sender, EventArgs e)
@@ -255,6 +298,24 @@ namespace Remcoposer64.App
 
         private void tsmiImport_Click(object sender, EventArgs e)
         {
+            // インポート時に保存されていない変更がある場合は確認する
+            if (undoMng.GetUndoCount())
+            {
+                DialogResult result = Common.CenteredMessageBox.Show(
+                    this,
+                    "There are unsaved changes. \r\nDo you want to save them before importing?",
+                    "Confirmation",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Warning);
+
+                if (result == DialogResult.Cancel) return;
+                else if (result == DialogResult.Yes)
+                {
+                    bool saveResult = FileSave();
+                    if (!saveResult) return;
+                }
+            }
+
             ImportMidiFile();
             undoMng.Clear();
         }
@@ -267,8 +328,8 @@ namespace Remcoposer64.App
             {
                 DialogResult result = Common.CenteredMessageBox.Show(
                     this,
-                    "保存されていない変更があります。\r\n保存して終了しますか？",
-                    "確認",
+                    "There are unsaved changes. \r\nDo you want to save and exit?",
+                    "Confirmation",
                     MessageBoxButtons.YesNoCancel,
                     MessageBoxIcon.Warning);
 
@@ -314,7 +375,7 @@ namespace Remcoposer64.App
             }
             catch (Exception ex)
             {
-                Common.CenteredMessageBox.Show(this, $"終了処理に失敗しました。\r\n{ex.Message}",
+                Common.CenteredMessageBox.Show(this, $"The cleanup process failed.\r\n{ex.Message}",
                                 "Exit Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 e.Cancel = true;
                 return;
@@ -620,6 +681,7 @@ namespace Remcoposer64.App
 
             opePanel?.SetMarker(currentProject);
 
+            UpdateRecentFiles();
             //SetupDragDrop(this);
         }
 
@@ -830,8 +892,8 @@ namespace Remcoposer64.App
 
             if (!result)
             {
-                Log.Write(LogLevel.Error, $"Export {fileName} is fail.");
-                Common.CenteredMessageBox.Show(this, $"Export {fileName} is fail.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Log.Write(LogLevel.Error, $"Failed to export {fileName}.");
+                Common.CenteredMessageBox.Show(this, $"Failed to export {fileName}.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -1298,7 +1360,7 @@ namespace Remcoposer64.App
         {
             if (currentProject == null)
             {
-                MessageBox.Show("再生するプロジェクトがありません。");
+                Common.CenteredMessageBox.Show(this, "There are no projects to play.");
                 return;
             }
 
@@ -1376,6 +1438,8 @@ namespace Remcoposer64.App
 
         internal void NotePreview(PlayNoteEventArgs e)
         {
+            if (e.DeviceNumber < 0) return;
+
             List<(int, int, ProjectData.Events.MIDIEvent)> lst = new();
             ProjectData.Events.MIDINoteEvent evt = new ProjectData.Events.MIDINoteEvent
             {
@@ -1407,7 +1471,7 @@ namespace Remcoposer64.App
         {
             if (currentProject == null)
             {
-                MessageBox.Show("再生するプロジェクトがありません。");
+                Common.CenteredMessageBox.Show(this, "There are no projects to play.");
                 return;
             }
 
@@ -1532,6 +1596,60 @@ namespace Remcoposer64.App
 
             statusTimer.Stop();
             statusTimer.Start();
+        }
+
+        private void tsmiAbout_Click(object sender, EventArgs e)
+        {
+            AboutBox1 frm= new AboutBox1();
+            frm.ShowDialog();
+        }
+
+        private void UpdateRecentFiles()
+        {
+            tsmiRecentFiles.DropDownItems.Clear();
+            if (setting.ui.RecentFiles == null) return;
+            foreach (string fn in setting.ui.RecentFiles)
+            {
+                if (string.IsNullOrEmpty(fn))
+                {
+                    continue;
+                }
+                ToolStripMenuItem tsmi = new ToolStripMenuItem(fn);
+                tsmi.Click += tsmiRecentFile_Click;
+                tsmiRecentFiles.DropDownItems.Add(tsmi);
+            }
+        }
+
+        private void tsmiRecentFile_Click(object sender, EventArgs e)
+        {
+            string fn = ((ToolStripMenuItem)sender).Text;
+            OpenFile(fn);
+        }
+
+        private void AddRecentFile(string fileName)
+        {
+            List<string> lst = new List<string>();
+            lst.Add(fileName);
+            if (setting.ui.RecentFiles != null)
+            {
+                foreach (string fn in setting.ui.RecentFiles)
+                {
+                    bool flg = false;
+                    for (int i = 0; i < lst.Count; i++)
+                    {
+                        if (lst[i] == fn)
+                        {
+                            flg = true;
+                            break;
+                        }
+                    }
+
+                    if (!flg && !string.IsNullOrEmpty(fn)) lst.Add(fn);
+                    if (lst.Count == setting.ui.RecentFilesMaxCount) break;
+                }
+            }
+
+            setting.ui.RecentFiles = lst;
         }
 
     }

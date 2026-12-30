@@ -139,7 +139,7 @@ namespace Remcoposer64.Core.Player
                             if (_isMeasureMode && _isQuickMeasureMode) 
                                 SkipModeOFFMIDI();
                             else
-                                FlushMIDI(trk.OutDevice, (int)trk.OutChannel);// SkipMode解除
+                                FlushMIDI(trk.PlayOutDevice, (int)trk.OutChannel);// SkipMode解除
                         }
                     }
                 }

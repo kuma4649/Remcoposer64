@@ -79,6 +79,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 MdlLoopStartEvent.ClipboardStr => MdlLoopStartEvent.FromClipboardBody(parent, meas, step, body),
                 MdlLoopEndEvent.ClipboardStr => MdlLoopEndEvent.FromClipboardBody(parent, meas, step, body),
                 MdlBankProgramLEvent.ClipboardStr => MdlBankProgramLEvent.FromClipboardBody(parent, meas, step, body),
+                MdlPortPrefixEvent.ClipboardStr => MdlPortPrefixEvent.FromClipboardBody(parent, meas, step, body),
                 MdlXGParaEvent.ClipboardStr => MdlXGParaEvent.FromClipboardBody(parent, meas, step, body),
                 MdlYamahaParaEvent.ClipboardStr => MdlYamahaParaEvent.FromClipboardBody(parent, meas, step, body),
                 _ when MdlUsrExEvent.IsClipboardStr(type) => MdlUsrExEvent.FromClipboardBody(type, meas, step, body),

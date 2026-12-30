@@ -307,7 +307,7 @@ namespace Remcoposer64.SysExEditorPanel
                 // 
                 if (pnlpXGLCD.Edit)
                 {
-                    DialogResult result = MessageBox.Show(
+                    DialogResult result = CenteredMessageBox.Show(this,
                         "Do you want to apply the LCD editing results to the edit data ?",
                         "LCD",
                         MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
@@ -1709,7 +1709,7 @@ namespace Remcoposer64.SysExEditorPanel
             if (!HasChanges())
                 return DialogResult.No;
 
-            var r = MessageBox.Show(
+            var r = Remcoposer64.Common.CenteredMessageBox.Show(this,
                     "Would you like to save your current edits?",
                     "SysEx Editor",
                     MessageBoxButtons.YesNoCancel,
@@ -1803,7 +1803,7 @@ namespace Remcoposer64.SysExEditorPanel
                 string selected =
                     treeView1.SelectedNode?.Text ?? "(none)";
 
-                var r = MessageBox.Show(
+                var r = Remcoposer64.Common.CenteredMessageBox.Show(this,
                     $"Loaded:\r\n   {loaded}\r\n" +
                     $"Selected:\r\n   {selected}\r\n\r\n" +
                     $"The selected node differs from the loaded SysEx.\r\n" +

@@ -325,6 +325,8 @@ namespace Remcoposer64.Common
             public formStatus FormOpePanel { get; set; } = new formStatus();
             public formStatus FormLogViewer { get; set; } = new formStatus();
             public formStatus FormInformation { get; set; } = new formStatus();
+            public List<string> RecentFiles { get; set; } = new();
+            public int RecentFilesMaxCount { get; set; } = 10;
 
             public UI Copy()
             {
@@ -334,6 +336,8 @@ namespace Remcoposer64.Common
                 ui.FormOpePanel = this.FormOpePanel.Copy();
                 ui.FormLogViewer = this.FormLogViewer.Copy();
                 ui.FormInformation = this.FormInformation.Copy();
+                ui.RecentFiles = this.RecentFiles;
+                ui.RecentFilesMaxCount = this.RecentFilesMaxCount;
 
                 return ui;
             }
