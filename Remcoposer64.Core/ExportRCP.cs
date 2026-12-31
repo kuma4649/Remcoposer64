@@ -547,6 +547,10 @@ namespace Remcoposer64.Core
                         break;
                     }
 
+                case MIDIMidiChEvent mc:
+                    lines.Add(Line(0xe6, mc.ST, mc.ChannelNumber));
+                    break;
+
                 case MIDILoopStartEvent:
                     // RCP の本家は F9 01 00 00 (G36 は実物が未確認なので 0 のまま)
                     lines.Add(fileType == 0 ? Line(0xf9, 1) : Line(0xf9, 0));

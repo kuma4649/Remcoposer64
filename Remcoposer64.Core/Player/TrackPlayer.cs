@@ -134,12 +134,12 @@ namespace Remcoposer64.Core.Player
                     if (frameCounter >= measStartPoint.Tick)
                     {
                         SkipFrameCount = 0;
-                        if (trk.OutChannel != null)
+                        if (trk.PlayOutChannel != null)
                         {
                             if (_isMeasureMode && _isQuickMeasureMode) 
                                 SkipModeOFFMIDI();
                             else
-                                FlushMIDI(trk.PlayOutDevice, (int)trk.OutChannel);// SkipMode解除
+                                FlushMIDI(trk.PlayOutDevice, (int)trk.PlayOutChannel);// SkipMode解除
                         }
                     }
                 }

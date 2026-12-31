@@ -427,7 +427,7 @@ namespace Remcoposer64.Core.Player
 
             //midiOut = midiOutDevice[trk.OutDevice];
 
-            int? channel = trk.OutChannel;
+            int? channel = trk.PlayOutChannel;
             int transpose = trk.Key ?? 0;
             bool send1 = hasSolo ? trk.Solo : !trk.Mute;
             bool send2 = true;
@@ -760,6 +760,22 @@ namespace Remcoposer64.Core.Player
                         {
                             //midiOut?.SendSysEx(xgEx);
                             SendSysExMIDI(trk, xgEx);
+                        }
+                        break;
+                    }
+
+                case MIDIEventType.MIDICh:
+                    {
+                        // 0:出力なし、1～16:ポートA、17～32:ポートB (rcm2smf と同じ)
+                        int no = ((MIDIMidiChEvent)evt).ChannelNumber - 1;
+                        if (no < 0)
+                        {
+                            trk.PlayOutChannel = null;
+                        }
+                        else
+                        {
+                            trk.PlayOutChannel = no % 16;
+                            trk.PlayOutDevice = no / 16;
                         }
                         break;
                     }

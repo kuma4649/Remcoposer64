@@ -438,6 +438,9 @@ namespace Remcoposer64.ProjectData
                 case MIDIUsrExEvent uee:
                     return ConvertUsrExEvent(uee);
 
+                case MIDIMidiChEvent mc: // PortPrefix の派生なので先に判定する
+                    return ConvertMidiChEvent(mc);
+
                 case MIDIPortPrefixEvent pfe:
                     return ConvertPortPrefixEvent(pfe);
 
@@ -865,6 +868,21 @@ namespace Remcoposer64.ProjectData
                 Name = uee.Name,
                 GT = uee.GT,
                 VEL = uee.VEL,
+            };
+        }
+
+        private MIDIEventDto ConvertMidiChEvent(MIDIMidiChEvent mc)
+        {
+            return new MIDIMidiChEventDto
+            {
+                Type = mc.Type,
+                Meas = mc.Meas,
+                Step = mc.Step,
+                ST = mc.ST,
+                MIDIMessage = mc.MIDIMessage,
+                MIDIMessageLst = mc.MIDIMessageLst,
+
+                ChannelNumber = mc.ChannelNumber
             };
         }
 
@@ -1353,6 +1371,14 @@ namespace Remcoposer64.ProjectData
                     uee.Data = ((MIDIUsrExEventDto)dto).Data;
                     uee.Name = ((MIDIUsrExEventDto)dto).Name;
                     return uee;
+
+                case MIDIEventType.MIDICh:
+                    var mc = new MIDIMidiChEvent();
+                    mc.Meas = dto.Meas;
+                    mc.Step = dto.Step;
+                    mc.ST = dto.ST;
+                    mc.ChannelNumber = ((MIDIMidiChEventDto)dto).ChannelNumber;
+                    return mc;
 
                 case MIDIEventType.MetaPortPrefix:
                     var pfe = new MIDIPortPrefixEvent();

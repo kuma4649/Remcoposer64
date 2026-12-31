@@ -185,6 +185,10 @@ namespace Remcoposer64.Core
                 ((MIDIYamahaDeviceEvent)eve).YamahaDev_gt = eve.MIDIMessageLst[0][0];
                 ((MIDIYamahaDeviceEvent)eve).YamahaDev_vel = eve.MIDIMessageLst[0][1];
             }
+            else if (eve.Type == MIDIEventType.MIDICh)
+            {
+                ((MIDIMidiChEvent)eve).ChannelNumber = eve.MIDIMessageLst[0][0];
+            }
             else if (eve.Type == MIDIEventType.LoopEnd)
             {
                 ((MIDILoopEndEvent)eve).LoopCounter = eve.MIDIMessageLst[0][0] + (eve.MIDIMessageLst[0][1] << 8);

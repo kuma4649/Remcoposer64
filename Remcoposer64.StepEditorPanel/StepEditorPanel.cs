@@ -1422,6 +1422,7 @@ namespace Remcoposer64.StepEditorPanelControl
             loopMenu.DropDownItems.Add($"1: {csLoopEnd}.", null, (s, e) => InsertEvent(MIDIEventType.LoopEnd));
             eventMenu.Items.Add(loopMenu);
             eventMenu.Items.Add("P: Add PortPrefix.", null, (s, e) => InsertEvent(MIDIEventType.MetaPortPrefix));
+            eventMenu.Items.Add("C: Add MIDI CH.", null, (s, e) => InsertEvent(MIDIEventType.MIDICh));
 
         }
 
@@ -1464,6 +1465,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.YamahaBase => csYamBase.Replace("ADD ", ""),
                 MIDIEventType.YamahaPara => csYamPara.Replace("ADD ", ""),
                 MIDIEventType.LoopStart => csLoopStart,
+                MIDIEventType.MIDICh => "Add MIDI CH",
                 MIDIEventType.MetaPortPrefix => "Add PortPrefix",
                 MIDIEventType.LoopEnd => csLoopEnd,
                 >= MIDIEventType.UserExclusive1 and <= MIDIEventType.UserExclusive8 => $"$F0 Add UsrExc{type - MIDIEventType.UserExclusive1}",

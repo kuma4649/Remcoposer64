@@ -39,6 +39,20 @@ namespace Remcoposer64.ProjectData
         // 演奏中に PortPrefix などで変更されたポート。null は初期設定 (OutDevice) のまま
         private int? _playOutDevice;
 
+        // 演奏中に MIDI CH で変更されたチャンネル (null は出力なし)
+        private bool _isPlayChannelChanged;
+        private int? _playOutChannel;
+
+        /// <summary>
+        /// 演奏時に使用するチャンネル。変更しても OutChannel は書き換わらない
+        /// </summary>
+        [XmlIgnore]
+        public int? PlayOutChannel
+        {
+            set { _playOutChannel = value; _isPlayChannelChanged = true; }
+            get { return _isPlayChannelChanged ? _playOutChannel : OutChannel; }
+        }
+
         /// <summary>
         /// 演奏時に使用するポート。変更しても OutDevice は書き換わらない
         /// </summary>
@@ -55,6 +69,7 @@ namespace Remcoposer64.ProjectData
         public void ResetPlayState()
         {
             _playOutDevice = null;
+            _isPlayChannelChanged = false;
         }
         private int[] _NoteGateTime = new int[128];
 
