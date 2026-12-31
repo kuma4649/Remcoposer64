@@ -81,8 +81,8 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         {
             me.editing = true;
             keyb.inputState = Keyboard.InputState.EditEvent;
-            // 挿入モードではチャンネル番号から入力する
-            cursor.Position = parent.parent.OverwriteMode ? AdjustCursorPosition(cursor.Position) : 3;
+            // 挿入モードでは ST から入力する
+            cursor.Position = parent.parent.OverwriteMode ? AdjustCursorPosition(cursor.Position) : 2;
 
             BeginField((MIDIMidiChEvent)me, cursor.Position);
             return true;
