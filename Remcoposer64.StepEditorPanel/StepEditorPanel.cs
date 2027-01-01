@@ -1389,6 +1389,7 @@ namespace Remcoposer64.StepEditorPanelControl
 
             // ★ 演奏系サブメニュー
             var midiChannelMenu = new ToolStripMenuItem($"1: {csMIDIChannelEvents}");
+            {
                 midiChannelMenu.DropDownItems.Add($"0: {csAn}", null, (s, e) => InsertEvent(MIDIEventType.KeyAfterTouch));
                 midiChannelMenu.DropDownItems.Add($"1: {csBn}", null, (s, e) => InsertEvent(MIDIEventType.ControlChange));
                 midiChannelMenu.DropDownItems.Add($"2: {csCn}", null, (s, e) => InsertEvent(MIDIEventType.ProgramChange));
@@ -1396,6 +1397,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 midiChannelMenu.DropDownItems.Add($"4: {csXXBankPrgL}", null, (s, e) => InsertEvent(MIDIEventType.BankProgramL));
                 midiChannelMenu.DropDownItems.Add($"5: {csDn}", null, (s, e) => InsertEvent(MIDIEventType.ChannelAfterTouch));
                 midiChannelMenu.DropDownItems.Add($"6: {csEn}", null, (s, e) => InsertEvent(MIDIEventType.PitchBend));
+            }
             eventMenu.Items.Add(midiChannelMenu);
 
             eventMenu.Items.Add($"2: {csXXBarLine}", null, (s, e) => InsertEvent(MIDIEventType.BarLine));
@@ -1405,6 +1407,7 @@ namespace Remcoposer64.StepEditorPanelControl
 
             // ★ SysEx系サブメニュー
             var sysExMenu = new ToolStripMenuItem($"6: {csSysExEvents}");
+            { 
                 sysExMenu.DropDownItems.Add($"0: {csF0}", null, (s, e) => InsertEvent(MIDIEventType.SysExF0));
                 sysExMenu.DropDownItems.Add($"1: {csRolDev}", null, (s, e) => InsertEvent(MIDIEventType.RolandDevice));
                 sysExMenu.DropDownItems.Add($"2: {csRolBase}", null, (s, e) => InsertEvent(MIDIEventType.RolandBase));
@@ -1420,15 +1423,18 @@ namespace Remcoposer64.StepEditorPanelControl
                     usrExMenu.DropDownItems.Add($"{i}: {csUsrExc}{i}", null, (s, e) => InsertEvent(usrType));
                 }
                 sysExMenu.DropDownItems.Add(usrExMenu);
+            }
             eventMenu.Items.Add(sysExMenu);
 
             var metaMenu = new ToolStripMenuItem($"7: {csFF}");
+            {
                 metaMenu.DropDownItems.Add($"0: {csLoopStart}", null, (s, e) => InsertEvent(MIDIEventType.LoopStart));
                 metaMenu.DropDownItems.Add($"1: {csLoopEnd}", null, (s, e) => InsertEvent(MIDIEventType.LoopEnd));
                 metaMenu.DropDownItems.Add($"2: {csXXSameMeas}", null, (s, e) => InsertEvent(MIDIEventType.SameMeas));
                 metaMenu.DropDownItems.Add($"3: {csMetaPortPrefix}", null, (s, e) => InsertEvent(MIDIEventType.MetaPortPrefix));
                 metaMenu.DropDownItems.Add($"4: {csMIDICh}", null, (s, e) => InsertEvent(MIDIEventType.MIDICh));
                 metaMenu.DropDownItems.Add($"5: {csKeyChange}", null, (s, e) => InsertEvent(MIDIEventType.KeyChange));
+            }
             eventMenu.Items.Add(metaMenu);
 
         }
