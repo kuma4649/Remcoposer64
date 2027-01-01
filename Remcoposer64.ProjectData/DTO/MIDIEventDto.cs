@@ -17,6 +17,7 @@ namespace Remcoposer64.ProjectData.DTO
     [XmlInclude(typeof(MIDIYamahaDeviceEventDto))]
     [XmlInclude(typeof(MIDIYamahaParaEventDto))]
     [XmlInclude(typeof(MIDIBankProgramLEventDto))]
+    [XmlInclude(typeof(MIDIKeyChangeEventDto))]
     [XmlInclude(typeof(MIDIMidiChEventDto))]
     [XmlInclude(typeof(MIDIXGParaEventDto))]
     [XmlInclude(typeof(MIDIRolandBaseEventDto))]

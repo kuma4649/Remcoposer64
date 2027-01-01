@@ -895,7 +895,7 @@ namespace Remcoposer64.Core
                         pEvt,
                         0,
                         MIDISpEventType.KeyChange,
-                        new byte[1][] { new byte[1] { (byte)pk[0] } }
+                        new byte[1][] { new byte[1] { (byte)pk[1] } } // キーの値は ST の位置
                     );
                     pt += skipPtr;
                     break;

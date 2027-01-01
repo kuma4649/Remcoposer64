@@ -244,7 +244,24 @@ namespace Remcoposer64.Core
 
                     if (!TrkEnd)
                     {
-                        ImportHelper.insertEventNode(prtAry[num], evt, 0, (MIDIEventType)cmd, msg, 100);
+                        // 調号: 時刻0は曲の初期キー、途中のものは KeyChange イベントにする
+                        MIDIEventType eventType = (MIDIEventType)cmd;
+                        bool isInitialKey = false;
+                        if (cmd == 0x59 && msg != null && msg.Length >= 4)
+                        {
+                            if (trkTick == 0)
+                            {
+                                prj.Information.KeySignature = msg[2] + msg[3] * 0x100;
+                                prj.Information.Key = MidiKeySignature.ToKeyChangeValue((sbyte)msg[2], msg[3]);
+                                isInitialKey = true; // 初期キーはイベントにしない
+                            }
+                            else
+                            {
+                                eventType = MIDIEventType.KeyChange;
+                            }
+                        }
+                        if (!isInitialKey)
+                            ImportHelper.insertEventNode(prtAry[num], evt, 0, eventType, msg, 100);
                     }
                     else
                     {
@@ -453,6 +470,8 @@ namespace Remcoposer64.Core
                                     break;
                                 case MIDIEventType.MetaTimeSignature:
                                     break;
+                                case MIDIEventType.KeyChange:
+                                    break;
                                 case MIDIEventType.BarLine:
                                     break;
                                 case MIDIEventType.MetaSMPTEOffset:
@@ -505,7 +524,11 @@ namespace Remcoposer64.Core
                         LinkedListNode<MIDIEvent> eventNode = prt.Value.getStartEventNode();
                         while (eventNode != null)
                         {
-                            if ((eventNode.Value.Type != MIDIEventType.Memo && eventNode.Value.Type != MIDIEventType.MetaMarker) || eventNode.Value.ST == 0)
+                            if ((eventNode.Value.Type != MIDIEventType.Memo 
+                                && eventNode.Value.Type != MIDIEventType.MetaMarker
+                                && eventNode.Value.Type != MIDIEventType.KeyChange
+                                && eventNode.Value.Type != MIDIEventType.BarLine
+                                ) || eventNode.Value.ST == 0)
                             {
                                 eventNode = eventNode.Next;
                                 continue;
@@ -513,10 +536,19 @@ namespace Remcoposer64.Core
 
                             int st = eventNode.Value.ST;
                             eventNode.Value.ST = 0;
-
-                            eventNode = ImportHelper.insertEventNode(prt.Value, eventNode, st, (MIDIEventType)0x90, [0x90, 0, 0], 0);// RemcoではGT0のノートオンはＭＩＤＩに送信されない(RCP系の仕様)
-
-                            eventNode = eventNode.Next;
+                            
+                            if (eventNode.Value.Type == MIDIEventType.BarLine)
+                            {
+                                LinkedListNode<MIDIEvent> nextNode = eventNode.Next;
+                                prt.Value.Event.Remove(eventNode);
+                                eventNode = ImportHelper.insertEventNode(prt.Value, nextNode, st, (MIDIEventType)0x90, [0x90, 0, 0], 0);// RemcoではGT0のノートオンはＭＩＤＩに送信されない(RCP系の仕様)
+                                eventNode = nextNode;
+                            }
+                            else
+                            {
+                                eventNode = ImportHelper.insertEventNode(prt.Value, eventNode, st, (MIDIEventType)0x90, [0x90, 0, 0], 0);// RemcoではGT0のノートオンはＭＩＤＩに送信されない(RCP系の仕様)
+                                eventNode = eventNode.Next;
+                            }
                         }
 
                         prt = track.Value.getNextPartNode(prt);
@@ -912,9 +944,7 @@ namespace Remcoposer64.Core
                     }
                     break;
                 case 0x59://KeySignature(調号)
-                    prj.Information.KeySignature = nam[0];
-                    prj.Information.KeySignature += nam[1] * 0x100;
-                    msg.Clear();
+                    // 時刻によって扱いが変わるので、呼び出し元で処理する
                     break;
                 case 0x7F://シーケンサー特定メタイベント
                     if (msg.Count > 5

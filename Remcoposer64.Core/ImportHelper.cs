@@ -88,6 +88,11 @@ namespace Remcoposer64.Core
                 ((MIDIPolyphonicKeyPressureEvent)eve).KeyNumber = MIDImessage[1];
                 ((MIDIPolyphonicKeyPressureEvent)eve).PressureValue = MIDImessage[2];
             }
+            else if (eve is MIDIKeyChangeEvent)
+            {
+                // SMF の Key Signature: [0x59, len, sf, mi]
+                ((MIDIKeyChangeEvent)eve).KeyValue = MidiKeySignature.ToKeyChangeValue((sbyte)MIDImessage[2], MIDImessage[3]);
+            }
             else if (eve is MIDIPitchBendEvent)
             {
                 ((MIDIPitchBendEvent)eve).PitchValue = (short)((MIDImessage[2] << 7) | MIDImessage[1]);
@@ -188,6 +193,10 @@ namespace Remcoposer64.Core
             else if (eve.Type == MIDIEventType.MIDICh)
             {
                 ((MIDIMidiChEvent)eve).ChannelNumber = eve.MIDIMessageLst[0][0];
+            }
+            else if (eve.Type == MIDIEventType.KeyChange)
+            {
+                ((MIDIKeyChangeEvent)eve).KeyValue = eve.MIDIMessageLst[0][0];
             }
             else if (eve.Type == MIDIEventType.LoopEnd)
             {

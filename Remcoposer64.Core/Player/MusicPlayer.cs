@@ -764,6 +764,10 @@ namespace Remcoposer64.Core.Player
                         break;
                     }
 
+                case MIDIEventType.KeyChange:
+                    // 調号の情報なので、演奏では何もしない
+                    break;
+
                 case MIDIEventType.MIDICh:
                     {
                         // 0:出力なし、1～16:ポートA、17～32:ポートB (rcm2smf と同じ)

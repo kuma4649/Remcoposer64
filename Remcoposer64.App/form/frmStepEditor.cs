@@ -37,6 +37,11 @@ namespace Remcoposer64.App.form
             stepEditorPanel1.ExitStepEditor += stepEditorPanel1_ExitStepEditor;
             stepEditorPanel1.SysExEditRequested = ExecuteSysExEditor;
             stepEditorPanel1.UsrExEditRequested = ExecuteUsrExEditor;
+            stepEditorPanel1.GetInitialKey = () =>
+            {
+                MIDIProject prj = parent.CurrentProject;
+                return prj != null && prj.Track.Contains(trk) ? prj.Information.Key : 0;
+            };
             stepEditorPanel1.PlayNoteRequested += StepEditorPanel1_PlayNoteRequested;
             stepEditorPanel1.PlayMeasureOrPointRequested += StepEditorPanel1_PlayMeasureOrPointRequested;
             stepEditorPanel1.GetScrollLockState = GetScrollLockState;

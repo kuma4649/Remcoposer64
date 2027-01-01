@@ -30,6 +30,7 @@ namespace Remcoposer64.StepEditorPanelControl
         public MdlXGParaEvent mdlXGParaEvent;
         public MdlPortPrefixEvent mdlPortPrefixEvent;
         public MdlMidiChEvent mdlMidiChEvent;
+        public MdlKeyChangeEvent mdlKeyChangeEvent;
         public MdlUsrExEvent[] mdlUsrExEvents;
         public MdlLoopStartEvent mdlLoopStartEvent;
         public MdlLoopEndEvent mdlLoopEndEvent;
@@ -90,6 +91,7 @@ namespace Remcoposer64.StepEditorPanelControl
             mdlXGParaEvent = new MdlXGParaEvent(this);
             mdlPortPrefixEvent = new MdlPortPrefixEvent(this);
             mdlMidiChEvent = new MdlMidiChEvent(this);
+            mdlKeyChangeEvent = new MdlKeyChangeEvent(this);
             mdlUsrExEvents = new MdlUsrExEvent[8];
             for (int i = 0; i < mdlUsrExEvents.Length; i++)
                 mdlUsrExEvents[i] = new MdlUsrExEvent(this, MIDIEventType.UserExclusive1 + i);
@@ -780,6 +782,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.UserExclusive6 => new MIDIUsrExEvent(MIDIEventType.UserExclusive6),
                 MIDIEventType.UserExclusive7 => new MIDIUsrExEvent(MIDIEventType.UserExclusive7),
                 MIDIEventType.UserExclusive8 => new MIDIUsrExEvent(MIDIEventType.UserExclusive8),
+                MIDIEventType.KeyChange => new MIDIKeyChangeEvent(),
                 MIDIEventType.MIDICh => new MIDIMidiChEvent(),
                 MIDIEventType.MetaPortPrefix => new MIDIPortPrefixEvent(),
                 MIDIEventType.XGPara => new MIDIXGParaEvent(),
@@ -865,6 +868,8 @@ namespace Remcoposer64.StepEditorPanelControl
                     return mdlMetaEvent;
                 case MIDIEventType.MetaMarker:
                     return mdlMarkerEvent;
+                case MIDIEventType.KeyChange:
+                    return mdlKeyChangeEvent;
                 case MIDIEventType.MIDICh:
                     return mdlMidiChEvent;
                 case MIDIEventType.MetaPortPrefix:

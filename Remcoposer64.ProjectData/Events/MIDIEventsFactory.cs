@@ -67,6 +67,8 @@ namespace Remcoposer64.ProjectData.Events
                     return new MIDIYamahaDeviceEvent();
                 case MIDIEventType.BankProgramL:
                     return new MIDIBankProgramLEvent();
+                case MIDIEventType.KeyChange:
+                    return new MIDIKeyChangeEvent();
                 case MIDIEventType.MIDICh:
                     return new MIDIMidiChEvent();
                 case MIDIEventType.XGPara:

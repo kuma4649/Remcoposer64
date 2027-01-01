@@ -1,4 +1,5 @@
-﻿using Remcoposer64.ProjectData.Events;
+﻿using Remcoposer64.ProjectData;
+using Remcoposer64.ProjectData.Events;
 using Remcoposer64.StepEditorPanelControl.Model;
 
 namespace Remcoposer64.StepEditorPanelControl.Render
@@ -16,6 +17,9 @@ namespace Remcoposer64.StepEditorPanelControl.Render
         private static readonly FBColor EventCursorReverse = new(Color.White, Color.Black);
         private static readonly FBColor EventNormalTie = new(Color.LightYellow, Color.Black);
 
+        /// <summary>この行で有効な KeyChange の値 (描画前にレンダラーが設定する)</summary>
+        public int KeyValue { get; set; }
+
         public UINoteEvent(DrawUtil drawUtil) : base(drawUtil)
         {
         }
@@ -30,6 +34,7 @@ namespace Remcoposer64.StepEditorPanelControl.Render
         public override void DrawEvent(MIDIEvent ev1, MdlEvent me, Point pos, ref int x, CursorInfo cursor, RowState state)
         {
             var note = (MIDINoteEvent)ev1;
+            string keyNoteName = MidiKeySignature.GetNoteName(note.KeyNumber, KeyValue);
             FBColor[] aryFb = state == RowState.Cursor ? [EventCursor, EventCursorEdit, EventCursorDefault, EventCursorReverse, EventCursor]
                          : (state == RowState.Normal ? [EventNormal, EventCursorEdit, EventCursorDefault, EventCursorReverse, EventNormalTie]
                          : [EventSelect, EventCursorEdit, EventCursorDefault, EventCursorReverse, EventSelect]);
@@ -51,12 +56,12 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                     if (cursor.Position == 1)
                     {
                         string nn = note.editVal;
-                        if (int.TryParse(nn, out int keyNumber)) nn = MIDINoteEvent.KeyNumberToNoteName(keyNumber);
+                        if (int.TryParse(nn, out int keyNumber)) nn = MidiKeySignature.GetNoteName(Math.Clamp(keyNumber, 0, 127), KeyValue);
                         drawUtil.DrawCell(nn, ref pos, ref x, COL_NOTENAME, aryFb[0]);
                     }
                     else
                     {
-                        drawUtil.DrawCell(note.NoteName, ref pos, ref x, COL_NOTENAME, aryFb[0]);
+                        drawUtil.DrawCell(keyNoteName, ref pos, ref x, COL_NOTENAME, aryFb[0]);
                     }
                 }
 
@@ -77,7 +82,7 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                 FBColor fbC = aryFb[3];
                 Color fgTie = Color.LightYellow;
 
-                string noteName = (note.GT == 0 || note.Vel == 0) ? " " : note.NoteName;
+                string noteName = (note.GT == 0 || note.Vel == 0) ? " " : keyNoteName;
                 if (state == RowState.Cursor && cursor.Position == 0) drawUtil.DrawCell(noteName, ref pos, ref x, COL_NOTENAME, fbC);
                 else drawUtil.DrawCell(noteName, ref pos, ref x, COL_NOTENAME, aryFb[0]);
 

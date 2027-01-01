@@ -49,6 +49,15 @@ namespace Remcoposer64.StepEditorPanelControl
                 }
 
                 int row = 0;
+
+                // 表示開始位置より前にある KeyChange を反映しておく
+                int keyValue = parent.GetInitialKey?.Invoke() ?? 0;
+                var keyNode = eventManager.GetEventNodeAtIndex(0);
+                for (int i = 0; i < scrollOffset && keyNode != null; i++, keyNode = keyNode.Next)
+                {
+                    if (keyNode.Value is MIDIKeyChangeEvent before) keyValue = before.KeyValue;
+                }
+
                 for (int i = scrollOffset; i < scrollOffset + parent.VisibleRows + 1; i++)
                 {
                     if (i >= eventManager.EventCount)
@@ -63,6 +72,9 @@ namespace Remcoposer64.StepEditorPanelControl
                         && (node.Value.Type == MIDIEventType.LoopStart|| node.Value.Type == MIDIEventType.LoopEnd)) isPlayingCursor = false;
 
                     UIEvent uie = uiep.Get(node.Value.Type);
+
+                    if (node.Value is MIDIKeyChangeEvent keyChange) keyValue = keyChange.KeyValue;
+                    if (uie is UINoteEvent noteUi) noteUi.KeyValue = keyValue;
 
                     ProcessStepDisplayControl(ref oldStep, ref dispStep, ref firstDisp, node.Value);
 

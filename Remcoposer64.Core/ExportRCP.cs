@@ -547,6 +547,13 @@ namespace Remcoposer64.Core
                         break;
                     }
 
+                case MIDIKeyChangeEvent kc:
+                    // RCP はキーの値を ST の位置に持つ。時間がある場合は休符で補う
+                    lines.Add(Line(0xf5, kc.KeyValue));
+                    if (kc.ST > 0)
+                        lines.Add(Line(60, kc.ST));
+                    break;
+
                 case MIDIMidiChEvent mc:
                     lines.Add(Line(0xe6, mc.ST, mc.ChannelNumber));
                     break;

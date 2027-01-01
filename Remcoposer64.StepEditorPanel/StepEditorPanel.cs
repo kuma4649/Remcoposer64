@@ -32,6 +32,8 @@ namespace Remcoposer64.StepEditorPanelControl
         public event EventHandler ExitStepEditor;
         public event EventHandler<StatusBarMessageEventArgs> ChangeStatusBarMessage;
         public Func<SysExEditRequest, SysExEditResult> SysExEditRequested;
+        /// <summary>曲の初期キー (KeyChange と同じ形式の値)</summary>
+        public Func<int> GetInitialKey;
         public event EventHandler<PlayNoteEventArgs> PlayNoteRequested;
         public event EventHandler<PlayMeasureOrPointEventArgs> PlayMeasureOrPointRequested;
         public Func<bool> GetScrollLockState;
@@ -1423,6 +1425,7 @@ namespace Remcoposer64.StepEditorPanelControl
             eventMenu.Items.Add(loopMenu);
             eventMenu.Items.Add("P: Add PortPrefix.", null, (s, e) => InsertEvent(MIDIEventType.MetaPortPrefix));
             eventMenu.Items.Add("C: Add MIDI CH.", null, (s, e) => InsertEvent(MIDIEventType.MIDICh));
+            eventMenu.Items.Add("K: Add Key Change.", null, (s, e) => InsertEvent(MIDIEventType.KeyChange));
 
         }
 
@@ -1465,6 +1468,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.YamahaBase => csYamBase.Replace("ADD ", ""),
                 MIDIEventType.YamahaPara => csYamPara.Replace("ADD ", ""),
                 MIDIEventType.LoopStart => csLoopStart,
+                MIDIEventType.KeyChange => "Add Key Change",
                 MIDIEventType.MIDICh => "Add MIDI CH",
                 MIDIEventType.MetaPortPrefix => "Add PortPrefix",
                 MIDIEventType.LoopEnd => csLoopEnd,

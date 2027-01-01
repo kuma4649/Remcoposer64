@@ -59,6 +59,44 @@ namespace Remcoposer64.ProjectData
             return "Unknown Key";
         }
 
+        /// <summary>
+        /// SMF の (sf, mi) を RCP の KeyChange の値に変換します。
+        /// 下位4bit: 0～7 はシャープ、9～15 はフラット / +16: マイナー
+        /// </summary>
+        public static int ToKeyChangeValue(sbyte sf, byte mi)
+        {
+            int value = sf >= 0 ? sf : 8 - sf;
+            return value + (mi != 0 ? 16 : 0);
+        }
+
+        /// <summary>
+        /// KeyChange の値から調の名前を取得します。
+        /// </summary>
+        public static string GetKeyNameFromValue(int value)
+        {
+            int tmp = value & 0x0f;
+            sbyte sf = (sbyte)(tmp < 8 ? tmp : 8 - tmp);
+            byte mi = (byte)((value & 0x10) != 0 ? 1 : 0);
+            return GetKeyName(sf, mi);
+        }
+
+        private static readonly string[] FlatNoteNames =
+        {
+            "C ", "Db", "D ", "Eb", "E ", "F ",
+            "Gb", "G ", "Ab", "A ", "Bb", "B "
+        };
+
+        /// <summary>
+        /// KeyChange の値に合わせた音名を取得します (フラット系の調は ♭ で表記)
+        /// </summary>
+        public static string GetNoteName(int keyNumber, int keyValue)
+        {
+            bool isFlat = (keyValue & 0x0f) >= 9;
+            if (!isFlat) return Events.MIDINoteEvent.KeyNumberToNoteName(keyNumber);
+
+            return $"{FlatNoteNames[keyNumber % 12]}{keyNumber / 12 - 1}";
+        }
+
         public static void Main()
         {
             // テスト例1: sf = -1 (フラット1つ), mi = 0 (メジャー) -> F Major

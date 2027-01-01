@@ -438,6 +438,18 @@ namespace Remcoposer64.ProjectData
                 case MIDIUsrExEvent uee:
                     return ConvertUsrExEvent(uee);
 
+                case MIDIKeyChangeEvent kc:
+                    return new MIDIKeyChangeEventDto
+                    {
+                        Type = kc.Type,
+                        Meas = kc.Meas,
+                        Step = kc.Step,
+                        ST = kc.ST,
+                        MIDIMessage = kc.MIDIMessage,
+                        MIDIMessageLst = kc.MIDIMessageLst,
+                        KeyValue = kc.KeyValue
+                    };
+
                 case MIDIMidiChEvent mc: // PortPrefix の派生なので先に判定する
                     return ConvertMidiChEvent(mc);
 
@@ -1371,6 +1383,14 @@ namespace Remcoposer64.ProjectData
                     uee.Data = ((MIDIUsrExEventDto)dto).Data;
                     uee.Name = ((MIDIUsrExEventDto)dto).Name;
                     return uee;
+
+                case MIDIEventType.KeyChange:
+                    var kce = new MIDIKeyChangeEvent();
+                    kce.Meas = dto.Meas;
+                    kce.Step = dto.Step;
+                    kce.ST = dto.ST;
+                    kce.KeyValue = ((MIDIKeyChangeEventDto)dto).KeyValue;
+                    return kce;
 
                 case MIDIEventType.MIDICh:
                     var mc = new MIDIMidiChEvent();
