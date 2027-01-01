@@ -764,6 +764,10 @@ namespace Remcoposer64.Core.Player
                         break;
                     }
 
+                case MIDIEventType.KeyScan:
+                    // キー操作の実行は未対応 (時間だけが進む)
+                    break;
+
                 case MIDIEventType.KeyChange:
                     // 調号の情報なので、演奏では何もしない
                     break;

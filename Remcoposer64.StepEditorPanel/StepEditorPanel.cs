@@ -1373,6 +1373,7 @@ namespace Remcoposer64.StepEditorPanelControl
         private const string csMetaPortPrefix = "$xx Meta Port Prefix";
         private const string csMIDICh = "$xx MIDI Channel";
         private const string csKeyChange = "$xx Key Change";
+        private const string csKeyScan = "$xx Key Scan";
 
 
         private void InitializeContextMenu()
@@ -1434,6 +1435,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 metaMenu.DropDownItems.Add($"3: {csMetaPortPrefix}", null, (s, e) => InsertEvent(MIDIEventType.MetaPortPrefix));
                 metaMenu.DropDownItems.Add($"4: {csMIDICh}", null, (s, e) => InsertEvent(MIDIEventType.MIDICh));
                 metaMenu.DropDownItems.Add($"5: {csKeyChange}", null, (s, e) => InsertEvent(MIDIEventType.KeyChange));
+                metaMenu.DropDownItems.Add($"6: {csKeyScan}", null, (s, e) => InsertEvent(MIDIEventType.KeyScan));
             }
             eventMenu.Items.Add(metaMenu);
 
@@ -1479,6 +1481,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.YamahaPara => csYamPara.Replace("ADD ", ""),
                 MIDIEventType.LoopStart => csLoopStart,
                 MIDIEventType.KeyChange => "Add Key Change",
+                MIDIEventType.KeyScan => csKeyScan,
                 MIDIEventType.MIDICh => "Add MIDI CH",
                 MIDIEventType.MetaPortPrefix => "Add PortPrefix",
                 MIDIEventType.LoopEnd => csLoopEnd,
