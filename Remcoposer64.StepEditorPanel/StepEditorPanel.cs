@@ -1345,30 +1345,34 @@ namespace Remcoposer64.StepEditorPanelControl
 
         private const string csLastEvent = "Last Event: ";
         private const string csMIDIChannelEvents = "MIDI Channel Events ($An〜$En)";
-        private const string csAn = "$An Add Polyphonic Key Pressure(After K.)";
-        private const string csBn = "$Bn Add Control Change";
-        private const string csCn = "$Cn Add Program Change";
-        private const string csXXBankPrg = "$xx Add Bank Prg.";
-        private const string csXXBankPrgL = "$xx Add Bank PrgL";
-        private const string csDn = "$Dn Add Channel Pressure(After C.)";
-        private const string csEn = "$En Add Pitch Bend";
+        private const string csAn = "$An Polyphonic Key Pressure(After K.)";
+        private const string csBn = "$Bn Control Change";
+        private const string csCn = "$Cn Program Change";
+        private const string csXXBankPrg = "$xx Bank Prg.";
+        private const string csXXBankPrgL = "$xx Bank PrgL";
+        private const string csDn = "$Dn Channel Pressure(After C.)";
+        private const string csEn = "$En Pitch Bend";
+        private const string csXXBarLine = "$xx BarLine.";
+        private const string csXXSameMeas = "$xx Same Meas.";
+        private const string csXXTempo = "$xx Tempo.";
+        private const string csXXMemo = "$xx memo.";
+        private const string csXXMarker = "$xx marker.";
         private const string csSysExEvents = "$F0 SysEx Events";
-        private const string csF0 = "$F0 Add SysEx";
-        private const string csRolDev = "$F0 Add Rol Dev#";
-        private const string csRolBase = "$F0 Add Rol Base";
-        private const string csRolPara = "$F0 Add Rol Para";
-        private const string csYamDev = "$F0 Add Yam Dev#";
-        private const string csYamBase = "$F0 Add Yam Base";
-        private const string csYamPara = "$F0 Add Yam Para";
-        private const string csXGPara = "$F0 Add XG Para";
-        private const string csLoopStart = "[ Add Loop Start";
-        private const string csLoopEnd = "] Add Loop End";
-        private const string csFF = "$FF Add Meta";
-        private const string csXXBarLine = "$xx Add BarLine.";
-        private const string csXXSameMeas = "$xx Add Same Meas.";
-        private const string csXXTempo = "$xx Add Tempo.";
-        private const string csXXMemo = "$xx Add memo.";
-        private const string csXXMarker = "$xx Add marker.";
+        private const string csF0 = "$F0 SysEx";
+        private const string csRolDev = "$F0 Rol Dev#";
+        private const string csRolBase = "$F0 Rol Base";
+        private const string csRolPara = "$F0 Rol Para";
+        private const string csYamDev = "$F0 Yam Dev#";
+        private const string csYamBase = "$F0 Yam Base";
+        private const string csYamPara = "$F0 Yam Para";
+        private const string csXGPara = "$F0 XG Para";
+        private const string csUsrExc = "$F0 UsrExc";
+        private const string csFF = "$FF Meta";
+        private const string csLoopStart = "$xx Loop Start";
+        private const string csLoopEnd = "$xx Loop End";
+        private const string csMetaPortPrefix = "$xx Meta Port Prefix";
+        private const string csMIDICh = "$xx MIDI Channel";
+        private const string csKeyChange = "$xx Key Change";
 
 
         private void InitializeContextMenu()
@@ -1385,47 +1389,47 @@ namespace Remcoposer64.StepEditorPanelControl
 
             // ★ 演奏系サブメニュー
             var midiChannelMenu = new ToolStripMenuItem($"1: {csMIDIChannelEvents}");
-            midiChannelMenu.DropDownItems.Add($"0: {csAn}.", null, (s, e) => InsertEvent(MIDIEventType.KeyAfterTouch));
-            midiChannelMenu.DropDownItems.Add($"1: {csBn}.", null, (s, e) => InsertEvent(MIDIEventType.ControlChange));
-            midiChannelMenu.DropDownItems.Add($"2: {csCn}.", null, (s, e) => InsertEvent(MIDIEventType.ProgramChange));
-            midiChannelMenu.DropDownItems.Add($"3: {csXXBankPrg}.", null, (s, e) => InsertEvent(MIDIEventType.BankProgram));
-            midiChannelMenu.DropDownItems.Add($"4: {csXXBankPrgL}.", null, (s, e) => InsertEvent(MIDIEventType.BankProgramL));
-            midiChannelMenu.DropDownItems.Add($"5: {csDn}.", null, (s, e) => InsertEvent(MIDIEventType.ChannelAfterTouch));
-            midiChannelMenu.DropDownItems.Add($"6: {csEn}.", null, (s, e) => InsertEvent(MIDIEventType.PitchBend));
+                midiChannelMenu.DropDownItems.Add($"0: {csAn}", null, (s, e) => InsertEvent(MIDIEventType.KeyAfterTouch));
+                midiChannelMenu.DropDownItems.Add($"1: {csBn}", null, (s, e) => InsertEvent(MIDIEventType.ControlChange));
+                midiChannelMenu.DropDownItems.Add($"2: {csCn}", null, (s, e) => InsertEvent(MIDIEventType.ProgramChange));
+                midiChannelMenu.DropDownItems.Add($"3: {csXXBankPrg}", null, (s, e) => InsertEvent(MIDIEventType.BankProgram));
+                midiChannelMenu.DropDownItems.Add($"4: {csXXBankPrgL}", null, (s, e) => InsertEvent(MIDIEventType.BankProgramL));
+                midiChannelMenu.DropDownItems.Add($"5: {csDn}", null, (s, e) => InsertEvent(MIDIEventType.ChannelAfterTouch));
+                midiChannelMenu.DropDownItems.Add($"6: {csEn}", null, (s, e) => InsertEvent(MIDIEventType.PitchBend));
             eventMenu.Items.Add(midiChannelMenu);
 
-            eventMenu.Items.Add($"2: {csXXBarLine}.", null, (s, e) => InsertEvent(MIDIEventType.BarLine));
-            eventMenu.Items.Add($"3: {csXXSameMeas}.", null, (s, e) => InsertEvent(MIDIEventType.SameMeas));
-            eventMenu.Items.Add($"4: {csXXTempo}.", null, (s, e) => InsertEvent(MIDIEventType.MetaTempo));
-            eventMenu.Items.Add($"5: {csXXMemo}.", null, (s, e) => InsertEvent(MIDIEventType.Memo));
-            eventMenu.Items.Add($"6: {csXXMarker}.", null, (s, e) => InsertEvent(MIDIEventType.MetaMarker));
+            eventMenu.Items.Add($"2: {csXXBarLine}", null, (s, e) => InsertEvent(MIDIEventType.BarLine));
+            eventMenu.Items.Add($"3: {csXXTempo}", null, (s, e) => InsertEvent(MIDIEventType.MetaTempo));
+            eventMenu.Items.Add($"4: {csXXMemo}", null, (s, e) => InsertEvent(MIDIEventType.Memo));
+            eventMenu.Items.Add($"5: {csXXMarker}", null, (s, e) => InsertEvent(MIDIEventType.MetaMarker));
 
             // ★ SysEx系サブメニュー
-            var sysExMenu = new ToolStripMenuItem($"7: {csSysExEvents}");
-            sysExMenu.DropDownItems.Add($"0: {csF0}.", null, (s, e) => InsertEvent(MIDIEventType.SysExF0));
-            sysExMenu.DropDownItems.Add($"1: {csRolDev}.", null, (s, e) => InsertEvent(MIDIEventType.RolandDevice));
-            sysExMenu.DropDownItems.Add($"2: {csRolBase}.", null, (s, e) => InsertEvent(MIDIEventType.RolandBase));
-            sysExMenu.DropDownItems.Add($"3: {csRolPara}.", null, (s, e) => InsertEvent(MIDIEventType.RolandPara));
-            sysExMenu.DropDownItems.Add($"4: {csYamDev}.", null, (s, e) => InsertEvent(MIDIEventType.YamahaDevice));
-            sysExMenu.DropDownItems.Add($"5: {csYamBase}.", null, (s, e) => InsertEvent(MIDIEventType.YamahaBase));
-            sysExMenu.DropDownItems.Add($"6: {csYamPara}.", null, (s, e) => InsertEvent(MIDIEventType.YamahaPara));
-            sysExMenu.DropDownItems.Add($"7: {csXGPara}.", null, (s, e) => InsertEvent(MIDIEventType.XGPara));
-            var usrExMenu = new ToolStripMenuItem("8: UsrExc");
-            for (int i = 0; i < 8; i++)
-            {
-                MIDIEventType usrType = MIDIEventType.UserExclusive1 + i;
-                usrExMenu.DropDownItems.Add($"{i}: $F0 Add UsrExc{i}.", null, (s, e) => InsertEvent(usrType));
-            }
-            sysExMenu.DropDownItems.Add(usrExMenu);
+            var sysExMenu = new ToolStripMenuItem($"6: {csSysExEvents}");
+                sysExMenu.DropDownItems.Add($"0: {csF0}", null, (s, e) => InsertEvent(MIDIEventType.SysExF0));
+                sysExMenu.DropDownItems.Add($"1: {csRolDev}", null, (s, e) => InsertEvent(MIDIEventType.RolandDevice));
+                sysExMenu.DropDownItems.Add($"2: {csRolBase}", null, (s, e) => InsertEvent(MIDIEventType.RolandBase));
+                sysExMenu.DropDownItems.Add($"3: {csRolPara}", null, (s, e) => InsertEvent(MIDIEventType.RolandPara));
+                sysExMenu.DropDownItems.Add($"4: {csYamDev}", null, (s, e) => InsertEvent(MIDIEventType.YamahaDevice));
+                sysExMenu.DropDownItems.Add($"5: {csYamBase}", null, (s, e) => InsertEvent(MIDIEventType.YamahaBase));
+                sysExMenu.DropDownItems.Add($"6: {csYamPara}", null, (s, e) => InsertEvent(MIDIEventType.YamahaPara));
+                sysExMenu.DropDownItems.Add($"7: {csXGPara}", null, (s, e) => InsertEvent(MIDIEventType.XGPara));
+                var usrExMenu = new ToolStripMenuItem($"8: {csUsrExc}");
+                for (int i = 0; i < 8; i++)
+                {
+                    MIDIEventType usrType = MIDIEventType.UserExclusive1 + i;
+                    usrExMenu.DropDownItems.Add($"{i}: {csUsrExc}{i}", null, (s, e) => InsertEvent(usrType));
+                }
+                sysExMenu.DropDownItems.Add(usrExMenu);
             eventMenu.Items.Add(sysExMenu);
-            eventMenu.Items.Add($"8: {csFF}.", null, (s, e) => InsertEvent(MIDIEventType.Meta));
-            var loopMenu = new ToolStripMenuItem("9: Loop");
-            loopMenu.DropDownItems.Add($"0: {csLoopStart}.", null, (s, e) => InsertEvent(MIDIEventType.LoopStart));
-            loopMenu.DropDownItems.Add($"1: {csLoopEnd}.", null, (s, e) => InsertEvent(MIDIEventType.LoopEnd));
-            eventMenu.Items.Add(loopMenu);
-            eventMenu.Items.Add("P: Add PortPrefix.", null, (s, e) => InsertEvent(MIDIEventType.MetaPortPrefix));
-            eventMenu.Items.Add("C: Add MIDI CH.", null, (s, e) => InsertEvent(MIDIEventType.MIDICh));
-            eventMenu.Items.Add("K: Add Key Change.", null, (s, e) => InsertEvent(MIDIEventType.KeyChange));
+
+            var metaMenu = new ToolStripMenuItem($"7: {csFF}");
+                metaMenu.DropDownItems.Add($"0: {csLoopStart}", null, (s, e) => InsertEvent(MIDIEventType.LoopStart));
+                metaMenu.DropDownItems.Add($"1: {csLoopEnd}", null, (s, e) => InsertEvent(MIDIEventType.LoopEnd));
+                metaMenu.DropDownItems.Add($"2: {csXXSameMeas}", null, (s, e) => InsertEvent(MIDIEventType.SameMeas));
+                metaMenu.DropDownItems.Add($"3: {csMetaPortPrefix}", null, (s, e) => InsertEvent(MIDIEventType.MetaPortPrefix));
+                metaMenu.DropDownItems.Add($"4: {csMIDICh}", null, (s, e) => InsertEvent(MIDIEventType.MIDICh));
+                metaMenu.DropDownItems.Add($"5: {csKeyChange}", null, (s, e) => InsertEvent(MIDIEventType.KeyChange));
+            eventMenu.Items.Add(metaMenu);
 
         }
 

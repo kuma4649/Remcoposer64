@@ -584,6 +584,34 @@ namespace Remcoposer64.App
 
 
 
+        /// <summary>
+        /// ツールバーをメニューの下に横一列で並べる (デザイナ上の配置に依存しない)
+        /// </summary>
+        private void ArrangeToolStrips()
+        {
+            ToolStripPanel panel = toolStripContainer1.TopToolStripPanel;
+            ToolStrip[] strips = { toolStrip1, toolStrip2, toolStrip3 };
+
+            foreach (ToolStrip strip in strips)
+                panel.Controls.Remove(strip);
+
+            // メニューのすぐ下の行に、左から順に位置を指定して結合する
+            int x = 0;
+            int y = menuStrip1.Bottom;
+            foreach (ToolStrip strip in strips)
+            {
+                panel.Join(strip, x, y);
+                x = strip.Right;
+            }
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            // 画面の大きさが決まってから並べる
+            ArrangeToolStrips();
+        }
+
         private void Initial()
         {
             InitializeComponent();
