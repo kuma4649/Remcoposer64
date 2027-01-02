@@ -17,6 +17,7 @@ namespace Remcoposer64.App.form
         private DataGridViewRow waitShortCutRow;
         private int waitShortCutStep = 0;
         private int waitShortCutStroke = 1;
+        private AudioSettingPanel audioPanel;
 
         public frmSetting()
         {
@@ -41,6 +42,12 @@ namespace Remcoposer64.App.form
 
         private void Init()
         {
+            // 音声出力のタブを追加する
+            audioPanel = new AudioSettingPanel { Dock = DockStyle.Fill };
+            var tpAudio = new TabPage("Audio") { UseVisualStyleBackColor = true };
+            tpAudio.Controls.Add(audioPanel);
+            tcSetting.Controls.Add(tpAudio);
+            audioPanel.LoadFrom(setting.outputDevice);
 
             // コンボボックス列の設定候補を設定する
 
@@ -477,6 +484,9 @@ namespace Remcoposer64.App.form
                 }
                 setting.midiIn.lstMidiInInfo.Add(lstMii.ToArray());
             }
+
+            // 音声出力の設定
+            audioPanel.SaveTo(setting.outputDevice);
 
             // Playerのオプション
             setting.player.RCPMuteMode = cbRCPMuteMode.Checked;

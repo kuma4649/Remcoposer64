@@ -15,6 +15,7 @@ namespace Remcoposer64.Common
         public StepEditor stepEditor = new StepEditor();
         public MidiOut midiOut { get; set; } = new();
         public MidiIn midiIn { get; set; } = new();
+        public OutputDevice outputDevice { get; set; } = new();
         public ShortCutKey shortcut { get; set; } = new();
         public SysExFolder SysEx { get; set; } = new();
         public UI ui { get; set; } = new();
@@ -49,6 +50,7 @@ namespace Remcoposer64.Common
             setting.stepEditor = this.stepEditor.Copy();
             setting.midiOut = this.midiOut.Copy();
             setting.midiIn = this.midiIn.Copy();
+            setting.outputDevice = this.outputDevice.Copy();
             setting.shortcut = this.shortcut.Copy();
             setting.ui = this.ui.Copy();
             setting.common = this.common.Copy();
@@ -316,6 +318,29 @@ namespace Remcoposer64.Common
             }
         }
 
+
+        /// <summary>
+        /// 音声出力の設定 (MDPlayer の Setting.OutputDevice を移植)
+        /// </summary>
+        [Serializable]
+        public class OutputDevice
+        {
+            public const int DEV_WaveOut = 0;
+            public const int DEV_DirectSound = 1;
+            public const int DEV_Wasapi = 2;
+            public const int DEV_Asio = 3;
+
+            public int DeviceType { get; set; } = DEV_Wasapi;
+            public int Latency { get; set; } = 50;
+            public string WaveOutDeviceName { get; set; } = "";
+            public string DirectSoundDeviceName { get; set; } = "";
+            public string WasapiDeviceName { get; set; } = "";
+            public bool WasapiShareMode { get; set; } = true;
+            public string AsioDeviceName { get; set; } = "";
+            public int SampleRate { get; set; } = 48000;
+
+            public OutputDevice Copy() => (OutputDevice)MemberwiseClone();
+        }
 
         [Serializable]
         public class UI
