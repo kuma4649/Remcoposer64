@@ -1370,7 +1370,11 @@ namespace Remcoposer64.StepEditorPanelControl
             step--;
 
             string type = parts[1].Trim();
-            string body = parts[2].Trim();
+            // コメントとマーカーは、区切りの空白1つだけを除いて本文の空白を残す
+            bool isText = type == MdlMemoEvent.ClipboardStr || type == MdlMarkerEvent.ClipboardStr;
+            string body = !isText ? parts[2].Trim()
+                : parts[2].StartsWith(' ') ? parts[2][1..]
+                : parts[2];
 
             return MdlEvent.FromClipboard(type, eventManager, meas, step, body);
         }

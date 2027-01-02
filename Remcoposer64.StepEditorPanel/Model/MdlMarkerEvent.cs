@@ -153,17 +153,11 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)
         {
-            var vals = body.Split(',');
-            if (vals.Length < 3) return null;
-            if (!int.TryParse(vals[0], out int st)) { WinApi.Beep(); return null; }
-            if (!int.TryParse(vals[1], out int cc)) { WinApi.Beep(); return null; }
-            if (!int.TryParse(vals[2], out int val)) { WinApi.Beep(); return null; }
-
+            // 本文はそのまま使う (カンマや数値以外の文字も含められる)
             return new MIDIMarkerEvent()
             {
                 Meas = meas,
                 Step = step,
-                ST = st,
                 Text = body,
             };
         }
