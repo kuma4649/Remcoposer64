@@ -94,7 +94,11 @@ namespace Remcoposer64.Core.Player
             bool playedAllTracks = true;
             ProcessFrameTrack(nTrk, ref playedAllTracks);
 
-            if (playedAllTracks && !zanGT)
+            if (StopRequested)
+            {
+                FinishByStop();
+            }
+            else if (playedAllTracks && !zanGT)
             {
                 _project.Information.Played = true;
                 IsFinished = true;
@@ -126,7 +130,7 @@ namespace Remcoposer64.Core.Player
 
 
 
-            while (prt.CurrentEvent != null)
+            while (prt.CurrentEvent != null && !StopRequested)
             {
                 // 指定小節迄の演奏スキップ制御及び演奏完了制御
                 if (SkipFrameCount > 0)

@@ -27,7 +27,7 @@
             KeyCode = ((MIDIKeyScanEvent)other).KeyCode;
         }
 
-        /// <summary>操作の番号の意味 (rcm2smf の表と同じ)</summary>
+        /// <summary>操作の番号の意味 (rcm2smf の表を参考にしている。ミュートはコマンドのあるトラックが対象)</summary>
         public static string GetActionName(int keyCode)
         {
             return keyCode switch
@@ -39,7 +39,7 @@
                 >= 33 and <= 40 => $"Track {keyCode - 22}",
                 48 => "Track 10",
                 >= 49 and <= 57 => $"Track {keyCode - 48}",
-                61 => "Mute Tr1",
+                61 => "Mute",
                 _ => ""
             };
         }

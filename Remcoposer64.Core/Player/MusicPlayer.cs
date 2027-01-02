@@ -46,6 +46,9 @@ namespace Remcoposer64.Core.Player
              17,  17,  17,  17,  17,  17,  16,  16,  16,  16,  16,  16,  15,  15,  15,  15,
         ];
 
+        // KeyScan の停止が指定された
+        protected bool StopRequested = false;
+
         protected int _meas = 0;
         protected int _step = 0;
         protected int _tick = 0;
@@ -119,6 +122,7 @@ namespace Remcoposer64.Core.Player
 
             _currentPpq = 0;
             RelativeTempoChangeSW = false; // 前回の演奏の変化を持ち越さない
+            StopRequested = false;
 
             Remcoposer64.ProjectData.Common.ClearPlayedFlag(_project);
 
@@ -229,7 +233,11 @@ namespace Remcoposer64.Core.Player
                 nTrk = nTrk.Next;
             }
 
-            if (playedAllTracks && !zanGT)
+            if (StopRequested)
+            {
+                FinishByStop();
+            }
+            else if (playedAllTracks && !zanGT)
             {
                 _project.Information.Played = true;
                 IsFinished = true;
@@ -283,7 +291,7 @@ namespace Remcoposer64.Core.Player
             playedAllParts = false;
 
             if (frameCounter < prt.CurrentEventFrame + trk.St) return false;
-            while (prt.CurrentEvent != null)
+            while (prt.CurrentEvent != null && !StopRequested)
             {
                 MIDIEvent evt = prt.CurrentEvent.Value;
 
@@ -295,6 +303,28 @@ namespace Remcoposer64.Core.Player
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// 鳴っている音を消して演奏を終える (KeyScan の停止)
+        /// </summary>
+        protected void FinishByStop()
+        {
+            if (aryNoteOnTable != null)
+            {
+                for (int device = 0; device < aryNoteOnTable.Length; device++)
+                    for (int ch = 0; ch < aryNoteOnTable[device].Length; ch++)
+                        for (int note = 0; note < MidiNoteCount; note++)
+                        {
+                            if (aryNoteOnTable[device][ch][note] <= 0) continue;
+
+                            aryNoteOnTable[device][ch][note] = 0;
+                            SendNoteOff(device, ch, note);
+                        }
+            }
+
+            _project.Information.Played = true;
+            IsFinished = true;
         }
 
         protected void UpdateTempo()
@@ -452,11 +482,12 @@ namespace Remcoposer64.Core.Player
 
             int? channel = trk.PlayOutChannel;
             int transpose = trk.Key ?? 0;
-            bool send1 = hasSolo ? trk.Solo : !trk.Mute;
+            bool audible = (hasSolo ? trk.Solo : !trk.Mute) && !trk.PlayMute;
+            bool send1 = audible;
             bool send2 = true;
             if (_setting.player.RCPMuteMode == true)
             {
-                send2 = hasSolo ? trk.Solo : !trk.Mute;
+                send2 = audible;
             }
 
             switch (evt.Type)
@@ -787,12 +818,46 @@ namespace Remcoposer64.Core.Player
                     }
 
                 case MIDIEventType.OutSideProc:
-                    // 外部コマンドの実行は未対応 (時間だけが進む)
-                    break;
+                    {
+                        // 外部コマンドは実行しない (ログだけ出して時間を進める)
+                        MIDIExtCmdEvent xevt = (MIDIExtCmdEvent)evt;
+                        Common.Log.Write(
+                            LogLevel.Warning,
+                            $"Track {trk.Number + 1}: External command is not executed: {MIDIExtCmdEvent.GetKindName(xevt.Kind)} {xevt.Command}");
+                        break;
+                    }
 
                 case MIDIEventType.KeyScan:
-                    // キー操作の実行は未対応 (時間だけが進む)
-                    break;
+                    {
+                        int code = ((MIDIKeyScanEvent)evt).KeyCode;
+                        string action = $"{code} {MIDIKeyScanEvent.GetActionName(code)}";
+
+                        switch (code)
+                        {
+                            case 23: // 演奏停止。途中からの演奏で読み飛ばしている間は無視する
+                                if (SkipFrameCount <= 0) StopRequested = true;
+                                break;
+
+                            case 61: // このコマンドがあるトラックのミュートを切り替える
+                                trk.PlayMute = !trk.PlayMute;
+                                break;
+
+                            case 32:
+                            case >= 33 and <= 40:
+                            case >= 48 and <= 57: // 画面の切り替え
+                                Common.Log.Write(
+                                    LogLevel.Warning,
+                                    $"Track {trk.Number + 1}: KeyScan is not supported: {action}");
+                                break;
+
+                            default:
+                                Common.Log.Write(
+                                    LogLevel.Error,
+                                    $"Track {trk.Number + 1}: KeyScan is not implemented (T.B.D.): {action}");
+                                break;
+                        }
+                        break;
+                    }
 
                 case MIDIEventType.KeyChange:
                     // 調号の情報なので、演奏では何もしない

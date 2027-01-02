@@ -64,12 +64,19 @@ namespace Remcoposer64.ProjectData
         }
 
         /// <summary>
+        /// 演奏中の KeyScan によるミュート。Mute は書き換わらない
+        /// </summary>
+        [XmlIgnore]
+        public bool PlayMute { get; set; }
+
+        /// <summary>
         /// 演奏中に変更された状態を初期設定に戻す
         /// </summary>
         public void ResetPlayState()
         {
             _playOutDevice = null;
             _isPlayChannelChanged = false;
+            PlayMute = false;
         }
         private int[] _NoteGateTime = new int[128];
 
