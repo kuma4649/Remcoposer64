@@ -28,12 +28,16 @@ namespace Vst3Test
         private readonly Button btnParams = new() { Text = "Copy Program Info", AutoSize = true };
         private int noteChannel;
 
+        // 音声出力の設定
+        private readonly Button btnAudio = new() { Text = "Audio Settings", AutoSize = true };
+        private OutputDevice outputDevice = OutputDevice.Load();
+
         // 0 始まりのチャンネル番号
         private int Channel => (int)numChannel.Value - 1;
 
         private Vst3Module module;
         private Vst3Plugin plugin;
-        private WasapiPlayer player;
+        private IWavePlayer player;
         private EditorForm editor;
 
         public MainForm()
@@ -56,6 +60,8 @@ namespace Vst3Test
             panel.SetFlowBreak(lblSupport, true);
             panel.Controls.Add(btnParams);
             btnParams.Click += (s, e) => CopyProgramInfo();
+            panel.Controls.Add(btnAudio);
+            btnAudio.Click += (s, e) => ShowAudioSettings();
 
             numChannel.ValueChanged += (s, e) => ShowSupport();
             trkVolume.ValueChanged += (s, e) =>
@@ -101,27 +107,85 @@ namespace Vst3Test
                     return;
                 }
 
-                // 出力デバイスと同じサンプリング周波数でプラグインを作る
-                player = new WasapiPlayerBuilder()
-                    .WithSharedMode()
-                    .WithEventSync()
-                    .WithLatency(50)
-                    .Build();
-                int sampleRate = player.DeviceMixFormat.SampleRate;
-
-                plugin = module.CreatePlugin(instrument, sampleRate, MaxBlockSize);
-                player.Init(new Vst3InstrumentSampleProvider(plugin).ToWaveProvider());
-                player.Play();
+                // 設定のサンプリング周波数でプラグインを作る
+                plugin = module.CreatePlugin(instrument, outputDevice.SampleRate, MaxBlockSize);
+                StartOutput();
 
                 btnNote.Enabled = true;
                 btnEditor.Enabled = true;
-                lblStatus.Text = $"{instrument.Name} : {sampleRate} Hz, {plugin.OutputChannelCount} ch";
+                lblStatus.Text = $"{instrument.Name} : {plugin.SampleRate} Hz, {plugin.OutputChannelCount} ch";
                 ShowSupport();
             }
             catch (Exception ex)
             {
                 UnloadPlugin();
                 CenteredMessageBox.Show(this, $"Failed to load the plug-in.\n{ex.Message}", Text,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // 設定した出力先で再生を始める。失敗したら既定の WaveOut にする (MDPlayer と同じ)
+        private void StartOutput()
+        {
+            var source = new Vst3InstrumentSampleProvider(plugin);
+            try
+            {
+                player = AudioOutput.Create(outputDevice, source);
+                player.Play();
+            }
+            catch (Exception ex)
+            {
+                player?.Dispose();
+                player = null;
+                CenteredMessageBox.Show(this,
+                    $"Failed to open the audio device. WaveOut is used instead.\n{ex.Message}", Text,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+                var fallback = outputDevice.Copy();
+                fallback.DeviceType = OutputDevice.DEV_WaveOut;
+                fallback.WaveOutDeviceName = "";
+                player = AudioOutput.Create(fallback, source);
+                player.Play();
+            }
+        }
+
+        private void StopOutput()
+        {
+            player?.Stop();
+            player?.Dispose();
+            player = null;
+        }
+
+        private void ShowAudioSettings()
+        {
+            OutputDevice edited = outputDevice.Copy();
+            using (var dialog = new AudioSettingForm(edited))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            }
+            outputDevice = edited;
+
+            try
+            {
+                outputDevice.Save();
+                if (plugin == null) return;
+
+                if (plugin.SampleRate == outputDevice.SampleRate)
+                {
+                    StopOutput();
+                    StartOutput();
+                }
+                else
+                {
+                    // 周波数が変わるときはプラグインを作り直す。音色などの状態は引き継ぐ
+                    byte[] state = plugin.SaveState();
+                    LoadPlugin();
+                    plugin?.LoadState(state);
+                }
+            }
+            catch (Exception ex)
+            {
+                CenteredMessageBox.Show(this, $"Failed to apply the audio settings.\n{ex.Message}", Text,
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -223,9 +287,7 @@ namespace Vst3Test
             editor?.Close();
             editor = null;
 
-            player?.Stop();
-            player?.Dispose();
-            player = null;
+            StopOutput();
 
             plugin?.Dispose();
             plugin = null;
