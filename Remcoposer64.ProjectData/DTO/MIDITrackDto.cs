@@ -10,6 +10,7 @@
 
         public int OutDevice { get; set; }
         public int? OutChannel { get; set; }
+        public string VstiId { get; set; }
         public int InDevice { get; set; }
         public int? InChannel { get; set; }
 

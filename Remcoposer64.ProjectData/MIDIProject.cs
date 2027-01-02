@@ -24,6 +24,10 @@ namespace Remcoposer64.ProjectData
         /// <summary>パレットを変更して、まだ保存していない</summary>
         public bool VstiPaletteModified { get; set; } = false;
 
+        /// <summary>Id に一致するパレットの行。無ければ null</summary>
+        public VstiPaletteItem FindVsti(string id)
+            => id == null ? null : VstiPalette.FirstOrDefault(v => v.Id == id);
+
         public MIDIProject()
         {
         }
@@ -212,6 +216,7 @@ namespace Remcoposer64.ProjectData
                 DPLayout = GetDPLayoutDto(src.DockPanelLayout),
                 VstiPalette = src.VstiPalette.Select(v => new VstiPaletteItemDto
                 {
+                    Id = v.Id,
                     Name = v.Name,
                     PluginName = v.PluginName,
                     PluginPath = v.PluginPath,
@@ -314,6 +319,7 @@ namespace Remcoposer64.ProjectData
 
                     OutDevice = trk.OutDevice,
                     OutChannel = trk.OutChannel,
+                    VstiId = trk.VstiId,
                     InDevice = trk.InDevice,
                     InChannel = trk.InChannel,
 
@@ -987,6 +993,7 @@ namespace Remcoposer64.ProjectData
             // パレットが無い以前のファイルは、空のままになる
             prj.VstiPalette = (dto.VstiPalette ?? new()).Select(v => new VstiPaletteItem
             {
+                Id = v.Id ?? Guid.NewGuid().ToString("N"),
                 Name = v.Name ?? "",
                 PluginName = v.PluginName ?? "",
                 PluginPath = v.PluginPath ?? "",
@@ -1019,6 +1026,7 @@ namespace Remcoposer64.ProjectData
                 // デバイス設定
                 track.OutDevice = trackDto.OutDevice;
                 track.OutChannel = trackDto.OutChannel;
+                track.VstiId = trackDto.VstiId;
                 track.InDevice = trackDto.InDevice;
                 track.InChannel = trackDto.InChannel;
 

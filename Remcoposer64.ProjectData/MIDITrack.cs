@@ -60,7 +60,8 @@ namespace Remcoposer64.ProjectData
         public int PlayOutDevice
         {
             set { _playOutDevice = value; }
-            get { return _playOutDevice ?? OutDevice; }
+            // VSTi に割り当てたトラックは、ハードウェアには出力しない
+            get { return VstiId != null ? -1 : _playOutDevice ?? OutDevice; }
         }
 
         /// <summary>
@@ -89,6 +90,16 @@ namespace Remcoposer64.ProjectData
         public string Comment { get; set; } = "";
 
         public int OutDevice { get; set; } = -1;
+
+        /// <summary>
+        /// 出力先の VSTi (VstiPaletteItem.Id)。null はハードウェア (OutDevice) に出力する。
+        /// 割り当て中も OutDevice は残しておく
+        /// </summary>
+        public string VstiId { get; set; } = null;
+
+        /// <summary>ハードウェアの出力先。VSTi に割り当てている場合は -1</summary>
+        [XmlIgnore]
+        public int HardwareOutDevice => VstiId == null ? OutDevice : -1;
         public int? OutChannel { get; set; } = 0;
         public int InDevice { get; set; } = -1;
         public int? InChannel { get; set; } = 0;
@@ -538,6 +549,7 @@ namespace Remcoposer64.ProjectData
 
                 OutDevice = OutDevice,
                 OutChannel = OutChannel,
+                VstiId = VstiId,
 
                 InDevice = InDevice,
                 InChannel = InChannel,

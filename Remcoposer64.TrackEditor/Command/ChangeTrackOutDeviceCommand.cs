@@ -12,30 +12,38 @@ namespace Remcoposer64.TrackEditor.Command
         private readonly MIDITrack track;
         private readonly int oldValue;
         private readonly int newValue;
+        private readonly string oldVstiId;
+        private readonly string newVstiId;
 
         public ChangeTrackOutDeviceCommand(
             MIDITrack track,
             int oldValue,
-            int newValue)
+            int newValue,
+            string oldVstiId = null,
+            string newVstiId = null)
         {
             this.track = track;
             this.oldValue = oldValue;
             this.newValue = newValue;
+            this.oldVstiId = oldVstiId;
+            this.newVstiId = newVstiId;
         }
 
         public void Execute()
         {
             track.OutDevice = newValue;
+            track.VstiId = newVstiId;
         }
 
         public void Unexecute()
         {
             track.OutDevice = oldValue;
+            track.VstiId = oldVstiId;
         }
 
         public override string ToString()
         {
-            return $"OutDevice {oldValue}->{newValue}";
+            return $"OutDevice {oldVstiId ?? oldValue.ToString()}->{newVstiId ?? newValue.ToString()}";
         }
     }
 }

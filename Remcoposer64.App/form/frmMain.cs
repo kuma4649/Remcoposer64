@@ -445,7 +445,11 @@ namespace Remcoposer64.App
             {
                 vstiPalette = null;
             };
-            vstiPalette.paletteChanged = UpdateTitle;
+            vstiPalette.paletteChanged = () =>
+            {
+                UpdateTitle();
+                frmProject?.Refresh(); // トラックの出力先の表示を更新する
+            };
             vstiPalette.SetProject(currentProject);
 
             vstiPalette.Show(dockPanel1, new Rectangle(0, 0, 570, 260));
@@ -931,7 +935,7 @@ namespace Remcoposer64.App
             string ext = Path.GetExtension(fileName).ToLower();
 
             // SMF / RCP / G36 には VSTi パレットを保存できない
-            if (currentProject?.VstiPalette.Count > 0)
+            if (currentProject != null && currentProject.Track.Any(t => currentProject.FindVsti(t.VstiId) != null))
             {
                 Common.CenteredMessageBox.Show(this, "VSTi information is not saved in SMF / RCP / G36 files.",
                                 "Export", MessageBoxButtons.OK, MessageBoxIcon.Warning);

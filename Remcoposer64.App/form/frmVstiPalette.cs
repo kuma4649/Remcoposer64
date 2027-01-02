@@ -115,10 +115,17 @@ namespace Remcoposer64.App.form
             int index = dgvPalette.CurrentCell?.RowIndex ?? -1;
             if (project == null || index < 0) return;
 
-            var result = CenteredMessageBox.Show(this,
-                $"Delete \"{project.VstiPalette[index].Name}\" from the palette?", Text,
+            var item = project.VstiPalette[index];
+            var users = project.Track.Where(t => t.VstiId == item.Id).ToList();
+            string message = $"Delete \"{item.Name}\" from the palette?";
+            if (users.Count > 0)
+                message += $"\r\n{users.Count} track(s) using it will return to the hardware output.";
+
+            var result = CenteredMessageBox.Show(this, message, Text,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result != DialogResult.Yes) return;
+
+            foreach (var track in users) track.VstiId = null;
 
             project.VstiPalette.RemoveAt(index);
             Changed();

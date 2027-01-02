@@ -299,7 +299,7 @@ namespace Remcoposer64.Core
                 }
                 else
                 {
-                    int ch = (t.OutChannel == null ? 0 : (int)t.OutChannel) + t.OutDevice * 16;
+                    int ch = (t.OutChannel == null ? 0 : (int)t.OutChannel) + (t.VstiId == null ? t.OutDevice : Math.Max(t.OutDevice, 0)) * 16;
                     body.Add((byte)ch);
                 }
 

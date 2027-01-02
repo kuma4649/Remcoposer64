@@ -2,6 +2,7 @@ namespace Remcoposer64.ProjectData.DTO
 {
     public class VstiPaletteItemDto
     {
+        public string Id { get; set; }
         public string Name { get; set; }
         public string PluginName { get; set; }
         public string PluginPath { get; set; }

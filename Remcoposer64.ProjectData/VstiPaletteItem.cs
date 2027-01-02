@@ -5,6 +5,9 @@ namespace Remcoposer64.ProjectData
     /// </summary>
     public class VstiPaletteItem
     {
+        /// <summary>トラックから参照するための番号。並べ替えても変わらない</summary>
+        public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
         public string Name { get; set; } = "";
         public string PluginName { get; set; } = "";
         public string PluginPath { get; set; } = "";

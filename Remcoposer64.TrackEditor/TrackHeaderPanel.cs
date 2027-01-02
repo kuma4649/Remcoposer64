@@ -234,7 +234,12 @@ namespace Remcoposer64.TrackEditor.Internal
 
                     // MIDI Out
                     name = "( Not Selected )";
-                    if (midiOutDevices != null && midiOutDevices.Length > 0)
+                    if (trk.Value.VstiId != null)
+                    {
+                        var vsti = Project.FindVsti(trk.Value.VstiId);
+                        if (vsti != null) name = $"VSTi: {vsti.Name}";
+                    }
+                    else if (midiOutDevices != null && midiOutDevices.Length > 0)
                     {
                         if (trk.Value.OutDevice >= 0)
                         {

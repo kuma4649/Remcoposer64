@@ -1559,7 +1559,7 @@ namespace Remcoposer64.StepEditorPanelControl
         {
             if (track == null || track.OutChannel == null) return;
 
-            int deviceNumber = track.OutDevice;
+            int deviceNumber = track.HardwareOutDevice;
             int channel = (int)track.OutChannel;
 
             PlayNoteRequested?.Invoke(this, new PlayNoteEventArgs(deviceNumber, channel, keyNumber));

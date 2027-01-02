@@ -1212,6 +1212,9 @@ namespace Remcoposer64.TrackEditor
                     Setting.midiOut.CurrentDev];
             if (devs == null) return;
 
+            // VSTi パレットの行は、ハードウェアの下に並べる (Value は devs.Length から)
+            var palette = Project.VstiPalette;
+
             for (int i = 0; i < devs.Length; i++)
             {
                 items.Add(
@@ -1222,13 +1225,25 @@ namespace Remcoposer64.TrackEditor
                     });
             }
 
+            for (int i = 0; i < palette.Count; i++)
+            {
+                items.Add(
+                    new SimpleCandidateForm.CandidateItem()
+                    {
+                        Value = devs.Length + i,
+                        Text = $"VSTi: {palette[i].Name}"
+                    });
+            }
+
+            int vstiIndex = palette.FindIndex(v => v.Id == TrackCursor.Track.Value.VstiId);
+
             candidateForm?.Dispose();
             candidateForm = null;
 
             candidateForm =
                 new SimpleCandidateForm(
                     items,
-                    TrackCursor.Track.Value.OutDevice,
+                    vstiIndex >= 0 ? devs.Length + vstiIndex : TrackCursor.Track.Value.OutDevice,
                     SimpleCandidateForm.CandidateFilterMode.Text,
                     1,
                     CandidateLayoutMode.VerticalList);
@@ -1238,14 +1253,21 @@ namespace Remcoposer64.TrackEditor
                 MIDITrack track =
                     TrackCursor.Track.Value;
 
-                if (track.OutDevice == item.Value)
+                // VSTi を選んだときは OutDevice を変えない
+                bool isVsti = item.Value >= devs.Length;
+                int newDevice = isVsti ? track.OutDevice : item.Value;
+                string newVstiId = isVsti ? palette[item.Value - devs.Length].Id : null;
+
+                if (track.OutDevice == newDevice && track.VstiId == newVstiId)
                     return;
 
                 UndoRedoManager.Execute(
                     new ChangeTrackOutDeviceCommand(
                         track,
                         track.OutDevice,
-                        item.Value));
+                        newDevice,
+                        track.VstiId,
+                        newVstiId));
                 Debug.WriteLine(UndoRedoManager.GetDebugInfo());
 
                 RefreshCursor();
