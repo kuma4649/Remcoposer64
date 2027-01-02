@@ -245,7 +245,7 @@ namespace Remcoposer64.Common.Render
                 _ => "Resource\\rFont_16.png"
             };
 
-            using var bmp = new Bitmap(file);
+            using var bmp = new Bitmap(Common.GetResourcePath(file));
             fontSize.Width = size; fontSize.Height = size;
             cache = new AsciiMonoCache(bmp, size, size);
         }
@@ -282,7 +282,7 @@ namespace Remcoposer64.Common.Render
             _Window = handle;
             _DC = WinApi.GetDC(handle);
 
-            using var bmp = new Bitmap("Resource\\rFont_16.png");
+            using var bmp = new Bitmap(Common.GetResourcePath("Resource\\rFont_16.png"));
             fontSize.Width = 16; fontSize.Height = 16;
             cache = new AsciiMonoCache(bmp, 16, 16);
             CreateMeiryoFont(16); // 好きなサイズ

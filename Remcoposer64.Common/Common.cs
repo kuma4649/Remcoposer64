@@ -42,6 +42,12 @@ namespace Remcoposer64.Common
             }
         }
 
+        /// <summary>
+        /// Resource フォルダなど、実行ファイルと一緒に置くファイルの絶対パスを返す
+        /// </summary>
+        public static string GetResourcePath(string relativePath)
+            => Path.Combine(AppContext.BaseDirectory, relativePath);
+
         public static void SetExecutablePath(string executablePath)
         {
             try

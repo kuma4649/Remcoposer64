@@ -142,7 +142,7 @@ namespace Remcoposer64.Common.Render
             textFormat?.Dispose();
             //textFormat = dwFactory.CreateTextFormat("Courier New", fontSize);
             textFormat = dwFactory.CreateTextFormat(FontName, fontSize);
-            using var bmp = new Bitmap(string.Format("Resource\\rFont_{0:d02}.png", fontSize));
+            using var bmp = new Bitmap(Common.GetResourcePath(string.Format("Resource\\rFont_{0:d02}.png", fontSize)));
             cache?.Dispose();
             cache = new AsciiMonoCache(bmp, fontSize, fontSize);
 
@@ -235,7 +235,7 @@ namespace Remcoposer64.Common.Render
             imageResources.Remove(imageID);
 
             using var decoder =
-                wicFactory.CreateDecoderFromFileName(filePath);
+                wicFactory.CreateDecoderFromFileName(Common.GetResourcePath(filePath));
 
             using var frame =
                 decoder.GetFrame(0);
@@ -292,7 +292,7 @@ namespace Remcoposer64.Common.Render
             brushFg = renderTarget.CreateSolidColorBrush(new Color4(1, 1, 1, 1));
             brushBg = renderTarget.CreateSolidColorBrush(new Color4(0, 0, 0, 1));
 
-            using var bmp = new Bitmap("Resource\\rFont_16.png");
+            using var bmp = new Bitmap(Common.GetResourcePath("Resource\\rFont_16.png"));
             fontSize = 16;
             cache = new AsciiMonoCache(bmp, 16, 16);
 
