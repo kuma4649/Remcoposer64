@@ -14,4 +14,5 @@
   <Project Path="Remcoposer64.Test/Remcoposer64.Test.csproj" Id="4f382f4d-f1a5-496b-99f2-2d0461c89d66" />
   <Project Path="Remcoposer64.TrackEditor/Remcoposer64.TrackEditor.csproj" />
   <Project Path="Remcoposer64.UndoRedoManager/Remcoposer64.UndoRedoManager.csproj" Id="4045930a-4260-40b2-844b-cae10431f9f8" />
+  <Project Path="Vst3Test/Vst3Test.csproj" />
 </Solution>
