@@ -9,10 +9,20 @@ namespace Remcoposer64.TrackEditor
     {
         public LinkedListNode<MIDITrack> TrackNode { get; }
 
+        /// <summary>ダブルクリックしたパート。パート以外を選んだ場合は null</summary>
+        public MIDIPart Part { get; }
+
+        /// <summary>パート先頭からの位置 (tick)</summary>
+        public long Tick { get; }
+
         public TrackDoubleClickEventArgs(
-            LinkedListNode<MIDITrack> trackNode)
+            LinkedListNode<MIDITrack> trackNode,
+            MIDIPart part = null,
+            long tick = 0)
         {
             TrackNode = trackNode;
+            Part = part;
+            Tick = tick;
         }
     }
 }

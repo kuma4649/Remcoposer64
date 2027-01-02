@@ -47,11 +47,13 @@ namespace Remcoposer64.TrackEditor
         public event EventHandler<TrackDoubleClickEventArgs> TrackDoubleClicked;
 
         internal void RaiseTrackDoubleClicked(
-            LinkedListNode<MIDITrack> trk)
+            LinkedListNode<MIDITrack> trk,
+            MIDIPart part = null,
+            long tick = 0)
         {
             TrackDoubleClicked?.Invoke(
                 this,
-                new TrackDoubleClickEventArgs(trk));
+                new TrackDoubleClickEventArgs(trk, part, tick));
         }
 
         public int FirstVisibleTrack =>

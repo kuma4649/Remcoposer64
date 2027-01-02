@@ -1626,9 +1626,133 @@ namespace Remcoposer64.StepEditorPanelControl
             this.track = trk;
         }
 
+        private MIDIPart currentPart;
+
         public void SetPartData(MIDIPart prt)
         {
+            currentPart = prt;
             eventManager.SetPartData(prt);
+        }
+
+        /// <summary>
+        /// パート先頭からの位置 (tick) にあるイベントへカーソルを移動する
+        /// </summary>
+        public void MoveCursorToTick(long tick)
+        {
+            if (currentPart == null) return;
+
+            LinkedListNode<MIDIEvent> target = FindEventAtTick(currentPart, tick);
+            if (target == null) return;
+
+            int row = 0;
+            for (var n = currentPart.Event.First; n != null && n != target; n = n.Next) row++;
+
+            cursor.ClearSelection();
+            cursor.Index = row;
+            cursor.Position = 0;
+            cursor.EventNode = eventManager.GetEventNodeAtIndex(row);
+
+            // 前後が見えるように、画面の上から1/3のあたりに表示する
+            ScreenUpdate(Math.Max(0, row - Math.Max(0, VisibleRows) / 3));
+        }
+
+        /// <summary>
+        /// ループと Same Meas を展開しながら、指定位置のイベントを探す (TrackEditor の簡易ピアノロールと同じたどり方)。
+        /// Same Meas の展開先にあたる場合は、その Same Meas の行を返す
+        /// </summary>
+        private static LinkedListNode<MIDIEvent> FindEventAtTick(MIDIPart part, long tick)
+        {
+            var loopStack = new Stack<(LinkedListNode<MIDIEvent>, int?)>();
+            var sameStack = new Stack<LinkedListNode<MIDIEvent>>();
+            Dictionary<(int track, int part, int meas), LinkedListNode<MIDIEvent>> measureStartNode = new();
+            Remcoposer64.ProjectData.Common.BuildMeasureStartNode(measureStartNode, part, 0, 0);
+
+            LinkedListNode<MIDIEvent> sameMeasRow = null; // 展開中の Same Meas の行
+            LinkedListNode<MIDIEvent> firstNote = null;   // 同じ位置に並ぶ最初のノート (和音用)
+            var nEvt = part.Event.First;
+            long now = 0;
+
+            while (nEvt != null)
+            {
+                switch (nEvt.Value.Type)
+                {
+                    case MIDIEventType.LoopStart:
+                        loopStack.Push((nEvt.Next, null));
+                        nEvt = nEvt.Next;
+                        continue;
+
+                    case MIDIEventType.LoopEnd:
+                        if (loopStack.Count > 0)
+                        {
+                            var (start, count) = loopStack.Pop();
+                            int rest = (count ?? ((MIDILoopEndEvent)nEvt.Value).LoopCounter) - 1;
+                            if (rest > 0)
+                            {
+                                loopStack.Push((start, rest));
+                                nEvt = start;
+                                continue;
+                            }
+                        }
+                        nEvt = nEvt.Next;
+                        continue;
+
+                    case MIDIEventType.SameMeas:
+                        if (sameStack.Count > 0)
+                        {
+                            nEvt = sameStack.Pop();
+                            continue;
+                        }
+
+                        sameMeasRow = nEvt;
+                        bool first = true;
+                        while (nEvt.Value.Type == MIDIEventType.SameMeas)
+                        {
+                            var key = (0, 0, ((MIDISameMeasEvent)nEvt.Value).RepeatMeas);
+                            if (!measureStartNode.TryGetValue(key, out var jump)
+                                || jump.Value.Type == MIDIEventType.BarLine)
+                            {
+                                nEvt = nEvt.Next;
+                                break;
+                            }
+
+                            if (jump == nEvt) // 自己参照
+                            {
+                                nEvt = nEvt.Next;
+                                break;
+                            }
+
+                            if (first) sameStack.Push(nEvt.Next);
+                            first = false;
+                            nEvt = jump;
+                        }
+                        continue;
+
+                    case MIDIEventType.BarLine:
+                    case MIDIEventType.MetaEndOfTrack:
+                        if (sameStack.Count > 0)
+                        {
+                            nEvt = sameStack.Pop();
+                            continue;
+                        }
+                        break;
+                }
+
+                LinkedListNode<MIDIEvent> row = sameStack.Count > 0 ? sameMeasRow : nEvt;
+                if (nEvt.Value.Type == MIDIEventType.NoteON) firstNote ??= row;
+
+                int st = nEvt.Value.ST;
+                if (nEvt.Value.Type != MIDIEventType.BarLine && st > 0)
+                {
+                    if (tick < now + st) return firstNote ?? row;
+
+                    now += st;
+                    firstNote = null;
+                }
+                nEvt = nEvt.Next;
+            }
+
+            // 最後より後ろなら End of track
+            return part.Event.Last;
         }
 
         public void RefreshScrollBar()

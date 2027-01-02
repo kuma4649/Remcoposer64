@@ -379,6 +379,22 @@ namespace Remcoposer64.TrackEditor.Internal
                 trk = trk.Next;
             }
 
+            if (trk == null)
+                return;
+
+            // パートの箱の上なら、そのパートと箱の中の位置を渡す
+            for (var part = trk.Value.getStartPartNode(); part != null; part = part.Next)
+            {
+                long x = TickToX(part.Value.StartTick);
+                long w = Math.Max(1, TickToWidth(part.Value.LengthTick));
+                if (e.X < x || e.X >= x + w) continue;
+
+                // 音符は枠の内側から描いているので、枠の幅を差し引く
+                long tick = (long)(Math.Max(0, e.X - x - pxTrackBorderLineThin) / tickZoom);
+                TrackEditorControl.RaiseTrackDoubleClicked(trk, part.Value, tick);
+                return;
+            }
+
             TrackEditorControl.RaiseTrackDoubleClicked(trk);
         }
 

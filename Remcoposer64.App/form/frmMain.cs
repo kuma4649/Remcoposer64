@@ -980,8 +980,7 @@ namespace Remcoposer64.App
         {
             MIDITrack trk = e.TrackNode.Value;
 
-            LinkedListNode<MIDIPart> part =
-                trk.getStartPartNode();
+            MIDIPart part = e.Part ?? trk.getStartPartNode()?.Value;
 
             if (part == null)
                 return;
@@ -990,7 +989,7 @@ namespace Remcoposer64.App
                 new frmStepEditor(
                     this,
                     trk,
-                    part.Value,
+                    part,
                     undoMng);
 
             stepEditors.Add(frm);
@@ -1000,6 +999,11 @@ namespace Remcoposer64.App
             //new Rectangle(0, 0, 816, 480));
 
             frm.Size = new Size(816, 480);
+
+            // パートの上をダブルクリックした場合は、その位置にカーソルを合わせる
+            // (表示行数が決まるように、サイズを設定した後で行う)
+            if (e.Part != null)
+                frm.MoveCursorToTick(e.Tick);
         }
 
         private void UpdateInformation(MIDIProject project)

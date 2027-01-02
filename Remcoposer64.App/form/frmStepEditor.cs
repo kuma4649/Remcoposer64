@@ -54,6 +54,13 @@ namespace Remcoposer64.App.form
             UpdateFormTitle();
         }
 
+        /// <summary>パート先頭からの位置 (tick) のイベントへカーソルを移動する</summary>
+        public void MoveCursorToTick(long tick)
+        {
+            stepEditorPanel1.MoveCursorToTick(tick);
+            stepEditorPanel1.Focus();
+        }
+
         private void StepEditorPanel1_DiapStatusEvent(string msg)
         {
             parent.DispStatus(msg);
