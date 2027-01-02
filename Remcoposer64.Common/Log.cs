@@ -26,12 +26,18 @@ namespace Remcoposer64.Common
             sjisEnc = Encoding.GetEncoding("Shift_JIS");
         }
 
+        // ログは設定ファイルと同じフォルダに出力する。
+        // カレントディレクトリに左右されないように、毎回フルパスを組み立てる
         private static void CheckPath()
         {
-            if (path != "") return;
-            string fullPath = Common.settingFilePath;
-            path = Path.Combine(fullPath, Common.cntLogFilename);
-            if (File.Exists(path)) File.Delete(path);
+            string dir = Common.settingFilePath;
+            if (string.IsNullOrEmpty(dir)) dir = Common.GetApplicationDataFolder(true);
+            string fullPath = Path.GetFullPath(Path.Combine(dir, Common.cntLogFilename));
+            if (fullPath == path) return;
+
+            // 出力先が決まったら、前回のログを消して書き始める
+            if (File.Exists(fullPath)) File.Delete(fullPath);
+            path = fullPath;
         }
 
         private static void logging(LogLevel logLvl, string msg, params object[] prm)

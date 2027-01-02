@@ -645,6 +645,9 @@ namespace Remcoposer64.App
         {
             InitializeComponent();
 
+            // ログの出力先が決まるように、最初の出力より前に設定する
+            Common.Common.SetExecutablePath(Application.ExecutablePath);
+
             Log.Write(LogLevel.Information, "Start initialization.");
 
             statusTimer.Interval = 10_000;
@@ -657,7 +660,6 @@ namespace Remcoposer64.App
             dockPanel1.Theme = vS2015DarkTheme1;
             dockPanel1.DocumentStyle = DocumentStyle.DockingSdi;
 
-            Common.Common.SetExecutablePath(Application.ExecutablePath);
             setting = Setting.Load();
 
 

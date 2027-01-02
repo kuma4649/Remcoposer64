@@ -18,6 +18,8 @@ namespace Remcoposer64.Core
         private static List<VstiInfo> Scan()
         {
             var result = new List<VstiInfo>();
+            // プラグインを読み込むとカレントディレクトリが変わることがあるので、後で戻す
+            string currentDirectory = Environment.CurrentDirectory;
             try
             {
                 foreach (var info in Vst3PluginScanner.EnumerateInstalled())
@@ -42,6 +44,10 @@ namespace Remcoposer64.Core
             catch (Exception ex)
             {
                 Log.ForcedWrite(ex);
+            }
+            finally
+            {
+                Environment.CurrentDirectory = currentDirectory;
             }
             return result.OrderBy(r => r.Name).ToList();
         }
