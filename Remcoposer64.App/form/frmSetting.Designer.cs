@@ -228,8 +228,11 @@ namespace Remcoposer64.App.form
             clmClr = new DataGridViewButtonColumn();
             clmKBDSpacer = new DataGridViewTextBoxColumn();
             btnOK = new Button();
+            btnAssociate = new Button();
+            tpOther = new TabPage();
             btnCancel = new Button();
             tcSetting.SuspendLayout();
+            tpOther.SuspendLayout();
             tpOutput.SuspendLayout();
             tbcDeviceCategory.SuspendLayout();
             tpMIDIOut.SuspendLayout();
@@ -283,6 +286,7 @@ namespace Remcoposer64.App.form
             tcSetting.Controls.Add(tpStepEditor);
             tcSetting.Controls.Add(tpReset);
             tcSetting.Controls.Add(tpShortcutKey);
+            tcSetting.Controls.Add(tpOther);
             tcSetting.Location = new Point(12, 12);
             tcSetting.Name = "tcSetting";
             tcSetting.SelectedIndex = 0;
@@ -2125,6 +2129,26 @@ namespace Remcoposer64.App.form
             btnOK.UseVisualStyleBackColor = true;
             btnOK.Click += btnOK_Click;
             // 
+            // btnAssociate
+            // 
+            btnAssociate.Location = new Point(12, 12);
+            btnAssociate.Name = "btnAssociate";
+            btnAssociate.Size = new Size(150, 23);
+            btnAssociate.TabIndex = 0;
+            btnAssociate.Text = "Associate .rmc files";
+            btnAssociate.UseVisualStyleBackColor = true;
+            btnAssociate.Click += btnAssociate_Click;
+            // 
+            // tpOther
+            // 
+            tpOther.Controls.Add(btnAssociate);
+            tpOther.Location = new Point(4, 24);
+            tpOther.Name = "tpOther";
+            tpOther.Size = new Size(512, 520);
+            tpOther.TabIndex = 6;
+            tpOther.Text = "Other";
+            tpOther.UseVisualStyleBackColor = true;
+            // 
             // btnCancel
             // 
             btnCancel.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
@@ -2199,6 +2223,7 @@ namespace Remcoposer64.App.form
             StartPosition = FormStartPosition.CenterParent;
             Text = "Setting";
             tcSetting.ResumeLayout(false);
+            tpOther.ResumeLayout(false);
             tpOutput.ResumeLayout(false);
             tbcDeviceCategory.ResumeLayout(false);
             tpMIDIOut.ResumeLayout(false);
@@ -2262,6 +2287,8 @@ namespace Remcoposer64.App.form
         private TabPage tpAudio;
         private AudioSettingPanel audioPanel;
         private Button btnOK;
+        private Button btnAssociate;
+        private TabPage tpOther;
         private Button btnCancel;
         private TabControl tbcDeviceCategory;
         private TabPage tpMIDIOut;

@@ -22,6 +22,7 @@ namespace Remcoposer64.App.form
         public frmVstiEditor(VstiInstance instance)
         {
             this.instance = instance;
+            Icon = Remcoposer64.Common.Common.AppIcon;
 
             Text = $"{instance.Item.Name} - {instance.Item.PluginName}";
             // ウィンドウの枠ではサイズを変えない (プラグイン側の操作に任せる)

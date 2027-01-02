@@ -48,6 +48,9 @@ namespace Remcoposer64.Common
         public static string GetResourcePath(string relativePath)
             => Path.Combine(AppContext.BaseDirectory, relativePath);
 
+        // ウィンドウに表示するアプリのアイコン (起動時に frmMain が設定する)
+        public static System.Drawing.Icon AppIcon { get; set; }
+
         public static void SetExecutablePath(string executablePath)
         {
             try

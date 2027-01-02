@@ -39,6 +39,7 @@ namespace Remcoposer64.SysExEditorPanel
         public frmSysExEditor()
         {
             InitializeComponent();
+            Icon = Remcoposer64.Common.Common.AppIcon;
 
         }
 

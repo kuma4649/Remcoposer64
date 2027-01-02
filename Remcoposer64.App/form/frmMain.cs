@@ -34,18 +34,14 @@ namespace Remcoposer64.App
             Initial();
         }
 
+        private string startupFile;
+
         public frmMain(string[] args)
         {
-            Initial();
+            // ファイルを指定して起動した場合 (関連付けからの起動) は、後でそのファイルを開く
+            if (args.Length > 1 && File.Exists(args[1])) startupFile = args[1];
 
-            if (args.Length > 1)
-            {
-                var file = args[1];
-                if (File.Exists(file))
-                {
-                    if (dockPanel1.Contents.Count < MAX_OPEN_FILES) ImportMidiFile(file);
-                }
-            }
+            Initial();
         }
 
         internal void Play()
@@ -672,6 +668,11 @@ namespace Remcoposer64.App
         private void Initial()
         {
             InitializeComponent();
+            
+            // アプリのアイコン (小さい表示では、専用に描いたサイズが使われる)
+            using (var st = typeof(frmMain).Assembly.GetManifestResourceStream("Remcoposer64.ico"))
+                Common.Common.AppIcon = new Icon(st);
+            Icon = Common.Common.AppIcon;
 
             // ログの出力先が決まるように、最初の出力より前に設定する
             Common.Common.SetExecutablePath(Application.ExecutablePath);
@@ -758,9 +759,10 @@ namespace Remcoposer64.App
                     break;
             }
 
-            if (setting.ui.OpenFiles != null && setting.ui.OpenFiles.Count > 0)
+            // 起動時に指定されたファイルがあれば、前回のファイルより優先する
+            if (startupFile != null || (setting.ui.OpenFiles != null && setting.ui.OpenFiles.Count > 0))
             {
-                string fn = setting.ui.OpenFiles[0];
+                string fn = startupFile ?? setting.ui.OpenFiles[0];
                 if (File.Exists(fn)) ImportMidiFile(fn, false);
             }
 

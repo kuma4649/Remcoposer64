@@ -27,6 +27,7 @@ namespace Remcoposer64.App.form
         public frmSetting(Setting setting)
         {
             InitializeComponent();
+            Icon = Remcoposer64.Common.Common.AppIcon;
             this.setting = setting.Copy();
 
             Init();
@@ -384,6 +385,22 @@ namespace Remcoposer64.App.form
             int p = tbcMIDIinList.SelectedIndex;
             dgvMIDIInList[p].Rows[e.RowIndex].Selected = true;
             btnSubMIDIin_Click(null, null);
+        }
+
+        private void btnAssociate_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                FileAssociation.RegisterRmc();
+                Remcoposer64.Common.CenteredMessageBox.Show(this, ".rmc files are now associated with Remcoposer64.",
+                    "File association", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                Remcoposer64.Common.Log.ForcedWrite(ex);
+                Remcoposer64.Common.CenteredMessageBox.Show(this, $"Failed to associate .rmc files.\r\n{ex.Message}",
+                    "File association", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnOK_Click(object sender, EventArgs e)

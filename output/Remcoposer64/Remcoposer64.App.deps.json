@@ -1,0 +1,451 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Remcoposer64.App/1.0.0": {
+        "dependencies": {
+          "DockPanelSuite": "3.1.1",
+          "DockPanelSuite.ThemeVS2015": "3.1.1",
+          "NAudio.Midi": "3.4.0",
+          "NAudio.WinMM": "3.4.0",
+          "Remcoposer64.Core": "1.0.0",
+          "Remcoposer64.StepEditorPanel": "1.0.0",
+          "Remcoposer64.TrackEditor": "1.0.0"
+        },
+        "runtime": {
+          "Remcoposer64.App.dll": {}
+        }
+      },
+      "DockPanelSuite/3.1.1": {
+        "runtime": {
+          "lib/netcoreapp3.1/WeifenLuo.WinFormsUI.Docking.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "3.1.1.0",
+            "localPath": "WeifenLuo.WinFormsUI.Docking.dll"
+          }
+        }
+      },
+      "DockPanelSuite.ThemeVS2015/3.1.1": {
+        "dependencies": {
+          "DockPanelSuite": "3.1.1"
+        },
+        "runtime": {
+          "lib/netcoreapp3.1/WeifenLuo.WinFormsUI.Docking.ThemeVS2015.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "3.1.1.0",
+            "localPath": "WeifenLuo.WinFormsUI.Docking.ThemeVS2015.dll"
+          }
+        }
+      },
+      "NAudio.Asio/3.4.0": {
+        "dependencies": {
+          "NAudio.Core": "3.4.0"
+        },
+        "runtime": {
+          "lib/net9.0/NAudio.Asio.dll": {
+            "assemblyVersion": "3.4.0.0",
+            "fileVersion": "3.4.0.0",
+            "localPath": "NAudio.Asio.dll"
+          }
+        }
+      },
+      "NAudio.Core/3.4.0": {
+        "dependencies": {
+          "System.Numerics.Tensors": "9.0.0"
+        },
+        "runtime": {
+          "lib/net9.0/NAudio.Core.dll": {
+            "assemblyVersion": "3.4.0.0",
+            "fileVersion": "3.4.0.0",
+            "localPath": "NAudio.Core.dll"
+          }
+        }
+      },
+      "NAudio.Dmo/3.4.0": {
+        "dependencies": {
+          "NAudio.Core": "3.4.0"
+        },
+        "runtime": {
+          "lib/net9.0/NAudio.Dmo.dll": {
+            "assemblyVersion": "3.4.0.0",
+            "fileVersion": "3.4.0.0",
+            "localPath": "NAudio.Dmo.dll"
+          }
+        }
+      },
+      "NAudio.Midi/3.4.0": {
+        "dependencies": {
+          "NAudio.Core": "3.4.0"
+        },
+        "runtime": {
+          "lib/net9.0/NAudio.Midi.dll": {
+            "assemblyVersion": "3.4.0.0",
+            "fileVersion": "3.4.0.0",
+            "localPath": "NAudio.Midi.dll"
+          }
+        }
+      },
+      "NAudio.Wasapi/3.4.0": {
+        "dependencies": {
+          "NAudio.Core": "3.4.0"
+        },
+        "runtime": {
+          "lib/net9.0/NAudio.Wasapi.dll": {
+            "assemblyVersion": "3.4.0.0",
+            "fileVersion": "3.4.0.0",
+            "localPath": "NAudio.Wasapi.dll"
+          }
+        }
+      },
+      "NAudio.WinMM/3.4.0": {
+        "dependencies": {
+          "NAudio.Core": "3.4.0",
+          "NAudio.Midi": "3.4.0"
+        },
+        "runtime": {
+          "lib/net9.0/NAudio.WinMM.dll": {
+            "assemblyVersion": "3.4.0.0",
+            "fileVersion": "3.4.0.0",
+            "localPath": "NAudio.WinMM.dll"
+          }
+        }
+      },
+      "SharpGen.Runtime/2.4.2-beta": {
+        "runtime": {
+          "lib/net9.0/SharpGen.Runtime.dll": {
+            "assemblyVersion": "2.4.2.0",
+            "fileVersion": "2.4.2.0",
+            "localPath": "SharpGen.Runtime.dll"
+          }
+        }
+      },
+      "SharpGen.Runtime.COM/2.4.2-beta": {
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta"
+        },
+        "runtime": {
+          "lib/net9.0/SharpGen.Runtime.COM.dll": {
+            "assemblyVersion": "2.4.2.0",
+            "fileVersion": "2.4.2.0",
+            "localPath": "SharpGen.Runtime.COM.dll"
+          }
+        }
+      },
+      "System.Numerics.Tensors/9.0.0": {
+        "runtime": {
+          "lib/net9.0/System.Numerics.Tensors.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.24.52809",
+            "localPath": "System.Numerics.Tensors.dll"
+          }
+        }
+      },
+      "Vortice.Direct2D1/3.8.3": {
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DXGI": "3.8.3"
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.Direct2D1.dll": {
+            "assemblyVersion": "3.8.3.0",
+            "fileVersion": "3.8.3.0",
+            "localPath": "Vortice.Direct2D1.dll"
+          }
+        }
+      },
+      "Vortice.DirectX/3.8.3": {
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "SharpGen.Runtime.COM": "2.4.2-beta",
+          "Vortice.Mathematics": "2.1.0"
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.DirectX.dll": {
+            "assemblyVersion": "3.8.3.0",
+            "fileVersion": "3.8.3.0",
+            "localPath": "Vortice.DirectX.dll"
+          }
+        }
+      },
+      "Vortice.DXGI/3.8.3": {
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DirectX": "3.8.3"
+        },
+        "runtime": {
+          "lib/net10.0/Vortice.DXGI.dll": {
+            "assemblyVersion": "3.8.3.0",
+            "fileVersion": "3.8.3.0",
+            "localPath": "Vortice.DXGI.dll"
+          }
+        }
+      },
+      "Vortice.Mathematics/2.1.0": {
+        "runtime": {
+          "lib/net10.0/Vortice.Mathematics.dll": {
+            "assemblyVersion": "2.1.0.0",
+            "fileVersion": "2.1.0.0",
+            "localPath": "Vortice.Mathematics.dll"
+          }
+        }
+      },
+      "NAudio.Vst3/1.0.0": {
+        "dependencies": {
+          "NAudio.Core": "3.4.0",
+          "NAudio.Midi": "3.4.0"
+        },
+        "runtime": {
+          "NAudio.Vst3.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Remcoposer64.Common/1.0.0": {
+        "dependencies": {
+          "DockPanelSuite": "3.1.1",
+          "Vortice.Direct2D1": "3.8.3"
+        },
+        "runtime": {
+          "Remcoposer64.Common.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Remcoposer64.Core/1.0.0": {
+        "dependencies": {
+          "NAudio.Asio": "3.4.0",
+          "NAudio.Dmo": "3.4.0",
+          "NAudio.Midi": "3.4.0",
+          "NAudio.Vst3": "1.0.0",
+          "NAudio.Wasapi": "3.4.0",
+          "NAudio.WinMM": "3.4.0",
+          "Remcoposer64.ProjectData": "1.0.0"
+        },
+        "runtime": {
+          "Remcoposer64.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Remcoposer64.ProjectData/1.0.0": {
+        "dependencies": {
+          "Remcoposer64.Common": "1.0.0"
+        },
+        "runtime": {
+          "Remcoposer64.ProjectData.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Remcoposer64.StepEditorPanel/1.0.0": {
+        "dependencies": {
+          "Remcoposer64.Common": "1.0.0",
+          "Remcoposer64.ProjectData": "1.0.0",
+          "Remcoposer64.SysExEditorPanel": "1.0.0",
+          "Remcoposer64.UndoRedoManager": "1.0.0"
+        },
+        "runtime": {
+          "Remcoposer64.StepEditorPanel.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Remcoposer64.SysExEditorPanel/1.0.0": {
+        "dependencies": {
+          "Remcoposer64.Common": "1.0.0",
+          "Remcoposer64.ProjectData": "1.0.0",
+          "Remcoposer64.UndoRedoManager": "1.0.0"
+        },
+        "runtime": {
+          "Remcoposer64.SysExEditorPanel.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Remcoposer64.TrackEditor/1.0.0": {
+        "dependencies": {
+          "Remcoposer64.Common": "1.0.0",
+          "Remcoposer64.Core": "1.0.0",
+          "Remcoposer64.ProjectData": "1.0.0",
+          "Remcoposer64.UndoRedoManager": "1.0.0"
+        },
+        "runtime": {
+          "Remcoposer64.TrackEditor.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Remcoposer64.UndoRedoManager/1.0.0": {
+        "runtime": {
+          "Remcoposer64.UndoRedoManager.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Remcoposer64.App/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "DockPanelSuite/3.1.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-goYuIMrAHyzPfwqqW5MHXk9mWVI4oyILqC1TRlNS0pzXY7ku/fxoY1j0JuDJnwboqpIxvAatOT9ONrheCMo3/Q==",
+      "path": "dockpanelsuite/3.1.1",
+      "hashPath": "dockpanelsuite.3.1.1.nupkg.sha512"
+    },
+    "DockPanelSuite.ThemeVS2015/3.1.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-5ZrBaRcCoW9FMDmWD5nY5YzGIIBmMHzTMZHs6ScZsEAISfJYKopUPo8e1T+hRKe2aKYVkAfnLAW5lgpKNMvMug==",
+      "path": "dockpanelsuite.themevs2015/3.1.1",
+      "hashPath": "dockpanelsuite.themevs2015.3.1.1.nupkg.sha512"
+    },
+    "NAudio.Asio/3.4.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-klq2hdWGsW3afa34nBgf/boG/lzib5mhSCZBWGyQCOnVG2QpyjRuB/yriVdQhSzupiGEazp3lZznrAiDVNpZhA==",
+      "path": "naudio.asio/3.4.0",
+      "hashPath": "naudio.asio.3.4.0.nupkg.sha512"
+    },
+    "NAudio.Core/3.4.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-O3zk7vTHEqe1escA5HSZKf8AxLVnlJd53MHrfYVsq6ejnveksW7Yg4PJzb4T1tfiNBabAY75Xng1Bfa+XOXdMQ==",
+      "path": "naudio.core/3.4.0",
+      "hashPath": "naudio.core.3.4.0.nupkg.sha512"
+    },
+    "NAudio.Dmo/3.4.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-6dLgLdVwUi6Y7WqklVmwP24+XDsf1YHabeiod7HLIKB0oViMmPtCKr8eLEcgbTR9mn1IAZvgGAY5F4ATcSVk+w==",
+      "path": "naudio.dmo/3.4.0",
+      "hashPath": "naudio.dmo.3.4.0.nupkg.sha512"
+    },
+    "NAudio.Midi/3.4.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-H6WXg2BmVqT8VRz/2P+ZS1OpNm8b645s2oB7+P9m+0XSkl8UJkzvP0kRVyNMdtcpRmdSyLpsDFffqaKgCXxMvA==",
+      "path": "naudio.midi/3.4.0",
+      "hashPath": "naudio.midi.3.4.0.nupkg.sha512"
+    },
+    "NAudio.Wasapi/3.4.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-h7i7uyPSCQoYpI8rjmIeNRqmYNBVyhMERIXmkxvqbI8Sla82vIq6OsDmgZw8Zj3si1iutgIzyk/gCr+Pj9aM2A==",
+      "path": "naudio.wasapi/3.4.0",
+      "hashPath": "naudio.wasapi.3.4.0.nupkg.sha512"
+    },
+    "NAudio.WinMM/3.4.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-6+AgTkt+XV63JWOLz51fNt2t0Q6Z3xa7CaiNNYiJBjHQSi1Tbh8ZQdmJ6koJNYI3xXoUgmYjPvWfHsi4Nap+Og==",
+      "path": "naudio.winmm/3.4.0",
+      "hashPath": "naudio.winmm.3.4.0.nupkg.sha512"
+    },
+    "SharpGen.Runtime/2.4.2-beta": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-niTtWAUov1F7wZGAlVeEvW+Tnqvg5yTmhI7rxmYu2Utoyu2TbC9tWWpUpMs0PQg5lu5svoYpCAztNjxCqMFP/w==",
+      "path": "sharpgen.runtime/2.4.2-beta",
+      "hashPath": "sharpgen.runtime.2.4.2-beta.nupkg.sha512"
+    },
+    "SharpGen.Runtime.COM/2.4.2-beta": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-9lxDFMiepqo3lJQzMSjECCIONeCc2f3Drokgj6HtrTLZcJSftNgcLbD6/iXYj2iphkwgrZb1oLsDOZxoFZkawQ==",
+      "path": "sharpgen.runtime.com/2.4.2-beta",
+      "hashPath": "sharpgen.runtime.com.2.4.2-beta.nupkg.sha512"
+    },
+    "System.Numerics.Tensors/9.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A==",
+      "path": "system.numerics.tensors/9.0.0",
+      "hashPath": "system.numerics.tensors.9.0.0.nupkg.sha512"
+    },
+    "Vortice.Direct2D1/3.8.3": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-SDHEmNUT3A4P8yj+g7q3AnRZ9fvqOOe/EoWjsgkHlQ3C9Tkc51rTeZXC9bQPySli+/lFTui8vMs9tpWZqf+AwQ==",
+      "path": "vortice.direct2d1/3.8.3",
+      "hashPath": "vortice.direct2d1.3.8.3.nupkg.sha512"
+    },
+    "Vortice.DirectX/3.8.3": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-nKwSavv0w5rDF7prSefqAVPDcTyqrfZxKFMVfttiXPfm62VdA/1d+b3PhCZpW4xO7jXczXDwjQdWgD1zGsvM8w==",
+      "path": "vortice.directx/3.8.3",
+      "hashPath": "vortice.directx.3.8.3.nupkg.sha512"
+    },
+    "Vortice.DXGI/3.8.3": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-MbAUnTeQ6WD99ctAdrj5CQO2I7oaax0Kt2eVdWSUj0bYP9Ed0726+s7dIHe4+tqhpmINW/dcPt0mNtc72o+E0w==",
+      "path": "vortice.dxgi/3.8.3",
+      "hashPath": "vortice.dxgi.3.8.3.nupkg.sha512"
+    },
+    "Vortice.Mathematics/2.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-KK+SjNSuKdP+zbavekubi+vaeb1Jo4k87ZF6CMkVWjr6RjJwc8peVtmgzXXDIMy4ZC3ZISyk3llY3q65ISOkBQ==",
+      "path": "vortice.mathematics/2.1.0",
+      "hashPath": "vortice.mathematics.2.1.0.nupkg.sha512"
+    },
+    "NAudio.Vst3/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Remcoposer64.Common/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Remcoposer64.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Remcoposer64.ProjectData/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Remcoposer64.StepEditorPanel/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Remcoposer64.SysExEditorPanel/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Remcoposer64.TrackEditor/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Remcoposer64.UndoRedoManager/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

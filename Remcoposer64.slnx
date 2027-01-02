@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Documents/">
+    <File Path="makeZip.bat" />
     <File Path="OperationManual.txt" />
     <File Path="README.md" />
     <File Path="removeZoneIdent.bat" />
