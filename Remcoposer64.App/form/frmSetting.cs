@@ -116,17 +116,17 @@ namespace Remcoposer64.App.form
                         string stype = midiTypeList[moi.type];
                         string sbeforeSend = midiOutBeforeSendList[moi.beforeSendType];
 
-                        int row = dgvMIDIOutList[i].Rows.Add(
+                        dgvMIDIOutList[i].Rows.Add(
                             moi.id
                             , moi.isVST
                             , moi.fileName
                             , moi.name
                             , moi.alias
+                            , moi.latency
                             , stype
                             , sbeforeSend
                             , moi.isVST ? moi.vendor : (moi.manufacturer != -1 ? ((NAudio.Manufacturers)moi.manufacturer).ToString() : "Unknown")
                             );
-                        dgvMIDIOutList[i].Rows[row].Cells[9].Value = moi.latency;
 
                     }
                 }
@@ -219,7 +219,7 @@ namespace Remcoposer64.App.form
                     }
                 }
 
-                if (!found) dgvMIDIOutList[p].Rows.Add(row.Cells[0].Value, false, "", row.Cells[1].Value, row.Cells[1].Value, "GM", "None", row.Cells[2].Value, null, 0);
+                if (!found) dgvMIDIOutList[p].Rows.Add(row.Cells[0].Value, false, "", row.Cells[1].Value, row.Cells[1].Value, 0, "GM", "None", row.Cells[2].Value);
             }
         }
 
@@ -365,6 +365,8 @@ namespace Remcoposer64.App.form
         {
             if (e.RowIndex < 0) return;
             int p = tbcMIDIOutList.SelectedIndex;
+            // Latency 列のダブルクリックは値の入力なので、行を消さない
+            if (e.ColumnIndex >= 0 && dgvMIDIOutList[p].Columns[e.ColumnIndex].Name.StartsWith("clmLatency")) return;
             dgvMIDIOutList[p].Rows[e.RowIndex].Selected = true;
             btnSubMIDIout_Click(null, null);
         }
@@ -408,7 +410,7 @@ namespace Remcoposer64.App.form
                     moi.fileName = (string)d.Rows[i].Cells[2].Value;
                     moi.name = (string)d.Rows[i].Cells[3].Value;
                     moi.alias = (string)d.Rows[i].Cells[4].Value;
-                    string stype = (string)d.Rows[i].Cells[5].Value;
+                    string stype = (string)d.Rows[i].Cells[6].Value;
                     //GM / XG / GS / LA / GS(SC - 55_1) / GS(SC - 55_2)
                     moi.type = 0;
                     if (stype == "XG") moi.type = 1;
@@ -416,14 +418,14 @@ namespace Remcoposer64.App.form
                     else if (stype == "LA") moi.type = 3;
                     else if (stype == "GS(SC - 55_1)") moi.type = 4;
                     else if (stype == "GS(SC - 55_2)") moi.type = 5;
-                    string sbeforeSend = (string)d.Rows[i].Cells[6].Value;
+                    string sbeforeSend = (string)d.Rows[i].Cells[7].Value;
                     moi.beforeSendType = 0;
                     if (sbeforeSend == "GM Reset") moi.beforeSendType = 1;
                     else if (sbeforeSend == "XG Reset") moi.beforeSendType = 2;
                     else if (sbeforeSend == "GS Reset") moi.beforeSendType = 3;
                     else if (sbeforeSend == "Custom") moi.beforeSendType = 4;
 
-                    string mn = (string)d.Rows[i].Cells[7].Value;
+                    string mn = (string)d.Rows[i].Cells[8].Value;
                     moi.vendor = mn;
                     moi.manufacturer = -1;
                     if (!moi.isVST)
@@ -436,7 +438,7 @@ namespace Remcoposer64.App.form
                     }
 
                     // 数値でなければ 0 にする (0～1000ms)
-                    int.TryParse(Convert.ToString(d.Rows[i].Cells[9].Value), out int latency);
+                    int.TryParse(Convert.ToString(d.Rows[i].Cells[5].Value), out int latency);
                     moi.latency = Math.Clamp(latency, 0, 1000);
 
                     lstMoi.Add(moi);

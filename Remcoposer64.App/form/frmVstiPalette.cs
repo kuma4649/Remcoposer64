@@ -74,7 +74,7 @@ namespace Remcoposer64.App.form
                     if (!clmPlugin.Items.Contains(item.PluginName))
                         clmPlugin.Items.Add(item.PluginName);
 
-                    dgvPalette.Rows.Add(dgvPalette.Rows.Count + 1, item.Name, item.PluginName,
+                    dgvPalette.Rows.Add(dgvPalette.Rows.Count + 1, item.PluginName, item.Name,
                         null, item.Volume, item.Bypass, LatencyText(item), item.LatencyAdjust);
                 }
             }

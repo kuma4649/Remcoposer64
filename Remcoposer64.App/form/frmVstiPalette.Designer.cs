@@ -100,7 +100,7 @@ namespace Remcoposer64.App.form
             dgvPalette.AllowUserToDeleteRows = false;
             dgvPalette.AllowUserToResizeRows = false;
             dgvPalette.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvPalette.Columns.AddRange(new DataGridViewColumn[] { clmNo, clmName, clmPlugin, clmEdit, clmVolume, clmBypass, clmAutoLatency, clmAdjust });
+            dgvPalette.Columns.AddRange(new DataGridViewColumn[] { clmNo, clmPlugin, clmName, clmEdit, clmVolume, clmBypass, clmAutoLatency, clmAdjust });
             dgvPalette.Dock = DockStyle.Fill;
             dgvPalette.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvPalette.Location = new Point(0, 33);
@@ -121,7 +121,7 @@ namespace Remcoposer64.App.form
             // 
             // clmName
             // 
-            clmName.HeaderText = "Name";
+            clmName.HeaderText = "Alias";
             clmName.Name = "clmName";
             clmName.SortMode = DataGridViewColumnSortMode.NotSortable;
             clmName.Width = 130;

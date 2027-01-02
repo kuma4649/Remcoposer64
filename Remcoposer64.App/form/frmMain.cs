@@ -445,6 +445,28 @@ namespace Remcoposer64.App
             info.Size = new Size(640, 480);
         }
 
+        // メニューから開くときと、起動時にレイアウトを復元するときの両方で使う
+        private frmVstiPalette CreateVstiPalette()
+        {
+            var palette = new frmVstiPalette();
+            palette.afterClose = () =>
+            {
+                vstiPalette = null;
+            };
+            palette.paletteChanged = () =>
+            {
+                UpdateTitle();
+                frmProject?.Refresh(); // トラックの出力先の表示を更新する
+                player?.UpdateLatency();
+            };
+            palette.openEditor = OpenVstiEditor;
+            palette.itemRemoved = UnloadVsti;
+            palette.autoLatency = item => vstiEngine.GetAutoLatency(item.Id);
+            palette.SetProject(currentProject);
+
+            return palette;
+        }
+
         private void tsmiOpenVstiPalette_Click(object sender, EventArgs e)
         {
             if (vstiPalette != null)
@@ -452,21 +474,7 @@ namespace Remcoposer64.App
                 vstiPalette.Close();
             }
 
-            vstiPalette = new frmVstiPalette();
-            vstiPalette.afterClose = () =>
-            {
-                vstiPalette = null;
-            };
-            vstiPalette.paletteChanged = () =>
-            {
-                UpdateTitle();
-                frmProject?.Refresh(); // トラックの出力先の表示を更新する
-                player?.UpdateLatency();
-            };
-            vstiPalette.openEditor = OpenVstiEditor;
-            vstiPalette.itemRemoved = UnloadVsti;
-            vstiPalette.autoLatency = item => vstiEngine.GetAutoLatency(item.Id);
-            vstiPalette.SetProject(currentProject);
+            vstiPalette = CreateVstiPalette();
 
             vstiPalette.Show(dockPanel1, new Rectangle(0, 0, 710, 260));
         }
@@ -1198,6 +1206,8 @@ namespace Remcoposer64.App
             else if (logViewer != null && persistString.IndexOf(nameof(frmLogViewer)) >= 0) return logViewer;
             else if (opePanel != null && persistString.IndexOf(nameof(frmOpePanel)) >= 0) return opePanel;
             else if (info != null && persistString.IndexOf(nameof(frmInformation)) >= 0) return info;
+            // パレットは、終了時に開いていた場合だけレイアウトに含まれる
+            else if (persistString.IndexOf(nameof(frmVstiPalette)) >= 0) return vstiPalette ??= CreateVstiPalette();
             else if (persistString.IndexOf(nameof(frmStepEditor)) >= 0)
             {
                 if (currentProject == null) return null;
