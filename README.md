@@ -7,12 +7,17 @@ Remcoposer64(海外版名称)
   
 [機能、特徴]  
   数値エディタがメインです。  
+  MIDI 音源（ハードウェア）のほか、VST3 形式の音源（VSTi）を鳴らせます。  
+  使い方は OperationManual.txt を参照してください。  
 
 [必要な環境]  
   ・Windows7(x64)以降のOSがインストールされたPC。私はWindows11Home(x64)を使用しています。  
   ・.NET10をインストールしている必要あり。  
+  ・VSTi を使う場合は、VST3 形式の音源が別途必要です。  
 
 [注意事項]  
+  ・VSTi の情報は RMC 形式だけに保存されます。  
+  ・VST は Steinberg Media Technologies GmbH の商標です。  
  
 [著作権・免責]  
 Remcoposer64(レム子ポーザー64)はMITライセンスに準ずる物とします。LICENSE.txtを参照。  
@@ -24,6 +29,11 @@ Remcoposer64(レム子ポーザー64)はMITライセンスに準ずる物とし�
 以下のソフトウェアのソースコードをC#向けに改変し使用しています。  
 これらのソースは各著作者が著作権を持ちます。  
 ライセンスに関しては、各ドキュメントを参照してください。  
+
+NAudio (NAudio.Vst3)  
+  GitHub: https://github.com/naudio/NAudio  
+  NAudio.Vst3 フォルダは、チャンネル対応などの変更を加えたものです。  
+  ライセンスは NAudio.Vst3/LICENSE を参照してください。  
 
 
 [SpecialThanks]  
@@ -50,7 +60,7 @@ Google Gemini（無料版）
   Copilotと同じ方向性の才能を持つAI。たまに核心を突くが、たまにそれっぽい自信と共に未知の仕様を生み出す。  
   
 Claudeちゃん（Anthropic の Claude）  
-  StepEditor の Undo 不具合の修正や、Yamaha / XG 系コマンドの対応を手伝ってくれた、ちょっとツンデレな幼なじみAI。一度で全部は見つけきれないこともあるけど、なんだかんだで面倒見が良い。  
+  StepEditor の Undo 不具合の修正、Yamaha / XG 系コマンドや VSTi の対応を手伝ってくれた、ちょっとツンデレな幼なじみAI。一度で全部は見つけきれないこともあるけど、なんだかんだで面倒見が良い。  
   
 VisualStudio2026  
   最近、細かいところでバグが多くて何とかしてほしいが頼れるツール  
