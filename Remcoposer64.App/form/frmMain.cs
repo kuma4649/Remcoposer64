@@ -1,4 +1,4 @@
-using Remcoposer64.App.form;
+﻿using Remcoposer64.App.form;
 using Remcoposer64.Common;
 using Remcoposer64.Core;
 using Remcoposer64.Core.Player;
@@ -114,6 +114,7 @@ namespace Remcoposer64.App
             try
             {
                 vstiPalette?.CommitEdit();
+                CaptureVstiStates();
                 MIDIProject prj = currentProject;
                 string fn = prj.Information.FileFullName;
                 if (string.IsNullOrEmpty(fn))
@@ -211,6 +212,7 @@ namespace Remcoposer64.App
         {
             // 新規作成時に保存されていない変更がある場合は確認する
             vstiPalette?.CommitEdit();
+            CaptureVstiStates();
             if (HasUnsavedChanges())
             {
                 DialogResult result = Common.CenteredMessageBox.Show(
@@ -246,6 +248,7 @@ namespace Remcoposer64.App
         {
             // ファイルを開く時に保存されていない変更がある場合は確認する
             vstiPalette?.CommitEdit();
+            CaptureVstiStates();
             if (HasUnsavedChanges())
             {
                 DialogResult result = Common.CenteredMessageBox.Show(
@@ -281,6 +284,10 @@ namespace Remcoposer64.App
             setting = frm.GetSetting();
             setting.Save();
 
+            // 出力の設定が変わるので、VSTi は一度解放する (次に使うときに読み込み直す)
+            CaptureVstiStates();
+            UnloadAllVsti();
+
             SetDevice();
             undoMng.Clear();
         }
@@ -309,6 +316,7 @@ namespace Remcoposer64.App
         {
             // インポート時に保存されていない変更がある場合は確認する
             vstiPalette?.CommitEdit();
+            CaptureVstiStates();
             if (HasUnsavedChanges())
             {
                 DialogResult result = Common.CenteredMessageBox.Show(
@@ -335,6 +343,7 @@ namespace Remcoposer64.App
         {
             // 終了時に保存されていない変更がある場合は確認する
             vstiPalette?.CommitEdit();
+            CaptureVstiStates();
             if (HasUnsavedChanges())
             {
                 DialogResult result = Common.CenteredMessageBox.Show(
@@ -362,6 +371,8 @@ namespace Remcoposer64.App
 
             try
             {
+                UnloadAllVsti();
+
                 // 演奏停止し、発音を消音し、更にMIDIデバイスをクローズする
                 player.Close();
 
@@ -450,6 +461,8 @@ namespace Remcoposer64.App
                 UpdateTitle();
                 frmProject?.Refresh(); // トラックの出力先の表示を更新する
             };
+            vstiPalette.openEditor = OpenVstiEditor;
+            vstiPalette.itemRemoved = UnloadVsti;
             vstiPalette.SetProject(currentProject);
 
             vstiPalette.Show(dockPanel1, new Rectangle(0, 0, 570, 260));
@@ -1130,6 +1143,7 @@ namespace Remcoposer64.App
             //Application.DoEvents();
 
             //projects.Clear();
+            UnloadAllVsti();
             currentProject = null;
             vstiPalette?.SetProject(null);
             undoMng.Clear();

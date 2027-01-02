@@ -15,6 +15,12 @@ namespace Remcoposer64.App.form
         // パレットの内容が変わったことを知らせる
         public Action paletteChanged;
 
+        // VSTi の設定画面を開く
+        public Action<VstiPaletteItem> openEditor;
+
+        // 行の削除や VSTi の変更で、読み込んだ VSTi が不要になったことを知らせる
+        public Action<VstiPaletteItem> itemRemoved;
+
         private MIDIProject project;
         private bool refreshing;
 
@@ -126,6 +132,7 @@ namespace Remcoposer64.App.form
             if (result != DialogResult.Yes) return;
 
             foreach (var track in users) track.VstiId = null;
+            itemRemoved?.Invoke(item);
 
             project.VstiPalette.RemoveAt(index);
             Changed();
@@ -181,6 +188,7 @@ namespace Remcoposer64.App.form
                 item.PluginName = text;
                 item.PluginPath = VstiCatalog.Installed.FirstOrDefault(v => v.Name == text)?.Path ?? "";
                 item.State = null; // 状態はプラグインごとに別物
+                itemRemoved?.Invoke(item);
             }
             else if (e.ColumnIndex == clmVolume.Index)
             {
@@ -207,7 +215,8 @@ namespace Remcoposer64.App.form
         {
             if (e.RowIndex < 0 || e.ColumnIndex != clmEdit.Index) return;
 
-            CenteredMessageBox.Show(this, "The plug-in editor is not implemented yet.", Text);
+            CommitEdit();
+            if (project != null) openEditor?.Invoke(project.VstiPalette[e.RowIndex]);
         }
 
         private void frmVstiPalette_FormClosed(object sender, FormClosedEventArgs e)
