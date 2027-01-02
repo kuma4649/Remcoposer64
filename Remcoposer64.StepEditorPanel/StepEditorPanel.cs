@@ -1562,7 +1562,10 @@ namespace Remcoposer64.StepEditorPanelControl
             int deviceNumber = track.HardwareOutDevice;
             int channel = (int)track.OutChannel;
 
-            PlayNoteRequested?.Invoke(this, new PlayNoteEventArgs(deviceNumber, channel, keyNumber));
+            PlayNoteRequested?.Invoke(this, new PlayNoteEventArgs(deviceNumber, channel, keyNumber)
+            {
+                VstiId = track.VstiId
+            });
         }
 
         internal Point PointToScreenFromCursorInfo(CursorInfo ci)

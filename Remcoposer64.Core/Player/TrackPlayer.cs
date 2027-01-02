@@ -39,15 +39,7 @@ namespace Remcoposer64.Core.Player
             _bpm = project.Information.Tempo;
             _ppq = project.Information.TimeBase;
 
-            aryNoteOnTable = new int[project.Information.MaxLengthMIDIOut][][];
-            for (int i = 0; i < project.Information.MaxLengthMIDIOut; i++)
-            {
-                aryNoteOnTable[i] = new int[16][];
-                for (int j = 0; j < 16; j++)
-                {
-                    aryNoteOnTable[i][j] = new int[128];
-                }
-            }
+            InitNoteTable(project);
 
             targetTrack = project.Track.First;
             while (targetTrack != null)

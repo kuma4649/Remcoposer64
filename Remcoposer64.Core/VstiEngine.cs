@@ -93,6 +93,9 @@ namespace Remcoposer64.Core
 
         private IWavePlayer player;
 
+        // MIDI の送信と解放を排他する (音声の処理を待たないように sync とは分ける)
+        private readonly object sendSync = new();
+
         public WaveFormat WaveFormat { get; private set; }
 
         public IReadOnlyList<VstiInstance> Instances => instances;
@@ -144,7 +147,7 @@ namespace Remcoposer64.Core
                 }
 
                 instance = new VstiInstance(item, plugin);
-                lock (sync) instances.Add(instance);
+                lock (sendSync) lock (sync) instances.Add(instance);
             }
             catch
             {
@@ -198,7 +201,7 @@ namespace Remcoposer64.Core
             var instance = Find(id);
             if (instance == null) return;
 
-            lock (sync) instances.Remove(instance);
+            lock (sendSync) lock (sync) instances.Remove(instance);
             DisposePlugin(instance);
         }
 
@@ -214,7 +217,7 @@ namespace Remcoposer64.Core
             WaveFormat = null;
 
             var removed = instances.ToList();
-            lock (sync) instances.Clear();
+            lock (sendSync) lock (sync) instances.Clear();
             foreach (var instance in removed) DisposePlugin(instance);
 
             foreach (var module in modules.Values)
@@ -229,6 +232,74 @@ namespace Remcoposer64.Core
         {
             try { instance.Plugin.Dispose(); }
             catch (Exception ex) { Log.ForcedWrite(ex); }
+        }
+
+        /// <summary>MIDI のショートメッセージを VSTi に送る。読み込んでいなければ何もしない</summary>
+        public void Send(string id, int message)
+        {
+            lock (sendSync)
+            {
+                var plugin = Find(id)?.Plugin;
+                if (plugin == null) return;
+
+                int status = message & 0xF0;
+                int channel = message & 0x0F;
+                int data1 = (message >> 8) & 0x7F;
+                int data2 = (message >> 16) & 0x7F;
+
+                switch (status)
+                {
+                    case 0x90 when data2 > 0:
+                        plugin.SendNoteOn(data1, data2 / 127f, channel);
+                        break;
+                    case 0x80:
+                    case 0x90:
+                        plugin.SendNoteOff(data1, data2 / 127f, channel);
+                        break;
+                    case 0xB0:
+                        plugin.SendControlChange(data1, data2 / 127.0, channel: channel);
+                        break;
+                    case 0xC0:
+                        plugin.SendProgramChange(data1, channel: channel);
+                        break;
+                    case 0xD0:
+                        plugin.SendChannelPressure(data1 / 127.0, channel: channel);
+                        break;
+                    case 0xE0:
+                        plugin.SendPitchBend((data1 | (data2 << 7)) / 16383.0, channel: channel);
+                        break;
+                }
+            }
+        }
+
+        public void SendSysEx(string id, byte[] data)
+        {
+            if (data == null || data.Length == 0) return;
+
+            lock (sendSync)
+            {
+                Find(id)?.Plugin.SendSysEx(data);
+            }
+        }
+
+        /// <summary>読み込んでいるすべての VSTi の音を止める</summary>
+        public void AllSoundOff()
+        {
+            lock (sendSync)
+            {
+                foreach (var instance in instances)
+                {
+                    var plugin = instance.Plugin;
+                    for (int ch = 0; ch < 16; ch++)
+                    {
+                        plugin.SendControlChange(64, 0.0, channel: ch);  // Hold Off
+                        plugin.SendControlChange(120, 0.0, channel: ch); // All Sound Off
+                        plugin.SendControlChange(121, 0.0, channel: ch); // Reset All Controllers
+                        plugin.SendPitchBend(0.5, channel: ch);
+                    }
+                    plugin.AllNotesOff();
+                }
+            }
         }
 
         public int Read(Span<float> buffer)

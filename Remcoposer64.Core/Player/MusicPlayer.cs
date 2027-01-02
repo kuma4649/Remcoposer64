@@ -13,6 +13,13 @@ namespace Remcoposer64.Core.Player
         private ThrottledMidiOut[] midiOutDevice;
         private MidiIn[] midiInDevice;
 
+        /// <summary>VSTi に割り当てたトラックの送り先</summary>
+        public VstiEngine Vsti { get; set; }
+
+        // 演奏を始めた時点のパレット。ハードウェアの後ろに続く番号で扱う
+        private List<string> vstiIds = new();
+        private int HardwareCount => midiOutDevice?.Length ?? 0;
+
         // --- 状態 ---
         public int FireFrameProcess { get; set; } = 0;
         public bool IsFinished { get; set; } = true;
@@ -99,15 +106,7 @@ namespace Remcoposer64.Core.Player
             _bpm = project.Information.Tempo;
             _ppq = project.Information.TimeBase;
 
-            aryNoteOnTable = new int[project.Information.MaxLengthMIDIOut][][];
-            for (int i = 0; i < project.Information.MaxLengthMIDIOut; i++)
-            {
-                aryNoteOnTable[i] = new int[16][];
-                for (int j = 0; j < 16; j++)
-                {
-                    aryNoteOnTable[i][j] = new int[128];
-                }
-            }
+            InitNoteTable(project);
 
             if (mp != null) SkipFrameCount = mp.Tick;
             else SkipFrameCount = -1;
@@ -181,9 +180,9 @@ namespace Remcoposer64.Core.Player
 
                 if (SkipModeType == 2)
                 {
-                    foreach (var midiout in midiOutDevice)
+                    foreach (var midiout in midiOutDevice ?? [])
                     {
-                        midiout.Flush2();
+                        midiout?.Flush2();
                     }
                 }
 
@@ -390,7 +389,7 @@ namespace Remcoposer64.Core.Player
         protected void FlushMIDI()
         {
             int maxCount = 0;
-            foreach (var midiout in midiOutDevice)
+            foreach (var midiout in midiOutDevice ?? [])
             {
                 int n = 0;
                 n = (midiout == null ? 0 : midiout.FlushMIDI());
@@ -404,7 +403,7 @@ namespace Remcoposer64.Core.Player
             if (midiOutDevice == null) return;
             int maxCount = 0;
             ThrottledMidiOut midiout = null;
-            midiout = outDevice < midiOutDevice.Length ? midiOutDevice[outDevice] : null;
+            midiout = outDevice >= 0 && outDevice < midiOutDevice.Length ? midiOutDevice[outDevice] : null;
             int n = 0;
             n = (midiout == null ? 0 : midiout.FlushMIDI(outChannel));
             maxCount = Math.Max(n, maxCount);
@@ -413,26 +412,69 @@ namespace Remcoposer64.Core.Player
             //Thread.Sleep(1000+maxCount * 3);
         }
 
-        protected virtual void SendMIDI(MIDITrack trk, int msg)
+        // ノートの管理に使う出力先の番号。VSTi はハードウェアの後ろの番号になる。-1 は出力なし
+        protected virtual int DeviceOf(MIDITrack trk)
         {
-            if (midiOutDevice == null) return;
+            if (trk.VstiId != null)
+            {
+                int index = vstiIds.IndexOf(trk.VstiId);
+                return index < 0 ? -1 : HardwareCount + index;
+            }
 
+            // 存在しないポートが VSTi の番号と重ならないようにする
             int device = trk.PlayOutDevice;
+            return vstiIds.Count > 0 && device >= HardwareCount ? -1 : device;
+        }
 
-            if (device < 0 || device >= midiOutDevice.Length)
+        protected void InitNoteTable(MIDIProject project)
+        {
+            vstiIds = project.VstiPalette.Select(v => v.Id).ToList();
+
+            int count = Math.Max(project.Information.MaxLengthMIDIOut, HardwareCount + vstiIds.Count);
+            foreach (var trk in project.Track)
+                count = Math.Max(count, trk.OutDevice + 1);
+
+            aryNoteOnTable = new int[count][][];
+            for (int i = 0; i < count; i++)
+            {
+                aryNoteOnTable[i] = new int[16][];
+                for (int j = 0; j < 16; j++)
+                {
+                    aryNoteOnTable[i][j] = new int[128];
+                }
+            }
+        }
+
+        private void SendToDevice(int device, int msg)
+        {
+            if (device < 0) return;
+
+            if (device >= HardwareCount)
+            {
+                int index = device - HardwareCount;
+                if (index < vstiIds.Count) Vsti?.Send(vstiIds[index], msg);
                 return;
+            }
 
             midiOutDevice[device]?.Send(msg);
         }
 
+        protected virtual void SendMIDI(MIDITrack trk, int msg)
+        {
+            SendToDevice(DeviceOf(trk), msg);
+        }
+
         protected virtual void SendSysExMIDI(MIDITrack trk, byte[] data)
         {
-            if (midiOutDevice == null) return;
+            int device = DeviceOf(trk);
+            if (device < 0) return;
 
-            int device = trk.PlayOutDevice;
-
-            if (device < 0 || device >= midiOutDevice.Length)
+            if (device >= HardwareCount)
+            {
+                int index = device - HardwareCount;
+                if (index < vstiIds.Count) Vsti?.SendSysEx(vstiIds[index], data);
                 return;
+            }
 
             midiOutDevice[device]?.SendSysEx(data);
         }
@@ -458,15 +500,10 @@ namespace Remcoposer64.Core.Player
 
         protected virtual void SendNoteOff(int device, int channel, int note)
         {
-            if (midiOutDevice == null) return;
-
-            if (device < 0 || device >= midiOutDevice.Length)
-                return;
-
             int status = 0x80 | channel;
             int msg = status | (note << 8);
 
-            midiOutDevice[device]?.Send(msg);
+            SendToDevice(device, msg);
         }
 
         protected LinkedListNode<MIDIEvent> PlayEvent(MIDITrack trk, LinkedListNode<MIDIPart> nPrt, LinkedListNode<MIDIEvent> nEvt)
@@ -502,9 +539,10 @@ namespace Remcoposer64.Core.Player
                             byte key = (byte)Math.Clamp(
                                 nevt.KeyNumber + transpose, 0, 127);
 
-                            if (trk.PlayOutDevice >= 0
-                                && trk.PlayOutDevice < aryNoteOnTable.Length
-                                && aryNoteOnTable[trk.PlayOutDevice][ch][key] == 0
+                            int device = DeviceOf(trk);
+                            if (device >= 0
+                                && device < aryNoteOnTable.Length
+                                && aryNoteOnTable[device][ch][key] == 0
                                 && send1
                                 && nevt.GT > 0
                                 && SkipFrameCount < 1)
@@ -518,7 +556,7 @@ namespace Remcoposer64.Core.Player
                             }
 
                             if (nevt.GT != 0 && nevt.Vel != 0)
-                                SetNoteTable(trk.PlayOutDevice, ch, key, nevt.GT);
+                                SetNoteTable(DeviceOf(trk), ch, key, nevt.GT);
                         }
                         break;
                     }

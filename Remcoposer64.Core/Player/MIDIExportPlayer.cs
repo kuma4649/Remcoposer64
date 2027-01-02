@@ -87,6 +87,10 @@ namespace Remcoposer64.Core.Player
         }
 
 
+        // 書き出しでは VSTi のトラックも出力する。ポートは割り当て前のハードウェアの番号を使う
+        protected override int DeviceOf(MIDITrack trk)
+            => trk.VstiId == null ? trk.PlayOutDevice : Math.Max(trk.OutDevice, 0);
+
         protected override void SendMIDI(MIDITrack trk, int msg)
         {
             byte status = (byte)(msg & 0xFF);
@@ -185,7 +189,7 @@ namespace Remcoposer64.Core.Player
             exportNotes.Add(new ExportNote
             {
                 Track = trk,
-                Device = trk.PlayOutDevice,
+                Device = DeviceOf(trk),
                 Channel = channel,
                 Key = key,
                 NoteOnTick = frameCounter,

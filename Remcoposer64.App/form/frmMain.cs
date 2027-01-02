@@ -59,6 +59,7 @@ namespace Remcoposer64.App
             Stop();
 
             //player.InitialPlay();
+            PrepareVsti();
             player.PlayMusic(currentProject);
         }
 
@@ -690,6 +691,7 @@ namespace Remcoposer64.App
             measInfoMng = new MeasureInfoManager();
 
             player = new RmPlayer(setting);
+            player.Vsti = vstiEngine;
             player.InitialPlay();
 
             switch (setting.midiOut.CurrentDev)
@@ -1457,6 +1459,7 @@ namespace Remcoposer64.App
             Stop();
 
             //player.InitialPlay();
+            PrepareVsti();
             player.PlayMusic(currentProject, mp);
         }
 
@@ -1490,6 +1493,7 @@ namespace Remcoposer64.App
 
             // MIDIデバイスをオープンする
             player = new RmPlayer(setting);
+            player.Vsti = vstiEngine;
             player.InitialPlay();
 
         }
@@ -1528,6 +1532,11 @@ namespace Remcoposer64.App
 
         internal void NotePreview(PlayNoteEventArgs e)
         {
+            if (e.VstiId != null)
+            {
+                PreviewVsti(e.VstiId, e.Channel, e.KeyNumber);
+                return;
+            }
             if (e.DeviceNumber < 0) return;
 
             List<(int, int, ProjectData.Events.MIDIEvent)> lst = new();
@@ -1572,6 +1581,7 @@ namespace Remcoposer64.App
             Stop(flg);
 
             //player.InitialPlay();
+            PrepareVsti();
             player.PlayTrack(currentProject, e.isMeasureMode, e.TargetTrack, e.StartEvent, e.EndEvent);
         }
 

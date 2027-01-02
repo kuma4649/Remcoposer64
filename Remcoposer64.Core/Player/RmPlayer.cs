@@ -35,6 +35,19 @@ namespace Remcoposer64.Core.Player
         //private List<MIDIParam> midiParamList = new List<MIDIParam>();
         private NAudio.Midi.MidiIn[] midiInDev;
 
+        private VstiEngine vsti;
+
+        /// <summary>VSTi に割り当てたトラックの送り先</summary>
+        public VstiEngine Vsti
+        {
+            set
+            {
+                vsti = value;
+                musicPlayer.Vsti = value;
+                trackPlayer.Vsti = value;
+            }
+        }
+
         public enum PlayerState
         {
             Stopped,
@@ -228,6 +241,8 @@ namespace Remcoposer64.Core.Player
 
         public void SendAllSoundOff()
         {
+            vsti?.AllSoundOff();
+
             if(currentMidiOut == null || currentMidiOut.Length < 1) return;
             if (midiOutDev == null) return;
             foreach (var midiOut in midiOutDev)
