@@ -9,8 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="NAudio.Vst3" Version="3.4.0" />
     <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NAudio.Vst3\NAudio.Vst3.csproj" />
   </ItemGroup>
 
   <ItemGroup>
