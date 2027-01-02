@@ -20,6 +20,9 @@ namespace Remcoposer64.ProjectData
         public double RelativeTempoChangeTickSlice { get; set; } = 0.0;
         public double RelativeTempoChangeNowTempo { get; set; } = 0.0;
         public DPLayout DockPanelLayout { get; set; } = null;
+        public List<VstiPaletteItem> VstiPalette { get; set; } = new List<VstiPaletteItem>();
+        /// <summary>パレットを変更して、まだ保存していない</summary>
+        public bool VstiPaletteModified { get; set; } = false;
 
         public MIDIProject()
         {
@@ -206,7 +209,16 @@ namespace Remcoposer64.ProjectData
                 Tracks = GetTrackDto(src.Track),
                 UserExclusive = GetUserExclusiveDto(src.UserExclusive),
                 Rythm = GetRythmDto(src.Rythm),
-                DPLayout = GetDPLayoutDto(src.DockPanelLayout)
+                DPLayout = GetDPLayoutDto(src.DockPanelLayout),
+                VstiPalette = src.VstiPalette.Select(v => new VstiPaletteItemDto
+                {
+                    Name = v.Name,
+                    PluginName = v.PluginName,
+                    PluginPath = v.PluginPath,
+                    Volume = v.Volume,
+                    Bypass = v.Bypass,
+                    State = v.State,
+                }).ToList()
             };
 
             return dto;
@@ -972,6 +984,16 @@ namespace Remcoposer64.ProjectData
             prj.Rythm = ConvertDtoToRythm(dto.Rythm);
             prj.UserExclusive = ConvertDtoToUserExclusive(dto.UserExclusive);
             prj.Track = ConvertDtoToTrack(dto.Tracks);
+            // パレットが無い以前のファイルは、空のままになる
+            prj.VstiPalette = (dto.VstiPalette ?? new()).Select(v => new VstiPaletteItem
+            {
+                Name = v.Name ?? "",
+                PluginName = v.PluginName ?? "",
+                PluginPath = v.PluginPath ?? "",
+                Volume = v.Volume,
+                Bypass = v.Bypass,
+                State = v.State,
+            }).ToList();
 
             return prj;
         }

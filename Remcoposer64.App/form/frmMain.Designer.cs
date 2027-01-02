@@ -58,6 +58,7 @@
             tsmiOpenOpePanel = new ToolStripMenuItem();
             tsmiOpenInformation = new ToolStripMenuItem();
             tsmiOpenLogViewer = new ToolStripMenuItem();
+            tsmiOpenVstiPalette = new ToolStripMenuItem();
             tsmiHelp = new ToolStripMenuItem();
             tsmiAbout = new ToolStripMenuItem();
             statusStrip1 = new StatusStrip();
@@ -265,7 +266,7 @@
             // 
             // tsmiWindow
             // 
-            tsmiWindow.DropDownItems.AddRange(new ToolStripItem[] { tsmiOpenOpePanel, tsmiOpenInformation, tsmiOpenLogViewer });
+            tsmiWindow.DropDownItems.AddRange(new ToolStripItem[] { tsmiOpenOpePanel, tsmiOpenInformation, tsmiOpenLogViewer, tsmiOpenVstiPalette });
             tsmiWindow.Name = "tsmiWindow";
             tsmiWindow.Size = new Size(63, 20);
             tsmiWindow.Text = "&Window";
@@ -290,6 +291,13 @@
             tsmiOpenLogViewer.Size = new Size(168, 22);
             tsmiOpenLogViewer.Text = "Open LogViewer";
             tsmiOpenLogViewer.Click += tsmiOpenLogViewer_Click;
+            // 
+            // tsmiOpenVstiPalette
+            // 
+            tsmiOpenVstiPalette.Name = "tsmiOpenVstiPalette";
+            tsmiOpenVstiPalette.Size = new Size(168, 22);
+            tsmiOpenVstiPalette.Text = "Open VSTi Palette";
+            tsmiOpenVstiPalette.Click += tsmiOpenVstiPalette_Click;
             // 
             // tsmiHelp
             // 
@@ -598,6 +606,7 @@
         private ToolStripMenuItem tsmiImport;
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripMenuItem tsmiOpenLogViewer;
+        private ToolStripMenuItem tsmiOpenVstiPalette;
         private ToolStripMenuItem tsmiSetting;
         private ToolStripMenuItem tsmiEdit;
         //private ToolStripMenuItem tsmiPlay_;

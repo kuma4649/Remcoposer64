@@ -24,6 +24,7 @@ namespace Remcoposer64.App
         private frmLogViewer logViewer;
         private frmOpePanel opePanel;
         private frmInformation info;
+        private frmVstiPalette vstiPalette;
         private frmProject frmProject;
         private List<frmStepEditor> stepEditors = new List<frmStepEditor>();
         private readonly System.Windows.Forms.Timer statusTimer = new System.Windows.Forms.Timer();
@@ -112,6 +113,7 @@ namespace Remcoposer64.App
         {
             try
             {
+                vstiPalette?.CommitEdit();
                 MIDIProject prj = currentProject;
                 string fn = prj.Information.FileFullName;
                 if (string.IsNullOrEmpty(fn))
@@ -131,6 +133,7 @@ namespace Remcoposer64.App
                 prj.Information.FileName = Path.GetFileNameWithoutExtension(sfd.FileName);
 
                 prj.Save(sfd.FileName);
+                prj.VstiPaletteModified = false;
 
                 ((frmProject)currentProject.parentForm).Text = prj.Information.FileName;
                 undoMng.Clear();
@@ -147,6 +150,10 @@ namespace Remcoposer64.App
 
             return true;
         }
+
+        // 曲データに未保存の変更があるか (VSTi パレットは Undo の対象外なので別に調べる)
+        private bool HasUnsavedChanges()
+            => undoMng.GetUndoCount() || (currentProject?.VstiPaletteModified ?? false);
 
         internal string GetLocationText()
         {
@@ -203,7 +210,8 @@ namespace Remcoposer64.App
         private void tsmiNewSequence_Click(object sender, EventArgs e)
         {
             // 新規作成時に保存されていない変更がある場合は確認する
-            if (undoMng.GetUndoCount())
+            vstiPalette?.CommitEdit();
+            if (HasUnsavedChanges())
             {
                 DialogResult result = Common.CenteredMessageBox.Show(
                     this,
@@ -237,7 +245,8 @@ namespace Remcoposer64.App
         private void tsmiOpenSequenceFile_Click(object sender, EventArgs e)
         {
             // ファイルを開く時に保存されていない変更がある場合は確認する
-            if (undoMng.GetUndoCount())
+            vstiPalette?.CommitEdit();
+            if (HasUnsavedChanges())
             {
                 DialogResult result = Common.CenteredMessageBox.Show(
                     this,
@@ -299,7 +308,8 @@ namespace Remcoposer64.App
         private void tsmiImport_Click(object sender, EventArgs e)
         {
             // インポート時に保存されていない変更がある場合は確認する
-            if (undoMng.GetUndoCount())
+            vstiPalette?.CommitEdit();
+            if (HasUnsavedChanges())
             {
                 DialogResult result = Common.CenteredMessageBox.Show(
                     this,
@@ -324,7 +334,8 @@ namespace Remcoposer64.App
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             // 終了時に保存されていない変更がある場合は確認する
-            if (undoMng.GetUndoCount())
+            vstiPalette?.CommitEdit();
+            if (HasUnsavedChanges())
             {
                 DialogResult result = Common.CenteredMessageBox.Show(
                     this,
@@ -420,6 +431,24 @@ namespace Remcoposer64.App
 
             info.Show(dockPanel1, new Rectangle(0, 0, 640, 480));
             info.Size = new Size(640, 480);
+        }
+
+        private void tsmiOpenVstiPalette_Click(object sender, EventArgs e)
+        {
+            if (vstiPalette != null)
+            {
+                vstiPalette.Close();
+            }
+
+            vstiPalette = new frmVstiPalette();
+            vstiPalette.afterClose = () =>
+            {
+                vstiPalette = null;
+            };
+            vstiPalette.paletteChanged = UpdateTitle;
+            vstiPalette.SetProject(currentProject);
+
+            vstiPalette.Show(dockPanel1, new Rectangle(0, 0, 570, 260));
         }
 
         private void tsmiOpenLogViewer_Click(object sender, EventArgs e)
@@ -898,6 +927,13 @@ namespace Remcoposer64.App
             Exporter exporter = null;
 
             string ext = Path.GetExtension(fileName).ToLower();
+
+            // SMF / RCP / G36 には VSTi パレットを保存できない
+            if (currentProject?.VstiPalette.Count > 0)
+            {
+                Common.CenteredMessageBox.Show(this, "VSTi information is not saved in SMF / RCP / G36 files.",
+                                "Export", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
             if (ext == ".mid")
             {
                 // StandardMIDIExporter を作成
@@ -941,6 +977,7 @@ namespace Remcoposer64.App
             currentProject = project;
             measInfoMng.Build(currentProject);
             opePanel?.SetMarker(currentProject);
+            vstiPalette?.SetProject(currentProject);
 
             TrackEditorControl trackEditor = new TrackEditorControl();
 
@@ -1088,6 +1125,7 @@ namespace Remcoposer64.App
 
             //projects.Clear();
             currentProject = null;
+            vstiPalette?.SetProject(null);
             undoMng.Clear();
 
         }
@@ -1376,7 +1414,7 @@ namespace Remcoposer64.App
                 return;
             }
 
-            currentProject.Information.UpdateFlag = undoMng.GetUndoCount() ? "*" : "";
+            currentProject.Information.UpdateFlag = HasUnsavedChanges() ? "*" : "";
             this.Text = $"{currentProject.Information.Title} {currentProject.Information.UpdateFlag}";
         }
 
@@ -1520,6 +1558,9 @@ namespace Remcoposer64.App
 
         protected override bool ProcessCmdKey(ref System.Windows.Forms.Message msg, System.Windows.Forms.Keys keyData)
         {
+            // VSTi パレットの入力中は、キーをセルに渡す
+            if (vstiPalette != null && vstiPalette.IsEditing) return base.ProcessCmdKey(ref msg, keyData);
+
             var info = setting.shortcut.ProcessKey(ShortCutKey.enmCategory.Common, keyData);
             if (info != null)
             {

@@ -11,6 +11,7 @@ namespace Remcoposer64.ProjectData.DTO
         public List<MIDIUserExclusiveDto> UserExclusive { get; set; }
         public List<MIDIRythmDto> Rythm { get; set; }
         public DPLayoutDto DPLayout { get; set; }
+        public List<VstiPaletteItemDto> VstiPalette { get; set; }
 
     }
 }
