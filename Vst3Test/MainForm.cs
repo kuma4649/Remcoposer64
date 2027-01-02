@@ -15,11 +15,13 @@ namespace Vst3Test
         private readonly ComboBox cmbPlugin = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 360 };
         private readonly Button btnLoad = new() { Text = "Load", AutoSize = true };
         private readonly Button btnNote = new() { Text = "Play C (hold)", AutoSize = true, Enabled = false };
+        private readonly Button btnEditor = new() { Text = "Open Editor", AutoSize = true, Enabled = false };
         private readonly Label lblStatus = new() { AutoSize = true };
 
         private Vst3Module module;
         private Vst3Plugin plugin;
         private WasapiPlayer player;
+        private EditorForm editor;
 
         public MainForm()
         {
@@ -27,12 +29,13 @@ namespace Vst3Test
             ClientSize = new Size(480, 140);
 
             var panel = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(8) };
-            panel.Controls.AddRange(new Control[] { cmbPlugin, btnLoad, btnNote, lblStatus });
+            panel.Controls.AddRange(new Control[] { cmbPlugin, btnLoad, btnNote, btnEditor, lblStatus });
             panel.SetFlowBreak(btnLoad, true);
-            panel.SetFlowBreak(btnNote, true);
+            panel.SetFlowBreak(btnEditor, true);
             Controls.Add(panel);
 
             btnLoad.Click += (s, e) => LoadPlugin();
+            btnEditor.Click += (s, e) => OpenEditor();
             btnNote.MouseDown += (s, e) => plugin?.SendNoteOn(MiddleC, 0.8f);
             btnNote.MouseUp += (s, e) => plugin?.SendNoteOff(MiddleC);
             FormClosed += (s, e) => UnloadPlugin();
@@ -76,6 +79,7 @@ namespace Vst3Test
                 player.Play();
 
                 btnNote.Enabled = true;
+                btnEditor.Enabled = true;
                 lblStatus.Text = $"{instrument.Name} : {sampleRate} Hz, {plugin.OutputChannelCount} ch";
             }
             catch (Exception ex)
@@ -86,10 +90,47 @@ namespace Vst3Test
             }
         }
 
-        // 音声出力 → プラグイン → モジュールの順に解放する
+        private void OpenEditor()
+        {
+            if (plugin == null) return;
+
+            // すでに開いている場合は前面に出す
+            if (editor != null)
+            {
+                editor.Activate();
+                return;
+            }
+
+            try
+            {
+                Vst3PluginView view = plugin.CreateView();
+                if (view == null)
+                {
+                    CenteredMessageBox.Show(this, "This plug-in has no editor.", Text);
+                    return;
+                }
+
+                editor = new EditorForm(view, plugin.ClassInfo.Name);
+                editor.FormClosed += (s, e) => editor = null;
+                editor.Show(this);
+                editor.AttachView();
+            }
+            catch (Exception ex)
+            {
+                editor?.Close();
+                CenteredMessageBox.Show(this, $"Failed to open the editor.\n{ex.Message}", Text,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // 設定画面 → 音声出力 → プラグイン → モジュールの順に解放する
         private void UnloadPlugin()
         {
             btnNote.Enabled = false;
+            btnEditor.Enabled = false;
+
+            editor?.Close();
+            editor = null;
 
             player?.Stop();
             player?.Dispose();
