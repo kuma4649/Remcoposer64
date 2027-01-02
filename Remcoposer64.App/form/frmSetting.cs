@@ -116,7 +116,7 @@ namespace Remcoposer64.App.form
                         string stype = midiTypeList[moi.type];
                         string sbeforeSend = midiOutBeforeSendList[moi.beforeSendType];
 
-                        dgvMIDIOutList[i].Rows.Add(
+                        int row = dgvMIDIOutList[i].Rows.Add(
                             moi.id
                             , moi.isVST
                             , moi.fileName
@@ -126,6 +126,7 @@ namespace Remcoposer64.App.form
                             , sbeforeSend
                             , moi.isVST ? moi.vendor : (moi.manufacturer != -1 ? ((NAudio.Manufacturers)moi.manufacturer).ToString() : "Unknown")
                             );
+                        dgvMIDIOutList[i].Rows[row].Cells[9].Value = moi.latency;
 
                     }
                 }
@@ -218,7 +219,7 @@ namespace Remcoposer64.App.form
                     }
                 }
 
-                if (!found) dgvMIDIOutList[p].Rows.Add(row.Cells[0].Value, false, "", row.Cells[1].Value, row.Cells[1].Value, "GM", "None", row.Cells[2].Value);
+                if (!found) dgvMIDIOutList[p].Rows.Add(row.Cells[0].Value, false, "", row.Cells[1].Value, row.Cells[1].Value, "GM", "None", row.Cells[2].Value, null, 0);
             }
         }
 
@@ -252,7 +253,7 @@ namespace Remcoposer64.App.form
                 if (row.Index < 1) continue;
 
                 int i = row.Index - 1;
-                dgvMIDIOutList[p].Rows.Insert(i, row.Cells[0].Value, row.Cells[1].Value, row.Cells[2].Value, row.Cells[3].Value, row.Cells[4].Value, row.Cells[5].Value, row.Cells[6].Value, row.Cells[7].Value, row.Cells[8].Value);
+                dgvMIDIOutList[p].Rows.Insert(i, row.Cells[0].Value, row.Cells[1].Value, row.Cells[2].Value, row.Cells[3].Value, row.Cells[4].Value, row.Cells[5].Value, row.Cells[6].Value, row.Cells[7].Value, row.Cells[8].Value, row.Cells[9].Value);
                 dgvMIDIOutList[p].Rows.Remove(row);
                 dgvMIDIOutList[p].Rows[i].Selected = true;
             }
@@ -269,7 +270,7 @@ namespace Remcoposer64.App.form
                 if (row.Index > dgvMIDIOutList[p].Rows.Count - 2) continue;
 
                 int i = row.Index + 1;
-                dgvMIDIOutList[p].Rows.Insert(row.Index + 2, row.Cells[0].Value, row.Cells[1].Value, row.Cells[2].Value, row.Cells[3].Value, row.Cells[4].Value, row.Cells[5].Value, row.Cells[6].Value, row.Cells[7].Value, row.Cells[8].Value);
+                dgvMIDIOutList[p].Rows.Insert(row.Index + 2, row.Cells[0].Value, row.Cells[1].Value, row.Cells[2].Value, row.Cells[3].Value, row.Cells[4].Value, row.Cells[5].Value, row.Cells[6].Value, row.Cells[7].Value, row.Cells[8].Value, row.Cells[9].Value);
                 dgvMIDIOutList[p].Rows.Remove(row);
                 dgvMIDIOutList[p].Rows[i].Selected = true;
             }
@@ -392,6 +393,7 @@ namespace Remcoposer64.App.form
             setting.midiOut.lstMidiOutInfo = new List<Setting.midiOutInfo[]>();
             foreach (DataGridView d in dgvMIDIOutList)
             {
+                d.EndEdit(); // 入力中の値を確定する
                 if (d.Rows.Count < 1)
                 {
                     setting.midiOut.lstMidiOutInfo.Add(null);
@@ -432,6 +434,10 @@ namespace Remcoposer64.App.form
                         else
                             moi.manufacturer = -1; // Unknown manufacturer
                     }
+
+                    // 数値でなければ 0 にする (0～1000ms)
+                    int.TryParse(Convert.ToString(d.Rows[i].Cells[9].Value), out int latency);
+                    moi.latency = Math.Clamp(latency, 0, 1000);
 
                     lstMoi.Add(moi);
                 }

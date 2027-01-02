@@ -222,6 +222,7 @@ namespace Remcoposer64.ProjectData
                     PluginPath = v.PluginPath,
                     Volume = v.Volume,
                     Bypass = v.Bypass,
+                    LatencyAdjust = v.LatencyAdjust,
                     State = v.State,
                 }).ToList()
             };
@@ -999,6 +1000,7 @@ namespace Remcoposer64.ProjectData
                 PluginPath = v.PluginPath ?? "",
                 Volume = v.Volume,
                 Bypass = v.Bypass,
+                LatencyAdjust = v.LatencyAdjust,
                 State = v.State,
             }).ToList();
 

@@ -237,6 +237,7 @@ namespace Remcoposer64.Common
             public bool isVST = false;
             public string fileName = "";
             public string vendor = "";
+            public int latency = 0;//この音源が遅れて鳴る時間 (ms)
 
             public midiOutInfo Copy()
             {
@@ -250,6 +251,7 @@ namespace Remcoposer64.Common
                 moi.isVST = this.isVST;
                 moi.fileName = this.fileName;
                 moi.vendor = this.vendor;
+                moi.latency = this.latency;
                 return moi;
             }
         }

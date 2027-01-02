@@ -15,6 +15,7 @@ namespace Remcoposer64.Core
             public int Message;
             public byte[] SysExData;
             public int Size;
+            public long DueMs; // この時刻になるまで送らない
         }
 
         private readonly MidiOut midiOut;
@@ -44,6 +45,26 @@ namespace Remcoposer64.Core
 
         public int QueueCount => queue.Count;
 
+        private long lastDueMs = 0;
+
+        /// <summary>他の音源と発音を揃えるために、送信を遅らせる時間</summary>
+        public int DelayMs { get; set; } = 0;
+
+        // 送信する時刻。遅延を途中で変えても順番が入れ替わらないようにする
+        private long NextDueMs()
+        {
+            if (skipMode) return 0;
+            lastDueMs = Math.Max(lastDueMs, sw.ElapsedMilliseconds + DelayMs);
+            return lastDueMs;
+        }
+
+        /// <summary>送信待ちのデータを捨てる</summary>
+        public void ClearPending()
+        {
+            queue.Clear();
+            lastDueMs = 0;
+        }
+
         public ThrottledMidiOut(MidiOut midiOut,Setting.midiOutInfo midiOutInfo, double bytesPerMs = 30.0)
         {
             this.midiOut = midiOut;
@@ -61,6 +82,7 @@ namespace Remcoposer64.Core
                 Name = "MidiSender"
             };
 
+            TimerResolution.Enable();
             worker.Start();
         }
 
@@ -81,7 +103,7 @@ namespace Remcoposer64.Core
 
             //worker.Start();
 
-            queue.Clear();
+            ClearPending();
         }
 
         /// <summary>
@@ -93,7 +115,8 @@ namespace Remcoposer64.Core
             {
                 IsSysEx = false,
                 Message = message,
-                Size = 3
+                Size = 3,
+                DueMs = NextDueMs()
             });
 
             wakeup.Set();
@@ -111,7 +134,8 @@ namespace Remcoposer64.Core
             {
                 IsSysEx = true,
                 SysExData = data,
-                Size = data.Length
+                Size = data.Length,
+                DueMs = NextDueMs()
             });
 
             wakeup.Set();
@@ -131,6 +155,12 @@ namespace Remcoposer64.Core
 
                 if (!queue.TryPeek(out MidiPacket packet))
                 {
+                    continue;
+                }
+
+                if (packet.DueMs > sw.ElapsedMilliseconds)
+                {
+                    Thread.Sleep(1);
                     continue;
                 }
 

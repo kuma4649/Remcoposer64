@@ -17,6 +17,9 @@ namespace Remcoposer64.ProjectData
 
         public bool Bypass { get; set; } = false;
 
+        /// <summary>自動で分かる遅延に足す、手入力の補正 (ms)</summary>
+        public int LatencyAdjust { get; set; } = 0;
+
         /// <summary>プラグインの状態 (音色や SoundFont)。まだ設定していなければ null</summary>
         public byte[] State { get; set; } = null;
     }

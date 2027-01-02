@@ -40,6 +40,8 @@ namespace Remcoposer64.App.form
             clmEdit = new DataGridViewButtonColumn();
             clmVolume = new DataGridViewTextBoxColumn();
             clmBypass = new DataGridViewCheckBoxColumn();
+            clmAutoLatency = new DataGridViewTextBoxColumn();
+            clmAdjust = new DataGridViewTextBoxColumn();
             pnlButtons.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvPalette).BeginInit();
             SuspendLayout();
@@ -53,7 +55,7 @@ namespace Remcoposer64.App.form
             pnlButtons.Dock = DockStyle.Top;
             pnlButtons.Location = new Point(0, 0);
             pnlButtons.Name = "pnlButtons";
-            pnlButtons.Size = new Size(554, 33);
+            pnlButtons.Size = new Size(694, 33);
             pnlButtons.TabIndex = 0;
             // 
             // btnAdd
@@ -98,7 +100,7 @@ namespace Remcoposer64.App.form
             dgvPalette.AllowUserToDeleteRows = false;
             dgvPalette.AllowUserToResizeRows = false;
             dgvPalette.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvPalette.Columns.AddRange(new DataGridViewColumn[] { clmNo, clmName, clmPlugin, clmEdit, clmVolume, clmBypass });
+            dgvPalette.Columns.AddRange(new DataGridViewColumn[] { clmNo, clmName, clmPlugin, clmEdit, clmVolume, clmBypass, clmAutoLatency, clmAdjust });
             dgvPalette.Dock = DockStyle.Fill;
             dgvPalette.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvPalette.Location = new Point(0, 33);
@@ -106,7 +108,7 @@ namespace Remcoposer64.App.form
             dgvPalette.Name = "dgvPalette";
             dgvPalette.RowHeadersVisible = false;
             dgvPalette.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvPalette.Size = new Size(554, 188);
+            dgvPalette.Size = new Size(694, 188);
             dgvPalette.TabIndex = 1;
             // 
             // clmNo
@@ -151,11 +153,26 @@ namespace Remcoposer64.App.form
             clmBypass.Name = "clmBypass";
             clmBypass.Width = 60;
             // 
+            // clmAutoLatency
+            // 
+            clmAutoLatency.HeaderText = "Auto(ms)";
+            clmAutoLatency.Name = "clmAutoLatency";
+            clmAutoLatency.ReadOnly = true;
+            clmAutoLatency.SortMode = DataGridViewColumnSortMode.NotSortable;
+            clmAutoLatency.Width = 65;
+            // 
+            // clmAdjust
+            // 
+            clmAdjust.HeaderText = "Adjust(ms)";
+            clmAdjust.Name = "clmAdjust";
+            clmAdjust.SortMode = DataGridViewColumnSortMode.NotSortable;
+            clmAdjust.Width = 75;
+            // 
             // frmVstiPalette
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(554, 221);
+            ClientSize = new Size(694, 221);
             Controls.Add(dgvPalette);
             Controls.Add(pnlButtons);
             Name = "frmVstiPalette";
@@ -180,5 +197,7 @@ namespace Remcoposer64.App.form
         private DataGridViewButtonColumn clmEdit;
         private DataGridViewTextBoxColumn clmVolume;
         private DataGridViewCheckBoxColumn clmBypass;
+        private DataGridViewTextBoxColumn clmAutoLatency;
+        private DataGridViewTextBoxColumn clmAdjust;
     }
 }

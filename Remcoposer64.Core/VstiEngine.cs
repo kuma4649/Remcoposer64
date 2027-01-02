@@ -2,6 +2,7 @@
 using NAudio.Wave;
 using Remcoposer64.Common;
 using Remcoposer64.ProjectData;
+using System.Diagnostics;
 
 namespace Remcoposer64.Core
 {
@@ -98,6 +99,17 @@ namespace Remcoposer64.Core
 
         public WaveFormat WaveFormat { get; private set; }
 
+        // 他の音源と発音を揃えるための、送信の遅延 (ms)
+        private Dictionary<string, int> delays = new();
+        private readonly Dictionary<string, long> lastDue = new();
+        private readonly PriorityQueue<(string Id, int Message, byte[] SysEx), (long Due, long Order)> pending = new();
+        private readonly Stopwatch clock = Stopwatch.StartNew();
+        private long order = 0;
+        private Thread scheduler;
+
+        // 出力デバイスの遅延 (ms)
+        private double outputLatencyMs = 0;
+
         public IReadOnlyList<VstiInstance> Instances => instances;
 
         /// <summary>出力デバイスが開けず、WaveOut に切り替えたときの理由。無ければ null</summary>
@@ -159,7 +171,14 @@ namespace Remcoposer64.Core
                 Environment.CurrentDirectory = currentDirectory;
             }
 
-            if (player == null) StartOutput(output);
+            if (player == null)
+            {
+                StartOutput(output);
+                // デバイスから取得できなければ、設定の値を使う
+                outputLatencyMs = player is IWaveLatency latency
+                    ? latency.AverageLatency.TotalMilliseconds
+                    : output.Latency;
+            }
             return instance;
         }
 
@@ -234,51 +253,116 @@ namespace Remcoposer64.Core
             catch (Exception ex) { Log.ForcedWrite(ex); }
         }
 
-        /// <summary>MIDI のショートメッセージを VSTi に送る。読み込んでいなければ何もしない</summary>
-        public void Send(string id, int message)
+        /// <summary>自動で分かる遅延 (出力デバイス + プラグイン)。読み込んでいなければ null</summary>
+        public double? GetAutoLatency(string id)
         {
-            lock (sendSync)
-            {
-                var plugin = Find(id)?.Plugin;
-                if (plugin == null) return;
-
-                int status = message & 0xF0;
-                int channel = message & 0x0F;
-                int data1 = (message >> 8) & 0x7F;
-                int data2 = (message >> 16) & 0x7F;
-
-                switch (status)
-                {
-                    case 0x90 when data2 > 0:
-                        plugin.SendNoteOn(data1, data2 / 127f, channel);
-                        break;
-                    case 0x80:
-                    case 0x90:
-                        plugin.SendNoteOff(data1, data2 / 127f, channel);
-                        break;
-                    case 0xB0:
-                        plugin.SendControlChange(data1, data2 / 127.0, channel: channel);
-                        break;
-                    case 0xC0:
-                        plugin.SendProgramChange(data1, channel: channel);
-                        break;
-                    case 0xD0:
-                        plugin.SendChannelPressure(data1 / 127.0, channel: channel);
-                        break;
-                    case 0xE0:
-                        plugin.SendPitchBend((data1 | (data2 << 7)) / 16383.0, channel: channel);
-                        break;
-                }
-            }
+            var instance = Find(id);
+            if (instance == null) return null;
+            return outputLatencyMs + instance.Plugin.LatencySamples * 1000.0 / WaveFormat.SampleRate;
         }
+
+        /// <summary>読み込んでいる VSTi の遅延 (手入力の補正を含む)</summary>
+        public Dictionary<string, double> GetLatencies()
+            => instances.ToDictionary(i => i.Item.Id,
+                i => (GetAutoLatency(i.Item.Id) ?? 0) + i.Item.LatencyAdjust);
+
+        public void SetDelays(Dictionary<string, int> value)
+        {
+            lock (sendSync) delays = value;
+        }
+
+        /// <summary>MIDI のショートメッセージを VSTi に送る。読み込んでいなければ何もしない</summary>
+        public void Send(string id, int message) => Post(id, message, null);
 
         public void SendSysEx(string id, byte[] data)
         {
             if (data == null || data.Length == 0) return;
+            Post(id, 0, (byte[])data.Clone());
+        }
 
+        // 遅延が無ければすぐに送り、あれば送る時刻を決めて待たせる
+        private void Post(string id, int message, byte[] sysEx)
+        {
             lock (sendSync)
             {
-                Find(id)?.Plugin.SendSysEx(data);
+                long now = clock.ElapsedMilliseconds;
+                long due = Math.Max(now + delays.GetValueOrDefault(id), lastDue.GetValueOrDefault(id));
+                if (due <= now)
+                {
+                    Dispatch(id, message, sysEx);
+                    return;
+                }
+
+                lastDue[id] = due;
+                pending.Enqueue((id, message, sysEx), (due, order++));
+
+                if (scheduler == null)
+                {
+                    TimerResolution.Enable();
+                    scheduler = new Thread(SchedulerProc) { IsBackground = true, Name = "VstiScheduler" };
+                    scheduler.Start();
+                }
+                Monitor.Pulse(sendSync);
+            }
+        }
+
+        private void SchedulerProc()
+        {
+            while (true)
+            {
+                lock (sendSync)
+                {
+                    if (pending.Count == 0) Monitor.Wait(sendSync);
+
+                    while (pending.TryPeek(out var m, out var priority) && priority.Due <= clock.ElapsedMilliseconds)
+                    {
+                        pending.Dequeue();
+                        try { Dispatch(m.Id, m.Message, m.SysEx); }
+                        catch (Exception ex) { Log.ForcedWrite(ex); }
+                    }
+                }
+                Thread.Sleep(1);
+            }
+        }
+
+        // sendSync の中で呼ぶ
+        private void Dispatch(string id, int message, byte[] sysEx)
+        {
+            var plugin = Find(id)?.Plugin;
+            if (plugin == null) return;
+
+            if (sysEx != null)
+            {
+                plugin.SendSysEx(sysEx);
+                return;
+            }
+
+            int status = message & 0xF0;
+            int channel = message & 0x0F;
+            int data1 = (message >> 8) & 0x7F;
+            int data2 = (message >> 16) & 0x7F;
+
+            switch (status)
+            {
+                case 0x90 when data2 > 0:
+                    plugin.SendNoteOn(data1, data2 / 127f, channel);
+                    break;
+                case 0x80:
+                case 0x90:
+                    plugin.SendNoteOff(data1, data2 / 127f, channel);
+                    break;
+                case 0xB0:
+                    plugin.SendControlChange(data1, data2 / 127.0, channel: channel);
+                    break;
+                case 0xC0:
+                    plugin.SendProgramChange(data1, channel: channel);
+                    break;
+                case 0xD0:
+                    plugin.SendChannelPressure(data1 / 127.0, channel: channel);
+                    break;
+                case 0xE0:
+                    plugin.SendPitchBend((data1 | (data2 << 7)) / 16383.0, channel: channel);
+                    break;
             }
         }
 
@@ -287,6 +371,10 @@ namespace Remcoposer64.Core
         {
             lock (sendSync)
             {
+                // 送信待ちは捨てる
+                pending.Clear();
+                lastDue.Clear();
+
                 foreach (var instance in instances)
                 {
                     var plugin = instance.Plugin;

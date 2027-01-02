@@ -47,6 +47,7 @@ namespace Remcoposer64.App.form
             clmSpacer = new DataGridViewTextBoxColumn();
             tbcMIDIOutList = new TabControl();
             tpA = new TabPage();
+            clmLatencyA = new DataGridViewTextBoxColumn();
             dgvMIDIoutListA = new DataGridView();
             dataGridViewTextBoxColumn1 = new DataGridViewTextBoxColumn();
             clmIsVST = new DataGridViewCheckBoxColumn();
@@ -62,6 +63,7 @@ namespace Remcoposer64.App.form
             tpB = new TabPage();
             btnUPMIDIOut_B = new Button();
             btnDownMIDIOut_B = new Button();
+            clmLatencyB = new DataGridViewTextBoxColumn();
             dgvMIDIoutListB = new DataGridView();
             dataGridViewTextBoxColumn14 = new DataGridViewTextBoxColumn();
             dataGridViewCheckBoxColumn2 = new DataGridViewCheckBoxColumn();
@@ -75,6 +77,7 @@ namespace Remcoposer64.App.form
             tpC = new TabPage();
             btnUPMIDIOut_C = new Button();
             btnDownMIDIOut_C = new Button();
+            clmLatencyC = new DataGridViewTextBoxColumn();
             dgvMIDIoutListC = new DataGridView();
             dataGridViewTextBoxColumn19 = new DataGridViewTextBoxColumn();
             dataGridViewCheckBoxColumn3 = new DataGridViewCheckBoxColumn();
@@ -88,6 +91,7 @@ namespace Remcoposer64.App.form
             tpD = new TabPage();
             btnUPMIDIOut_D = new Button();
             btnDownMIDIOut_D = new Button();
+            clmLatencyD = new DataGridViewTextBoxColumn();
             dgvMIDIoutListD = new DataGridView();
             dataGridViewTextBoxColumn24 = new DataGridViewTextBoxColumn();
             dataGridViewCheckBoxColumn4 = new DataGridViewCheckBoxColumn();
@@ -101,6 +105,7 @@ namespace Remcoposer64.App.form
             tpE = new TabPage();
             btnUPMIDIOut_E = new Button();
             btnDownMIDIOut_E = new Button();
+            clmLatencyE = new DataGridViewTextBoxColumn();
             dgvMIDIoutListE = new DataGridView();
             dataGridViewTextBoxColumn29 = new DataGridViewTextBoxColumn();
             dataGridViewCheckBoxColumn5 = new DataGridViewCheckBoxColumn();
@@ -114,6 +119,7 @@ namespace Remcoposer64.App.form
             tpF = new TabPage();
             button9 = new Button();
             btnDownMIDIOut_F = new Button();
+            clmLatencyF = new DataGridViewTextBoxColumn();
             dgvMIDIoutListF = new DataGridView();
             dataGridViewTextBoxColumn34 = new DataGridViewTextBoxColumn();
             dataGridViewCheckBoxColumn6 = new DataGridViewCheckBoxColumn();
@@ -127,6 +133,7 @@ namespace Remcoposer64.App.form
             tpG = new TabPage();
             btnUPMIDIOut_G = new Button();
             btnDownMIDIOut_G = new Button();
+            clmLatencyG = new DataGridViewTextBoxColumn();
             dgvMIDIoutListG = new DataGridView();
             dataGridViewTextBoxColumn39 = new DataGridViewTextBoxColumn();
             dataGridViewCheckBoxColumn7 = new DataGridViewCheckBoxColumn();
@@ -442,7 +449,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListA.AllowUserToResizeRows = false;
             dgvMIDIoutListA.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvMIDIoutListA.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvMIDIoutListA.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn1, clmIsVST, clmFileName, dataGridViewTextBoxColumn2, clmAka, clmTypeA, clmBeforeSendA, dataGridViewTextBoxColumn3, dataGridViewTextBoxColumn4 });
+            dgvMIDIoutListA.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn1, clmIsVST, clmFileName, dataGridViewTextBoxColumn2, clmAka, clmTypeA, clmBeforeSendA, dataGridViewTextBoxColumn3, dataGridViewTextBoxColumn4, clmLatencyA });
             dgvMIDIoutListA.Location = new Point(4, 4);
             dgvMIDIoutListA.Margin = new Padding(4);
             dgvMIDIoutListA.MultiSelect = false;
@@ -589,7 +596,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListB.AllowUserToResizeRows = false;
             dgvMIDIoutListB.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvMIDIoutListB.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvMIDIoutListB.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn14, dataGridViewCheckBoxColumn2, dataGridViewTextBoxColumn15, dataGridViewTextBoxColumn16, clmAkaB, clmTypeB, clmBeforeSendB, dataGridViewTextBoxColumn17, dataGridViewTextBoxColumn18 });
+            dgvMIDIoutListB.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn14, dataGridViewCheckBoxColumn2, dataGridViewTextBoxColumn15, dataGridViewTextBoxColumn16, clmAkaB, clmTypeB, clmBeforeSendB, dataGridViewTextBoxColumn17, dataGridViewTextBoxColumn18, clmLatencyB });
             dgvMIDIoutListB.Location = new Point(4, 4);
             dgvMIDIoutListB.Margin = new Padding(4);
             dgvMIDIoutListB.MultiSelect = false;
@@ -711,7 +718,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListC.AllowUserToResizeRows = false;
             dgvMIDIoutListC.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvMIDIoutListC.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvMIDIoutListC.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn19, dataGridViewCheckBoxColumn3, dataGridViewTextBoxColumn20, dataGridViewTextBoxColumn21, clmAkaC, clmTypeC, clmBeforeSendC, dataGridViewTextBoxColumn22, dataGridViewTextBoxColumn23 });
+            dgvMIDIoutListC.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn19, dataGridViewCheckBoxColumn3, dataGridViewTextBoxColumn20, dataGridViewTextBoxColumn21, clmAkaC, clmTypeC, clmBeforeSendC, dataGridViewTextBoxColumn22, dataGridViewTextBoxColumn23, clmLatencyC });
             dgvMIDIoutListC.Location = new Point(4, 4);
             dgvMIDIoutListC.Margin = new Padding(4);
             dgvMIDIoutListC.MultiSelect = false;
@@ -833,7 +840,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListD.AllowUserToResizeRows = false;
             dgvMIDIoutListD.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvMIDIoutListD.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvMIDIoutListD.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn24, dataGridViewCheckBoxColumn4, dataGridViewTextBoxColumn25, dataGridViewTextBoxColumn26, clmAkaD, clmTypeD, clmBeforeSendD, dataGridViewTextBoxColumn27, dataGridViewTextBoxColumn28 });
+            dgvMIDIoutListD.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn24, dataGridViewCheckBoxColumn4, dataGridViewTextBoxColumn25, dataGridViewTextBoxColumn26, clmAkaD, clmTypeD, clmBeforeSendD, dataGridViewTextBoxColumn27, dataGridViewTextBoxColumn28, clmLatencyD });
             dgvMIDIoutListD.Location = new Point(4, 4);
             dgvMIDIoutListD.Margin = new Padding(4);
             dgvMIDIoutListD.MultiSelect = false;
@@ -955,7 +962,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListE.AllowUserToResizeRows = false;
             dgvMIDIoutListE.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvMIDIoutListE.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvMIDIoutListE.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn29, dataGridViewCheckBoxColumn5, dataGridViewTextBoxColumn30, dataGridViewTextBoxColumn31, clmAkaE, clmTypeE, clmBeforeSendE, dataGridViewTextBoxColumn32, dataGridViewTextBoxColumn33 });
+            dgvMIDIoutListE.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn29, dataGridViewCheckBoxColumn5, dataGridViewTextBoxColumn30, dataGridViewTextBoxColumn31, clmAkaE, clmTypeE, clmBeforeSendE, dataGridViewTextBoxColumn32, dataGridViewTextBoxColumn33, clmLatencyE });
             dgvMIDIoutListE.Location = new Point(4, 4);
             dgvMIDIoutListE.Margin = new Padding(4);
             dgvMIDIoutListE.MultiSelect = false;
@@ -1077,7 +1084,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListF.AllowUserToResizeRows = false;
             dgvMIDIoutListF.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvMIDIoutListF.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvMIDIoutListF.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn34, dataGridViewCheckBoxColumn6, dataGridViewTextBoxColumn35, dataGridViewTextBoxColumn36, clmAkaF, clmTypeF, clmBeforeSendF, dataGridViewTextBoxColumn37, dataGridViewTextBoxColumn38 });
+            dgvMIDIoutListF.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn34, dataGridViewCheckBoxColumn6, dataGridViewTextBoxColumn35, dataGridViewTextBoxColumn36, clmAkaF, clmTypeF, clmBeforeSendF, dataGridViewTextBoxColumn37, dataGridViewTextBoxColumn38, clmLatencyF });
             dgvMIDIoutListF.Location = new Point(4, 4);
             dgvMIDIoutListF.Margin = new Padding(4);
             dgvMIDIoutListF.MultiSelect = false;
@@ -1199,7 +1206,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListG.AllowUserToResizeRows = false;
             dgvMIDIoutListG.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvMIDIoutListG.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvMIDIoutListG.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn39, dataGridViewCheckBoxColumn7, dataGridViewTextBoxColumn40, dataGridViewTextBoxColumn41, clmAkaG, clmTypeG, clmBeforeSendG, dataGridViewTextBoxColumn42, dataGridViewTextBoxColumn43 });
+            dgvMIDIoutListG.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn39, dataGridViewCheckBoxColumn7, dataGridViewTextBoxColumn40, dataGridViewTextBoxColumn41, clmAkaG, clmTypeG, clmBeforeSendG, dataGridViewTextBoxColumn42, dataGridViewTextBoxColumn43, clmLatencyG });
             dgvMIDIoutListG.Location = new Point(4, 4);
             dgvMIDIoutListG.Margin = new Padding(4);
             dgvMIDIoutListG.MultiSelect = false;
@@ -2129,6 +2136,55 @@ namespace Remcoposer64.App.form
             btnCancel.UseVisualStyleBackColor = true;
             btnCancel.Click += btnCancel_Click;
             // 
+            // clmLatencyA
+            // 
+            clmLatencyA.HeaderText = "Latency(ms)";
+            clmLatencyA.Name = "clmLatencyA";
+            clmLatencyA.SortMode = DataGridViewColumnSortMode.NotSortable;
+            clmLatencyA.Width = 80;
+            // 
+            // clmLatencyB
+            // 
+            clmLatencyB.HeaderText = "Latency(ms)";
+            clmLatencyB.Name = "clmLatencyB";
+            clmLatencyB.SortMode = DataGridViewColumnSortMode.NotSortable;
+            clmLatencyB.Width = 80;
+            // 
+            // clmLatencyC
+            // 
+            clmLatencyC.HeaderText = "Latency(ms)";
+            clmLatencyC.Name = "clmLatencyC";
+            clmLatencyC.SortMode = DataGridViewColumnSortMode.NotSortable;
+            clmLatencyC.Width = 80;
+            // 
+            // clmLatencyD
+            // 
+            clmLatencyD.HeaderText = "Latency(ms)";
+            clmLatencyD.Name = "clmLatencyD";
+            clmLatencyD.SortMode = DataGridViewColumnSortMode.NotSortable;
+            clmLatencyD.Width = 80;
+            // 
+            // clmLatencyE
+            // 
+            clmLatencyE.HeaderText = "Latency(ms)";
+            clmLatencyE.Name = "clmLatencyE";
+            clmLatencyE.SortMode = DataGridViewColumnSortMode.NotSortable;
+            clmLatencyE.Width = 80;
+            // 
+            // clmLatencyF
+            // 
+            clmLatencyF.HeaderText = "Latency(ms)";
+            clmLatencyF.Name = "clmLatencyF";
+            clmLatencyF.SortMode = DataGridViewColumnSortMode.NotSortable;
+            clmLatencyF.Width = 80;
+            // 
+            // clmLatencyG
+            // 
+            clmLatencyG.HeaderText = "Latency(ms)";
+            clmLatencyG.Name = "clmLatencyG";
+            clmLatencyG.SortMode = DataGridViewColumnSortMode.NotSortable;
+            clmLatencyG.Width = 80;
+            // 
             // frmSetting
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -2278,6 +2334,13 @@ namespace Remcoposer64.App.form
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn2;
         private DataGridViewTextBoxColumn clmAka;
         private DataGridViewComboBoxColumn clmTypeA;
+        private DataGridViewTextBoxColumn clmLatencyA;
+        private DataGridViewTextBoxColumn clmLatencyB;
+        private DataGridViewTextBoxColumn clmLatencyC;
+        private DataGridViewTextBoxColumn clmLatencyD;
+        private DataGridViewTextBoxColumn clmLatencyE;
+        private DataGridViewTextBoxColumn clmLatencyF;
+        private DataGridViewTextBoxColumn clmLatencyG;
         private DataGridViewComboBoxColumn clmBeforeSendA;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn3;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn4;

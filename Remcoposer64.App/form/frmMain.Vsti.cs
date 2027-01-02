@@ -76,6 +76,7 @@ namespace Remcoposer64.App
                         $"Failed to open the audio device. WaveOut is used instead.\r\n{vstiEngine.OutputWarning}",
                         "VSTi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
+                RefreshLatency();
                 return instance;
             }
             catch (Exception ex)
@@ -89,6 +90,13 @@ namespace Remcoposer64.App
             {
                 Cursor.Current = cursor;
             }
+        }
+
+        // 読み込んでいる VSTi が変わったので、送信の遅延と表示を合わせ直す
+        private void RefreshLatency()
+        {
+            player?.UpdateLatency();
+            vstiPalette?.UpdateLatencyCells();
         }
 
         // StepEditor の試聴
@@ -122,6 +130,7 @@ namespace Remcoposer64.App
                 editor.Close();
             }
             vstiEngine.Unload(item.Id);
+            RefreshLatency();
         }
 
         // 設定画面 → 音声出力 → プラグインの順に解放する
@@ -132,6 +141,7 @@ namespace Remcoposer64.App
             foreach (var editor in editors) editor.Close();
 
             vstiEngine.UnloadAll();
+            RefreshLatency();
         }
     }
 }

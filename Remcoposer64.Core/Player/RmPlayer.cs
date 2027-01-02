@@ -143,8 +143,31 @@ namespace Remcoposer64.Core.Player
 
         }
 
+        /// <summary>
+        /// 一番遅れて鳴る音源に合わせて、他の音源への送信を遅らせる
+        /// </summary>
+        public void UpdateLatency()
+        {
+            var hardware = new List<(ThrottledMidiOut Out, double Latency)>();
+            if (midiOutDev != null && currentMidiOut != null)
+            {
+                for (int i = 0; i < midiOutDev.Length; i++)
+                {
+                    if (midiOutDev[i] != null) hardware.Add((midiOutDev[i], currentMidiOut[i].latency));
+                }
+            }
+            var software = vsti?.GetLatencies() ?? new Dictionary<string, double>();
+
+            double max = hardware.Select(h => h.Latency).Concat(software.Values).DefaultIfEmpty(0).Max();
+
+            foreach (var h in hardware)
+                h.Out.DelayMs = (int)Math.Round(max - h.Latency);
+            vsti?.SetDelays(software.ToDictionary(v => v.Key, v => (int)Math.Round(max - v.Value)));
+        }
+
         public void InitialPlay()
         {
+            UpdateLatency();
             foreach (var channel in _channels)
                 channel.Initialize(setting, currentMidiOut, midiOutDev, currentMidiIn, midiInDev);
 
@@ -155,6 +178,8 @@ namespace Remcoposer64.Core.Player
         public void PlayMusic(MIDIProject project, MarkerPoint mp = null)
         {
             if (project == null) return;
+
+            UpdateLatency();
 
             // MusicPlayer にプロジェクトのイベントを渡す
             SendBeforeReset();
@@ -176,6 +201,8 @@ namespace Remcoposer64.Core.Player
             LinkedListNode<MIDIEvent> endEvent)
         {
             if (project == null) return;
+
+            UpdateLatency();
 
             bool flg = true;
             if (isMeasureMode && setting.player.QuickMeasure) flg = false;
@@ -248,6 +275,11 @@ namespace Remcoposer64.Core.Player
             foreach (var midiOut in midiOutDev)
             {
                 if (midiOut == null) continue;
+
+                // 送信待ちを捨てて、消音は遅らせずに送る
+                int delay = midiOut.DelayMs;
+                midiOut.ClearPending();
+                midiOut.DelayMs = 0;
                 
                 try
                 {
@@ -286,6 +318,7 @@ namespace Remcoposer64.Core.Player
                 }
                 finally
                 {
+                    midiOut.DelayMs = delay;
                     //try { midiOut?.Close(); } catch { }
                 }
             }

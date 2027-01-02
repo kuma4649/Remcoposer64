@@ -21,6 +21,9 @@ namespace Remcoposer64.App.form
         // 行の削除や VSTi の変更で、読み込んだ VSTi が不要になったことを知らせる
         public Action<VstiPaletteItem> itemRemoved;
 
+        // 自動で分かる遅延を調べる。読み込んでいなければ null
+        public Func<VstiPaletteItem, double?> autoLatency;
+
         private MIDIProject project;
         private bool refreshing;
 
@@ -72,7 +75,7 @@ namespace Remcoposer64.App.form
                         clmPlugin.Items.Add(item.PluginName);
 
                     dgvPalette.Rows.Add(dgvPalette.Rows.Count + 1, item.Name, item.PluginName,
-                        null, item.Volume, item.Bypass);
+                        null, item.Volume, item.Bypass, LatencyText(item), item.LatencyAdjust);
                 }
             }
 
@@ -85,6 +88,18 @@ namespace Remcoposer64.App.form
 
             btnAdd.Enabled = project != null;
             btnDelete.Enabled = btnUp.Enabled = btnDown.Enabled = dgvPalette.Rows.Count > 0;
+        }
+
+        private string LatencyText(VstiPaletteItem item)
+            => autoLatency?.Invoke(item)?.ToString("0") ?? "-";
+
+        // VSTi を読み込んだ後などに、遅延の表示を更新する
+        public void UpdateLatencyCells()
+        {
+            if (project == null) return;
+
+            for (int i = 0; i < dgvPalette.Rows.Count && i < project.VstiPalette.Count; i++)
+                dgvPalette.Rows[i].Cells[clmAutoLatency.Index].Value = LatencyText(project.VstiPalette[i]);
         }
 
         private void Changed()
@@ -197,6 +212,15 @@ namespace Remcoposer64.App.form
                     item.Volume = Math.Clamp(volume, 0, 200);
                 refreshing = true;
                 cell.Value = item.Volume;
+                refreshing = false;
+            }
+            else if (e.ColumnIndex == clmAdjust.Index)
+            {
+                // -1000～1000 の数値でなければ、元の値に戻す
+                if (int.TryParse(text, out int adjust))
+                    item.LatencyAdjust = Math.Clamp(adjust, -1000, 1000);
+                refreshing = true;
+                cell.Value = item.LatencyAdjust;
                 refreshing = false;
             }
             else if (e.ColumnIndex == clmBypass.Index)

@@ -461,12 +461,14 @@ namespace Remcoposer64.App
             {
                 UpdateTitle();
                 frmProject?.Refresh(); // トラックの出力先の表示を更新する
+                player?.UpdateLatency();
             };
             vstiPalette.openEditor = OpenVstiEditor;
             vstiPalette.itemRemoved = UnloadVsti;
+            vstiPalette.autoLatency = item => vstiEngine.GetAutoLatency(item.Id);
             vstiPalette.SetProject(currentProject);
 
-            vstiPalette.Show(dockPanel1, new Rectangle(0, 0, 570, 260));
+            vstiPalette.Show(dockPanel1, new Rectangle(0, 0, 710, 260));
         }
 
         private void tsmiOpenLogViewer_Click(object sender, EventArgs e)
