@@ -194,6 +194,11 @@ namespace Remcoposer64.Core
             {
                 ((MIDIMidiChEvent)eve).ChannelNumber = eve.MIDIMessageLst[0][0];
             }
+            else if (eve.Type == MIDIEventType.OutSideProc)
+            {
+                ((MIDIExtCmdEvent)eve).Kind = eve.MIDIMessageLst[0][0];
+                ((MIDIExtCmdEvent)eve).Command = Encoding.GetEncoding(932).GetString(eve.MIDIMessageLst[1]);
+            }
             else if (eve.Type == MIDIEventType.KeyScan)
             {
                 ((MIDIKeyScanEvent)eve).KeyCode = eve.MIDIMessageLst[0][0];

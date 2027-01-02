@@ -716,7 +716,16 @@ namespace Remcoposer64.StepEditorPanelControl
             MdlMemoEvent mme = null;
             MIDIMarkerEvent mre = null;
             MdlMarkerEvent mmre = null;
+            MIDIExtCmdEvent xce = null;
+            MdlExtCmdEvent mxc = null;
 
+            // 外部コマンドは文字列の欄にいるときだけ IME の対象にする
+            if (cursor?.EventNode?.Value is MIDIExtCmdEvent extCmdEvent
+                && eventManager.mdlExtCmdEvent.AdjustCursorPosition(cursor.Position) == MdlExtCmdEvent.TEXT_POSITION)
+            {
+                xce = extCmdEvent;
+                mxc = eventManager.mdlExtCmdEvent;
+            }
             if (cursor?.EventNode?.Value is MIDIMemoEvent memoEvent)
             {
                 me = memoEvent;
@@ -746,6 +755,11 @@ namespace Remcoposer64.StepEditorPanelControl
                     mmre.BeginEdit(mre, cursor, keyb);
                 }
 
+                if (xce != null && !xce.editing && OverwriteMode)
+                {
+                    mxc.BeginEdit(xce, cursor, keyb);
+                }
+
                 IntPtr hIMC = WinApi.ImmGetContext(hWnd);
 
                 // ★ DirectX描画座標 → Win32クライアント座標に変換
@@ -766,6 +780,14 @@ namespace Remcoposer64.StepEditorPanelControl
                         ? 0 
                         : grp.MeasureStringOSFont(mmre.memoBoxText.Substring(0, mmre.memoBoxCaretIndex)));
                     caretDxY = mmre.memoBoxDrawY;
+                }
+
+                if (xce != null)
+                {
+                    string command = xce.Command ?? "";
+                    caretDxX = mxc.TextDrawX
+                        + grp.MeasureStringOSFont(command.Substring(0, Math.Clamp(mxc.CaretIndex, 0, command.Length)));
+                    caretDxY = mxc.TextDrawY;
                 }
 
                 // DirectX → Client → Screen
@@ -815,7 +837,9 @@ namespace Remcoposer64.StepEditorPanelControl
 
                     mme?.memoBoxComposition = Encoding.Unicode.GetString(buffer);
                     mmre?.memoBoxComposition = Encoding.Unicode.GetString(buffer);
+                    mxc?.Composition = Encoding.Unicode.GetString(buffer);
                 }
+                mxc?.IMECursorPos = WinApi.ImmGetCompositionStringW(hIMC, WinApi.GCS_CURSORPOS, null, 0);
                 mme?.IMECursorPos = WinApi.ImmGetCompositionStringW(hIMC, WinApi.GCS_CURSORPOS, null, 0);
                 Debug.WriteLine("cursorPos:{0} (memo)", mme?.IMECursorPos);
                 mmre?.IMECursorPos = WinApi.ImmGetCompositionStringW(hIMC, WinApi.GCS_CURSORPOS, null, 0);
@@ -830,6 +854,12 @@ namespace Remcoposer64.StepEditorPanelControl
                     string result = Encoding.Unicode.GetString(buffer);
 
 
+                    // 外部コマンドに反映
+                    if (xce != null && xce.editing)
+                    {
+                        mxc.InsertText(xce, result);
+                        mxc.Composition = "";
+                    }
                     // MemoEvent に反映
                     if (me != null)
                     {
@@ -872,6 +902,10 @@ namespace Remcoposer64.StepEditorPanelControl
                 if (mre != null)
                 {
                     mmre.memoBoxComposition = "";
+                }
+                if (xce != null)
+                {
+                    mxc.Composition = "";
                 }
                 Invalidate();
                 return IntPtr.Zero;
@@ -1322,7 +1356,8 @@ namespace Remcoposer64.StepEditorPanelControl
         private MIDIEvent ParseClipboardLine(string line)
         {
             // "2,1: NoteEvent: C4,60,0,460,70"
-            var parts = line.Split(':');
+            // 本文に ':' を含められるように、分割は3つまで
+            var parts = line.Split(':', 3);
             if (parts.Length < 3) return null;
 
             var measStep = parts[0].Split(',');
@@ -1374,6 +1409,7 @@ namespace Remcoposer64.StepEditorPanelControl
         private const string csMIDICh = "$xx MIDI Channel";
         private const string csKeyChange = "$xx Key Change";
         private const string csKeyScan = "$xx Key Scan";
+        private const string csExtCmd = "$xx External Command";
 
 
         private void InitializeContextMenu()
@@ -1436,6 +1472,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 metaMenu.DropDownItems.Add($"4: {csMIDICh}", null, (s, e) => InsertEvent(MIDIEventType.MIDICh));
                 metaMenu.DropDownItems.Add($"5: {csKeyChange}", null, (s, e) => InsertEvent(MIDIEventType.KeyChange));
                 metaMenu.DropDownItems.Add($"6: {csKeyScan}", null, (s, e) => InsertEvent(MIDIEventType.KeyScan));
+                metaMenu.DropDownItems.Add($"7: {csExtCmd}", null, (s, e) => InsertEvent(MIDIEventType.OutSideProc));
             }
             eventMenu.Items.Add(metaMenu);
 
@@ -1482,6 +1519,7 @@ namespace Remcoposer64.StepEditorPanelControl
                 MIDIEventType.LoopStart => csLoopStart,
                 MIDIEventType.KeyChange => "Add Key Change",
                 MIDIEventType.KeyScan => csKeyScan,
+                MIDIEventType.OutSideProc => csExtCmd,
                 MIDIEventType.MIDICh => "Add MIDI CH",
                 MIDIEventType.MetaPortPrefix => "Add PortPrefix",
                 MIDIEventType.LoopEnd => csLoopEnd,

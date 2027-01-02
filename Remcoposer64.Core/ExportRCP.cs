@@ -547,6 +547,12 @@ namespace Remcoposer64.Core
                         break;
                     }
 
+                case MIDIExtCmdEvent ec:
+                    // 先頭行に ST と種類、文字列は継続行 (詰め物は F7)
+                    lines.Add(Line(0x99, ec.ST, ec.Kind));
+                    AddContinuation(lines, enc.GetBytes(ec.Command ?? ""), 0, 0xf7);
+                    break;
+
                 case MIDIKeyScanEvent ks:
                     lines.Add(Line(0xe5, ks.ST, ks.KeyCode));
                     break;

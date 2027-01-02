@@ -103,8 +103,8 @@ namespace Remcoposer64.Core
                     break;
             }
 
-            enc = Common.Common.GetCode(mojiHantei.ToArray());
-            if (enc == null) enc = Encoding.UTF8;
+            enc = IsG36 ? Encoding.GetEncoding(932)
+                : Common.Common.GetCode(mojiHantei.ToArray()) ?? Encoding.UTF8;
             nTrk = prj.Track.First;
             int i = 0;
             while (nTrk != null)
@@ -120,6 +120,15 @@ namespace Remcoposer64.Core
             ComputeLength();
 
             return prj;
+        }
+
+        /// <summary>
+        /// 文字列の文字コード。G36 は Shift-JIS 固定、RCP は内容から判定する
+        /// </summary>
+        private Encoding TextEncoding(byte[] data, int index, int length)
+        {
+            if (IsG36) return Encoding.GetEncoding(932);
+            return Common.Common.GetCode(data, index, length) ?? Encoding.UTF8;
         }
 
         private void Header(bool force = false)
@@ -143,8 +152,7 @@ namespace Remcoposer64.Core
             ptr += 32;
 
             //タイトル
-            enc = Common.Common.GetCode(bs, ptr, 64);
-            if (enc == null) enc = Encoding.UTF8;
+            enc = TextEncoding(bs, ptr, 64);
             str = (enc.GetString(bs, ptr, 64)).Replace("\0", "");
             ptr += 64;
             prj.Information.Title = str;
@@ -167,8 +175,7 @@ namespace Remcoposer64.Core
             ptr += 64;
 
             // Memo (360byte)
-            enc = Common.Common.GetCode(bs, ptr, 360);
-            if (enc == null) enc = Encoding.UTF8;
+            enc = TextEncoding(bs, ptr, 360);
             str = (enc.GetString(bs, ptr, 360)).Replace("\0", "");
             prj.Information.Memo = str;
             ptr += 360;
@@ -210,24 +217,21 @@ namespace Remcoposer64.Core
             ptr += 112;
 
             // .GSD
-            enc = Common.Common.GetCode(bs, ptr, 12);
-            if (enc == null) enc = Encoding.UTF8;
+            enc = TextEncoding(bs, ptr, 12);
             prj.Information.ControlFileGSD =
                 enc.GetString(bs, ptr, 12).Replace("\0", "");
             ptr += 12;
             ptr += 4;
 
             // .GSD2
-            enc = Common.Common.GetCode(bs, ptr, 12);
-            if (enc == null) enc = Encoding.UTF8;
+            enc = TextEncoding(bs, ptr, 12);
             prj.Information.ControlFileGSD2 =
                 enc.GetString(bs, ptr, 12).Replace("\0", "");
             ptr += 12;
             ptr += 4;
 
             // .CM6
-            enc = Common.Common.GetCode(bs, ptr, 12);
-            if (enc == null) enc = Encoding.UTF8;
+            enc = TextEncoding(bs, ptr, 12);
             prj.Information.ControlFileCM6 =
                 enc.GetString(bs, ptr, 12).Replace("\0", "");
             ptr += 12;
@@ -272,16 +276,14 @@ namespace Remcoposer64.Core
             prj.Information.PlayBIAS = bs[ptr++];
 
             // .CM6
-            enc = Common.Common.GetCode(bs, ptr, 12);
-            if (enc == null) enc = Encoding.UTF8;
+            enc = TextEncoding(bs, ptr, 12);
             prj.Information.ControlFileCM6 =
                 enc.GetString(bs, ptr, 12).Replace("\0", "");
             ptr += 12;
             ptr += 4;
 
             // .GSD
-            enc = Common.Common.GetCode(bs, ptr, 12);
-            if (enc == null) enc = Encoding.UTF8;
+            enc = TextEncoding(bs, ptr, 12);
             prj.Information.ControlFileGSD =
                 enc.GetString(bs, ptr, 12).Replace("\0", "");
             ptr += 12;
@@ -321,8 +323,7 @@ namespace Remcoposer64.Core
             for (int i = 0; i < n; i++)
             {
                 MIDIRythm r = new MIDIRythm();
-                enc = Common.Common.GetCode(bs, ptr, 14);
-                if (enc == null) enc = Encoding.UTF8;
+                enc = TextEncoding(bs, ptr, 14);
                 r.Name = enc.GetString(bs, ptr, 14).Replace("\0", "");
                 ptr += 14;
                 r.Key = bs[ptr++];
@@ -348,8 +349,7 @@ namespace Remcoposer64.Core
             for (int i = 0; i < 8; i++)
             {
                 MIDIUserExclusive ux = new MIDIUserExclusive();
-                enc = Common.Common.GetCode(bs, ptr, numLen);
-                if (enc == null) enc = Encoding.UTF8;
+                enc = TextEncoding(bs, ptr, numLen);
                 ux.Name = enc.GetString(bs, ptr, numLen).Replace("\0", "");
                 ux.Memo = ux.Name;
                 ptr += numLen;
@@ -775,6 +775,34 @@ namespace Remcoposer64.Core
                         }
                     );
                     pt += skipPtr;
+                    break;
+
+                case 0x99: // External Command
+                    {
+                        int extSt = pk[1];
+                        int extKind = pk[2];
+                        pt += skipPtr;
+
+                        // 文字列は F7 の継続行にある (rcp: 2byte/行, g36: 5byte/行)
+                        var extText = new List<byte>();
+                        while (ebs[pt] == 0xf7)
+                        {
+                            for (int i = pt + (IsG36 ? 1 : 2); i < pt + skipPtr; i++)
+                                extText.Add(ebs[i]);
+                            pt += skipPtr;
+                        }
+                        // 末尾の詰め物を除く
+                        while (extText.Count > 0 && extText[^1] is 0xf7 or 0x20 or 0x00)
+                            extText.RemoveAt(extText.Count - 1);
+
+                        ImportHelper.insertSpEventNode(
+                            trkn.Part.First.Value,
+                            pEvt,
+                            extSt,
+                            MIDISpEventType.OutSideProc,
+                            new byte[2][] { new byte[1] { (byte)extKind }, extText.ToArray() }
+                        );
+                    }
                     break;
 
                 case 0xe5: // KeyScan

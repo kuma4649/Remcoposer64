@@ -59,9 +59,9 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                 drawUtil.DrawCell(pfe.ST != 0 ? pfe.ST.ToString() : "    ", ref pos, ref x, COL_ST, aryFb[0]);
 
             // Port number(GT)
-            if (pfe.editing && cursor.Position == 3)
+            if (pfe.editing && cursor.Position >= 3)
                 drawUtil.DrawCell(val, ref pos, ref x, COL_GT, editColor);
-            else if (state == RowState.Cursor && cursor.Position == 3)
+            else if (state == RowState.Cursor && cursor.Position >= 3)
                 drawUtil.DrawCell(pfe.PortNumber.ToString(), ref pos, ref x, COL_GT, fbC);
             else
                 drawUtil.DrawCell(pfe.PortNumber.ToString(), ref pos, ref x, COL_GT, aryFb[0]);

@@ -22,7 +22,10 @@ namespace Remcoposer64.StepEditorPanelControl.Model
             if (rawPos < 3)
                 return 2;   // ST
 
-            return 4;       // TempoValue (VEL列)
+            if (rawPos == 3)
+                return 3;   // TempoValue (GT列)
+
+            return 4;       // RelativeTempoChangeValue (VEL列)
         }
 
         public override bool BeginEdit(MIDIEvent me, CursorInfo cursor, Keyboard keyb)
@@ -41,11 +44,18 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 te.backupST = te.ST;
                 return true;
             }
-            else if (cursor.Position == 4) // TempoValue
+            else if (cursor.Position == 3) // TempoValue
             {
                 me.editVal = TEMPO_SPACE;
                 me.virVal = te.TempoValue.ToString().PadLeft(TEMPO_MAXLEN);
                 te.backupTempoValue = te.TempoValue;
+                return true;
+            }
+            else if (cursor.Position == 4) // RelativeTempoChangeValue
+            {
+                me.editVal = VEL_SPACE;
+                me.virVal = te.RelativeTempoChangeValue.ToString().PadLeft(VEL_MAXLEN);
+                te.backupRelativeTempoChangeValue = te.RelativeTempoChangeValue;
                 return true;
             }
 
@@ -56,6 +66,9 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         {
             if (!me.editing) return true;
 
+            // Note の NoteName/K# の位置から来た場合は ST として扱う
+            cursorInfo.Position = AdjustCursorPosition(cursorInfo.Position);
+
             if (keyChar == '\b' && me.editVal.Length > 0)
             {
                 me.editVal = "";
@@ -65,7 +78,8 @@ namespace Remcoposer64.StepEditorPanelControl.Model
             switch (cursorInfo.Position)
             {
                 case 2: UpdateActiveTempoST((MIDITempoEvent)me, keyChar, keyPattern, cursorInfo); break;
-                case 4: UpdateActiveTempoValue((MIDITempoEvent)me, keyChar, keyPattern, cursorInfo); break;
+                case 3: UpdateActiveTempoValue((MIDITempoEvent)me, keyChar, keyPattern, cursorInfo); break;
+                case 4: UpdateActiveTempoSlope((MIDITempoEvent)me, keyChar, keyPattern, cursorInfo); break;
             }
 
             if (!me.editing)
@@ -161,7 +175,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                     cursorInfo,
                     newCursorInfo,
                     action,
-                    2,                          // ST(2) → TempoValue(4) なので +2
+                    1,                          // ST(2) → TempoValue(3) なので +1
                     TEMPO_SPACE,                  // editVal 初期化
                     te.TempoValue.ToString()// virVal 初期化
                 );
@@ -209,11 +223,18 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 
                 newCursorInfo = new CursorInfo();
 
-                // Enter / Right → 次イベントへ
-                if (keyPattern == CommitKeyPattern.EnterKey ||
-                    keyPattern == CommitKeyPattern.RightKey)
+                // Enter → 上書きは次イベント、挿入は VEL へ
+                if (keyPattern == CommitKeyPattern.EnterKey)
                 {
-                    MoveNext_TempoValue(te,cursorInfo, newCursorInfo, ni, false, MoveNextCursorAction.NextEvent);
+                    if (parent.parent.OverwriteMode)
+                        MoveNext_TempoValue(te, cursorInfo, newCursorInfo, ni, false, MoveNextCursorAction.NextEvent);
+                    else
+                        MoveNext_TempoValue(te, cursorInfo, newCursorInfo, ni, true, MoveNextCursorAction.NextField);
+                }
+                // Right → VEL へ
+                else if (keyPattern == CommitKeyPattern.RightKey)
+                {
+                    MoveNext_TempoValue(te, cursorInfo, newCursorInfo, ni, true, MoveNextCursorAction.NextField);
                 }
                 // Left → 同じフィールドに留まる
                 else if (keyPattern == CommitKeyPattern.LeftKey)
@@ -266,7 +287,80 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 if (!int.TryParse(te.editVal, out ni)) return;
 
                 newCursorInfo = new CursorInfo();
-                MoveNext_TempoValue(te, cursorInfo, newCursorInfo, ni, false, MoveNextCursorAction.NextEvent);
+                if (parent.parent.OverwriteMode)
+                    MoveNext_TempoValue(te, cursorInfo, newCursorInfo, ni, false, MoveNextCursorAction.NextEvent);
+                else
+                    MoveNext_TempoValue(te, cursorInfo, newCursorInfo, ni, true, MoveNextCursorAction.NextField);
+            }
+        }
+
+        private void UpdateActiveTempoSlope(MIDITempoEvent te, char keyChar, CommitKeyPattern keyPattern, CursorInfo cursorInfo)
+        {
+            int ni;
+
+            if (keyChar == '\r')
+            {
+                if (!Common.TryParseEither(te.editVal, te.virVal, out ni) || !ni.IsBetween(0, 255))
+                {
+                    WinApi.Beep();
+                    return;
+                }
+
+                // VEL は最後の欄なので、Enter / Right は次イベントへ
+                if (keyPattern == CommitKeyPattern.EnterKey ||
+                    keyPattern == CommitKeyPattern.RightKey ||
+                    keyPattern == CommitKeyPattern.DownKey)
+                    MoveNext_Slope(te, cursorInfo, new CursorInfo(), ni, false, MoveNextCursorAction.NextEvent);
+                else if (keyPattern == CommitKeyPattern.LeftKey)
+                    MoveNext_Slope(te, cursorInfo, new CursorInfo(), ni, true, MoveNextCursorAction.StayOnField);
+                else if (keyPattern == CommitKeyPattern.UpKey)
+                    MoveNext_Slope(te, cursorInfo, new CursorInfo(), ni, false, MoveNextCursorAction.PreviousEvent);
+
+                return;
+            }
+
+            string s = "";
+            if (char.IsDigit(keyChar))
+            {
+                s = (te.editVal.Trim() + keyChar).PadLeft(VEL_MAXLEN);
+                s = s.Substring(s.Length - VEL_MAXLEN, VEL_MAXLEN);
+            }
+            else if (keyChar == 0) // Deleteキー
+            {
+                s = VEL_SPACE + te.editVal;
+                s = s.Substring(s.Length - VEL_MAXLEN - 1, VEL_MAXLEN);
+            }
+
+            if (int.TryParse(s, out ni) && ni.IsBetween(0, 255))
+                te.editVal = s;
+            else if (s.IsEmptyOrWhite())
+                te.editVal = s;
+            else
+                WinApi.Beep();
+
+            // 最大文字数で自動確定
+            if (te.editVal.Trim().Length == VEL_MAXLEN && int.TryParse(te.editVal, out ni))
+                MoveNext_Slope(te, cursorInfo, new CursorInfo(), ni, false, MoveNextCursorAction.NextEvent);
+        }
+
+        private void MoveNext_Slope(MIDITempoEvent te, CursorInfo cursorInfo, CursorInfo newCursorInfo, int newSlope, bool newEditing, MoveNextCursorAction action)
+        {
+            try
+            {
+                ApplyCursorMove(te, cursorInfo, newCursorInfo, action, 0, "", "");
+
+                object oldValue = te.RelativeTempoChangeValue;
+
+                te.RelativeTempoChangeValue = newSlope;
+                te.RelativeTempoChange = newSlope != 0; // 0 はすぐ切り替え
+
+                if (!newEditing) commit(te);
+
+                ApplyUndoRedo(cursorInfo, oldValue, true, newCursorInfo, newSlope, newEditing);
+            }
+            catch
+            {
+                WinApi.Beep();
             }
         }
 
@@ -274,8 +368,9 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         {
             try
             {
-                // カーソル移動
-                ApplyCursorMove(te,cursorInfo, newCursorInfo, action, 0, "", "");
+                // カーソル移動 (TempoValue(3) → VEL(4))
+                ApplyCursorMove(te, cursorInfo, newCursorInfo, action, 1,
+                    VEL_SPACE, te.RelativeTempoChangeValue.ToString().PadLeft(VEL_MAXLEN));
 
                 // Undo/Redo 用 old/new 値
                 object oldValue = te.TempoValue;
@@ -402,6 +497,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 
             MIDITempoEvent. oST = te.ST;
             MIDITempoEvent.oTempoValue = te.TempoValue;
+            MIDITempoEvent.oRelativeTempoChangeValue = te.RelativeTempoChangeValue;
         }
 
         public override void Commit(MIDIEvent me, CursorInfo cursorInfo, CommitKeyPattern keyPattern)
@@ -409,6 +505,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
             if (!me.editing) return;
 
             MIDITempoEvent te = (MIDITempoEvent)me;
+            cursorInfo.Position = AdjustCursorPosition(cursorInfo.Position);
             if (keyPattern == CommitKeyPattern.OtherKey)
             {
                 CursorInfo newCursorInfo = new CursorInfo();
@@ -426,7 +523,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                         MoveNext_ST2TempoValue(te,cursorInfo, newCursorInfo, ni, false, MoveNextCursorAction.NextEvent);
                         break;
 
-                    case 4:
+                    case 3:
                         if (!int.TryParse(te.editVal, out ni))
                             if (string.IsNullOrWhiteSpace(te.editVal) && !int.TryParse(te.virVal, out ni))
                             {
@@ -434,6 +531,15 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                                 ni = 0;
                             }
                         MoveNext_TempoValue(te, cursorInfo, newCursorInfo, ni, false, MoveNextCursorAction.NextEvent);
+                        break;
+
+                    case 4:
+                        if (!Common.TryParseEither(te.editVal, te.virVal, out ni) || !ni.IsBetween(0, 255))
+                        {
+                            WinApi.Beep();
+                            ni = te.RelativeTempoChangeValue;
+                        }
+                        MoveNext_Slope(te, cursorInfo, newCursorInfo, ni, false, MoveNextCursorAction.NextEvent);
                         break;
                 }
                 return;
@@ -444,18 +550,22 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 case 2:
                     UpdateActiveTempoST(te, '\r', keyPattern, cursorInfo);
                     break;
-                case 4:
+                case 3:
                     UpdateActiveTempoValue(te, '\r', keyPattern, cursorInfo);
+                    break;
+                case 4:
+                    UpdateActiveTempoSlope(te, '\r', keyPattern, cursorInfo);
                     break;
             }
         }
 
         public override string GetVal(MIDIEvent me, CursorInfo cursorInfo)
         {
-            return cursorInfo.Position switch
+            return AdjustCursorPosition(cursorInfo.Position) switch
             {
                 2 => ((MIDITempoEvent)me).ST.ToString(),
-                4 => ((MIDITempoEvent)me).TempoValue.ToString(),
+                3 => ((MIDITempoEvent)me).TempoValue.ToString(),
+                4 => ((MIDITempoEvent)me).RelativeTempoChangeValue.ToString(),
                 _ => ""
             };
         }
@@ -463,7 +573,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
         public override string ToClipboardString(MIDIEvent me)
         {
             MIDITempoEvent te = (MIDITempoEvent)me;
-            return $"{te.Meas + 1},{te.Step + 1}: {ClipboardStr}: {te.ST}, {te.TempoValue}";
+            return $"{te.Meas + 1},{te.Step + 1}: {ClipboardStr}: {te.ST}, {te.TempoValue}, {te.RelativeTempoChangeValue}";
         }
 
         public static MIDIEvent FromClipboardBody(EventManager parent, int meas, int step, string body)
@@ -473,13 +583,17 @@ namespace Remcoposer64.StepEditorPanelControl.Model
 
             if (!int.TryParse(vals[0], out int st)) return null;
             if (!int.TryParse(vals[1], out int tempo)) return null;
+            int slope = 0;
+            if (vals.Length > 2 && !int.TryParse(vals[2], out slope)) return null;
 
             return new MIDITempoEvent()
             {
                 Meas = meas,
                 Step = step,
                 ST = st,
-                TempoValue = tempo
+                TempoValue = tempo,
+                RelativeTempoChangeValue = slope,
+                RelativeTempoChange = slope != 0
             };
         }
 

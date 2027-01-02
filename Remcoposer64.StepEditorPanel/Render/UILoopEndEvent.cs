@@ -40,7 +40,7 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                 bool empty = string.IsNullOrWhiteSpace(be.editVal);
                 drawUtil.DrawCell(empty ? be.virVal : be.editVal, ref pos, ref x, COL_GT, aryFb[empty ? 2 : 1]);
             }
-            else if (state == RowState.Cursor && cursor.Position == 3)
+            else if (state == RowState.Cursor) // 欄は GT だけなので、どの位置から来てもここに表示する
                 drawUtil.DrawCell(be.LoopCounter.ToString(), ref pos, ref x, COL_GT, fbC);
             else
                 drawUtil.DrawCell(be.LoopCounter.ToString(), ref pos, ref x, COL_GT, aryFb[0]);

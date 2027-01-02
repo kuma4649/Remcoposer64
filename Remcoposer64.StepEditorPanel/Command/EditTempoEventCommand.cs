@@ -128,9 +128,14 @@ namespace Remcoposer64.StepEditorPanelControl.Command
                         ev.virVal = ev.ST.ToString().PadLeft(MdlTempoEvent.ST_MAXLEN);
                         break;
 
-                    case 4: // TempoValue
+                    case 3: // TempoValue
                         ev.editVal = MdlTempoEvent.TEMPO_SPACE;
                         ev.virVal = ev.TempoValue.ToString().PadLeft(MdlTempoEvent.TEMPO_MAXLEN);
+                        break;
+
+                    case 4: // RelativeTempoChangeValue
+                        ev.editVal = MdlTempoEvent.VEL_SPACE;
+                        ev.virVal = ev.RelativeTempoChangeValue.ToString().PadLeft(MdlTempoEvent.VEL_MAXLEN);
                         break;
                 }
             }
@@ -154,8 +159,13 @@ namespace Remcoposer64.StepEditorPanelControl.Command
                     ev.ST = (int)value;
                     break;
 
-                case 4: // TempoValue (Raw)
+                case 3: // TempoValue (Raw)
                     ev.TempoValue = (int)value;
+                    break;
+
+                case 4: // RelativeTempoChangeValue
+                    ev.RelativeTempoChangeValue = (int)value;
+                    ev.RelativeTempoChange = (int)value != 0;
                     break;
 
                 default:

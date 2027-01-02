@@ -79,6 +79,7 @@ namespace Remcoposer64.StepEditorPanelControl.Model
                 MdlLoopStartEvent.ClipboardStr => MdlLoopStartEvent.FromClipboardBody(parent, meas, step, body),
                 MdlLoopEndEvent.ClipboardStr => MdlLoopEndEvent.FromClipboardBody(parent, meas, step, body),
                 MdlBankProgramLEvent.ClipboardStr => MdlBankProgramLEvent.FromClipboardBody(parent, meas, step, body),
+                MdlExtCmdEvent.ClipboardStr => MdlExtCmdEvent.FromClipboardBody(parent, meas, step, body),
                 MdlKeyScanEvent.ClipboardStr => MdlKeyScanEvent.FromClipboardBody(parent, meas, step, body),
                 MdlKeyChangeEvent.ClipboardStr => MdlKeyChangeEvent.FromClipboardBody(parent, meas, step, body),
                 MdlMidiChEvent.ClipboardStr => MdlMidiChEvent.FromClipboardBody(parent, meas, step, body),

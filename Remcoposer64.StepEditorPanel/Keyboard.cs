@@ -262,6 +262,9 @@ namespace Remcoposer64.StepEditorPanelControl
                 if (mmrk.MoveCursorRight(this, mrk, parent, inputState)) return;
             }
 
+            if (parent.cursor.EventNode.Value is MIDIExtCmdEvent xc
+                && parent.eventManager.mdlExtCmdEvent.MoveCaret(this, xc, parent, 1)) return;
+
             if (inputState == InputState.EditEvent)
             {
                 if (parent.cursor.Position == 4)
@@ -304,14 +307,16 @@ namespace Remcoposer64.StepEditorPanelControl
                 if (mmrk.MoveCursorLeft(this, mrk, parent, inputState)) return;
             }
 
+            if (parent.cursor.EventNode.Value is MIDIExtCmdEvent xc
+                && parent.eventManager.mdlExtCmdEvent.MoveCaret(this, xc, parent, -1)) return;
+
             MdlEvent m = parent.eventManager.GetModel(parent.cursor.EventNode.Value.Type);
             parent.cursor.Position = m.AdjustCursorPosition(parent.cursor.Position);
             if (parent.cursor.Position > 0)
             {
                 parent.cursor.Position--;
-                // PitchBendEvent / TempoEvent のときは Position=4 → Position=2 に直接移動させる
-                if (parent.cursor.EventNode.Value is MIDIPitchBendEvent
-                    || parent.cursor.EventNode.Value is MIDITempoEvent) parent.cursor.Position = 2;
+                // PitchBendEvent のときは Position=4 → Position=2 に直接移動させる
+                if (parent.cursor.EventNode.Value is MIDIPitchBendEvent) parent.cursor.Position = 2;
                 parent.cursor.Position = m.AdjustCursorPosition(parent.cursor.Position);
                 parent.cursor.EventNode.Value.editVal =
                 parent.cursor.EventNode.Value.virVal = m.GetVal(parent.cursor.EventNode.Value, parent.cursor);
@@ -600,6 +605,7 @@ namespace Remcoposer64.StepEditorPanelControl
             MdlEvent me = parent.eventManager.GetModel(activeEvent.Type);
             if (me is MdlMemoEvent mme && mme.DeleteEvent(activeEvent, parent)) return;
             if (me is MdlMarkerEvent mre && mre.DeleteEvent(activeEvent, parent)) return;
+            if (me is MdlExtCmdEvent mxc && mxc.DeleteChar(this, activeEvent, parent)) return;
 
             // ★ まず複数選択されているかチェック
             bool hasRangeSelection =
@@ -748,9 +754,11 @@ namespace Remcoposer64.StepEditorPanelControl
         /// </summary>
         private void scInsertEvent(MIDIEventType type)
         {
-            // コメントやマーカーの入力中は、キーを文字として扱う
+            // コメントやマーカー、外部コマンドの入力中は、キーを文字として扱う
             if (inputState == InputState.EditEvent
-                && parent.cursor.EventNode.Value is MIDIMemoEvent or MIDIMarkerEvent)
+                && (parent.cursor.EventNode.Value is MIDIMemoEvent or MIDIMarkerEvent
+                    || (parent.cursor.EventNode.Value is MIDIExtCmdEvent
+                        && parent.cursor.Position == MdlExtCmdEvent.TEXT_POSITION)))
                 return;
 
             if (inputState == InputState.EditEvent)

@@ -50,9 +50,9 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                 drawUtil.DrawCell(ke.ST != 0 ? ke.ST.ToString() : "    ", ref pos, ref x, COL_ST, normal);
 
             // 操作の番号 (GT)
-            if (ke.editing && cursor.Position == 3)
+            if (ke.editing && cursor.Position >= 3)
                 drawUtil.DrawCell(val, ref pos, ref x, COL_GT, editColor);
-            else if (state == RowState.Cursor && cursor.Position == 3)
+            else if (state == RowState.Cursor && cursor.Position >= 3)
                 drawUtil.DrawCell(ke.KeyCode.ToString(), ref pos, ref x, COL_GT, EventCursorReverse);
             else
                 drawUtil.DrawCell(ke.KeyCode.ToString(), ref pos, ref x, COL_GT, normal);

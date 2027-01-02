@@ -30,6 +30,7 @@ namespace Remcoposer64.StepEditorPanelControl.Render
         private readonly UIMidiChEvent midiChEvent;
         private readonly UIKeyChangeEvent keyChangeEvent;
         private readonly UIKeyScanEvent keyScanEvent;
+        private readonly UIExtCmdEvent extCmdEvent;
         private readonly UIUsrExEvent usrExEvent;
         private readonly UIBankProgramLEvent bankProgramLEvent;
 
@@ -68,6 +69,7 @@ namespace Remcoposer64.StepEditorPanelControl.Render
             midiChEvent = new(drawUtil);
             keyChangeEvent = new(drawUtil);
             keyScanEvent = new(drawUtil);
+            extCmdEvent = new(drawUtil);
             usrExEvent = new(drawUtil);
             bankProgramLEvent = new(drawUtil);
             loopStartEvent = new(drawUtil);
@@ -124,6 +126,7 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                 >= MIDIEventType.UserExclusive1 and <= MIDIEventType.UserExclusive8 => usrExEvent,
                 MIDIEventType.KeyChange => keyChangeEvent,
                 MIDIEventType.KeyScan => keyScanEvent,
+                MIDIEventType.OutSideProc => extCmdEvent,
                 MIDIEventType.MIDICh => midiChEvent,
                 MIDIEventType.XGPara => xgParaEvent,
 

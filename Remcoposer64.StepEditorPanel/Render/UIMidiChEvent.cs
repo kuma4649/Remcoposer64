@@ -53,9 +53,9 @@ namespace Remcoposer64.StepEditorPanelControl.Render
                 drawUtil.DrawCell(ce.ST != 0 ? ce.ST.ToString() : "    ", ref pos, ref x, COL_ST, aryFb[0]);
 
             // Channel(GT)
-            if (ce.editing && cursor.Position == 3)
+            if (ce.editing && cursor.Position >= 3)
                 drawUtil.DrawCell(val, ref pos, ref x, COL_GT, editColor);
-            else if (state == RowState.Cursor && cursor.Position == 3)
+            else if (state == RowState.Cursor && cursor.Position >= 3)
                 drawUtil.DrawCell(ce.ChannelNumber.ToString(), ref pos, ref x, COL_GT, fbC);
             else
                 drawUtil.DrawCell(ce.ChannelNumber.ToString(), ref pos, ref x, COL_GT, aryFb[0]);

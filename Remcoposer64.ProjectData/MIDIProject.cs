@@ -438,6 +438,19 @@ namespace Remcoposer64.ProjectData
                 case MIDIUsrExEvent uee:
                     return ConvertUsrExEvent(uee);
 
+                case MIDIExtCmdEvent ec:
+                    return new MIDIExtCmdEventDto
+                    {
+                        Type = ec.Type,
+                        Meas = ec.Meas,
+                        Step = ec.Step,
+                        ST = ec.ST,
+                        MIDIMessage = ec.MIDIMessage,
+                        MIDIMessageLst = ec.MIDIMessageLst,
+                        Kind = ec.Kind,
+                        Command = ec.Command
+                    };
+
                 case MIDIKeyScanEvent ks:
                     return new MIDIKeyScanEventDto
                     {
@@ -1395,6 +1408,15 @@ namespace Remcoposer64.ProjectData
                     uee.Data = ((MIDIUsrExEventDto)dto).Data;
                     uee.Name = ((MIDIUsrExEventDto)dto).Name;
                     return uee;
+
+                case MIDIEventType.OutSideProc:
+                    var ece = new MIDIExtCmdEvent();
+                    ece.Meas = dto.Meas;
+                    ece.Step = dto.Step;
+                    ece.ST = dto.ST;
+                    ece.Kind = ((MIDIExtCmdEventDto)dto).Kind;
+                    ece.Command = ((MIDIExtCmdEventDto)dto).Command ?? "";
+                    return ece;
 
                 case MIDIEventType.KeyScan:
                     var kse = new MIDIKeyScanEvent();
