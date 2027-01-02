@@ -8,61 +8,14 @@ namespace Remcoposer64.App.form
     /// 音声出力の設定パネル (MDPlayer の frmSetting の出力タブに相当)。
     /// frmSetting の "Audio" タブに載せる。
     /// </summary>
-    internal sealed class AudioSettingPanel : UserControl
+    public partial class AudioSettingPanel : UserControl
     {
         private static readonly int[] Latencies = { 25, 50, 100, 150, 200, 300, 400, 500 };
         private static readonly int[] SampleRates = { 44100, 48000, 96000, 192000 };
 
-        private readonly RadioButton rbWaveOut = new() { Text = "WaveOut", AutoSize = true };
-        private readonly RadioButton rbDirectSound = new() { Text = "DirectSound", AutoSize = true };
-        private readonly RadioButton rbWasapi = new() { Text = "WASAPI", AutoSize = true };
-        private readonly RadioButton rbAsio = new() { Text = "ASIO", AutoSize = true };
-
-        private readonly ComboBox cmbWaveOut = NewCombo(330);
-        private readonly ComboBox cmbDirectSound = NewCombo(330);
-        private readonly ComboBox cmbWasapi = NewCombo(330);
-        private readonly ComboBox cmbAsio = NewCombo(330);
-        private readonly RadioButton rbShare = new() { Text = "Shared", AutoSize = true };
-        private readonly RadioButton rbExclusive = new() { Text = "Exclusive", AutoSize = true };
-        private readonly Button btnAsioPanel = new() { Text = "ASIO Control Panel", AutoSize = true };
-        private readonly ComboBox cmbLatency = NewCombo(80);
-        private readonly ComboBox cmbSampleRate = NewCombo(80);
-
         public AudioSettingPanel()
         {
-            Size = new Size(480, 300);
-
-            // 出力方式のラジオボタンと、そのデバイス一覧を1行ずつ並べる
-            var table = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(8) };
-            AddRow(table, rbWaveOut, cmbWaveOut);
-            AddRow(table, rbDirectSound, cmbDirectSound);
-            AddRow(table, rbWasapi, cmbWasapi);
-
-            // ラジオボタンは同じ親の中で排他になるので、Shared / Exclusive は別の入れ物に入れる
-            var mode = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0) };
-            mode.Controls.AddRange(new Control[] { rbShare, rbExclusive });
-            AddRow(table, new Label(), mode);
-
-            AddRow(table, rbAsio, cmbAsio);
-            AddRow(table, new Label(), btnAsioPanel);
-            AddRow(table, new Label { Text = "Latency (ms)", AutoSize = true }, cmbLatency);
-            AddRow(table, new Label { Text = "Sample rate", AutoSize = true }, cmbSampleRate);
-            Controls.Add(table);
-
-            // 出力方式のラジオボタンは table が親なので、4つで排他になる
-            foreach (var radio in new[] { rbWaveOut, rbDirectSound, rbWasapi, rbAsio })
-                radio.CheckedChanged += (s, e) => UpdateEnabled();
-            btnAsioPanel.Click += (s, e) => ShowAsioControlPanel();
-        }
-
-        private static ComboBox NewCombo(int width)
-            => new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = width };
-
-        private static void AddRow(TableLayoutPanel table, Control left, Control right)
-        {
-            int row = table.RowCount++;
-            table.Controls.Add(left, 0, row);
-            table.Controls.Add(right, 1, row);
+            InitializeComponent();
         }
 
         public void LoadFrom(OutputDevice setting)
@@ -137,7 +90,12 @@ namespace Remcoposer64.App.form
             cmbLatency.Enabled = !rbAsio.Checked; // ASIO の遅延はドライバー側で設定する
         }
 
-        private void ShowAsioControlPanel()
+        private void OutputType_CheckedChanged(object sender, EventArgs e)
+        {
+            UpdateEnabled();
+        }
+
+        private void btnAsioPanel_Click(object sender, EventArgs e)
         {
             if (cmbAsio.SelectedItem == null) return;
             try

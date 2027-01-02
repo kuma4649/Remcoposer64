@@ -166,6 +166,8 @@ namespace Remcoposer64.App.form
             label2 = new Label();
             btnAddMIDIin = new Button();
             btnSubMIDIin = new Button();
+            tpAudio = new TabPage();
+            audioPanel = new AudioSettingPanel();
             tpPlayer = new TabPage();
             groupBox3 = new GroupBox();
             rbMeasurePlay_Control = new RadioButton();
@@ -177,6 +179,13 @@ namespace Remcoposer64.App.form
             cbRCPMuteMode = new CheckBox();
             tpStepEditor = new TabPage();
             cbNotePreview = new CheckBox();
+            grpBoxNotePreview = new GroupBox();
+            tbNotePreviewVel = new TextBox();
+            tbNotePreviewGT = new TextBox();
+            tbNotePreviewST = new TextBox();
+            label5 = new Label();
+            label4 = new Label();
+            label3 = new Label();
             tpReset = new TabPage();
             groupBox2 = new GroupBox();
             btnBeforeSend_Default = new Button();
@@ -213,13 +222,6 @@ namespace Remcoposer64.App.form
             clmKBDSpacer = new DataGridViewTextBoxColumn();
             btnOK = new Button();
             btnCancel = new Button();
-            grpBoxNotePreview = new GroupBox();
-            label3 = new Label();
-            label4 = new Label();
-            label5 = new Label();
-            tbNotePreviewST = new TextBox();
-            tbNotePreviewGT = new TextBox();
-            tbNotePreviewVel = new TextBox();
             tcSetting.SuspendLayout();
             tpOutput.SuspendLayout();
             tbcDeviceCategory.SuspendLayout();
@@ -253,21 +255,23 @@ namespace Remcoposer64.App.form
             tbcMIDIinList.SuspendLayout();
             tabPage3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvMIDIinListA).BeginInit();
+            tpAudio.SuspendLayout();
             tpPlayer.SuspendLayout();
             groupBox3.SuspendLayout();
             groupBox1.SuspendLayout();
             tpStepEditor.SuspendLayout();
+            grpBoxNotePreview.SuspendLayout();
             tpReset.SuspendLayout();
             groupBox2.SuspendLayout();
             tpShortcutKey.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvShortCutKey).BeginInit();
-            grpBoxNotePreview.SuspendLayout();
             SuspendLayout();
             // 
             // tcSetting
             // 
             tcSetting.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             tcSetting.Controls.Add(tpOutput);
+            tcSetting.Controls.Add(tpAudio);
             tcSetting.Controls.Add(tpPlayer);
             tcSetting.Controls.Add(tpStepEditor);
             tcSetting.Controls.Add(tpReset);
@@ -413,7 +417,7 @@ namespace Remcoposer64.App.form
             tbcMIDIOutList.Margin = new Padding(4);
             tbcMIDIOutList.Name = "tbcMIDIOutList";
             tbcMIDIOutList.SelectedIndex = 0;
-            tbcMIDIOutList.Size = new Size(478, 182);
+            tbcMIDIOutList.Size = new Size(478, 181);
             tbcMIDIOutList.TabIndex = 4;
             // 
             // tpA
@@ -425,7 +429,7 @@ namespace Remcoposer64.App.form
             tpA.Margin = new Padding(4);
             tpA.Name = "tpA";
             tpA.Padding = new Padding(4);
-            tpA.Size = new Size(470, 154);
+            tpA.Size = new Size(470, 153);
             tpA.TabIndex = 0;
             tpA.Tag = "0";
             tpA.Text = "A";
@@ -446,7 +450,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListA.RowHeadersVisible = false;
             dgvMIDIoutListA.RowTemplate.Height = 21;
             dgvMIDIoutListA.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvMIDIoutListA.Size = new Size(428, 146);
+            dgvMIDIoutListA.Size = new Size(428, 145);
             dgvMIDIoutListA.TabIndex = 1;
             dgvMIDIoutListA.CellMouseDoubleClick += dgvMIDIoutListA_CellMouseDoubleClick;
             // 
@@ -533,7 +537,7 @@ namespace Remcoposer64.App.form
             // btnDownMIDIOut_A
             // 
             btnDownMIDIOut_A.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnDownMIDIOut_A.Location = new Point(440, 78);
+            btnDownMIDIOut_A.Location = new Point(440, 77);
             btnDownMIDIOut_A.Margin = new Padding(4);
             btnDownMIDIOut_A.Name = "btnDownMIDIOut_A";
             btnDownMIDIOut_A.Size = new Size(26, 72);
@@ -549,7 +553,7 @@ namespace Remcoposer64.App.form
             tpB.Controls.Add(dgvMIDIoutListB);
             tpB.Location = new Point(4, 24);
             tpB.Name = "tpB";
-            tpB.Size = new Size(470, 154);
+            tpB.Size = new Size(470, 153);
             tpB.TabIndex = 1;
             tpB.Text = "B";
             tpB.UseVisualStyleBackColor = true;
@@ -569,7 +573,7 @@ namespace Remcoposer64.App.form
             // btnDownMIDIOut_B
             // 
             btnDownMIDIOut_B.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnDownMIDIOut_B.Location = new Point(440, 78);
+            btnDownMIDIOut_B.Location = new Point(440, 77);
             btnDownMIDIOut_B.Margin = new Padding(4);
             btnDownMIDIOut_B.Name = "btnDownMIDIOut_B";
             btnDownMIDIOut_B.Size = new Size(26, 72);
@@ -593,7 +597,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListB.RowHeadersVisible = false;
             dgvMIDIoutListB.RowTemplate.Height = 21;
             dgvMIDIoutListB.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvMIDIoutListB.Size = new Size(428, 146);
+            dgvMIDIoutListB.Size = new Size(428, 145);
             dgvMIDIoutListB.TabIndex = 2;
             // 
             // dataGridViewTextBoxColumn14
@@ -671,7 +675,7 @@ namespace Remcoposer64.App.form
             tpC.Controls.Add(dgvMIDIoutListC);
             tpC.Location = new Point(4, 24);
             tpC.Name = "tpC";
-            tpC.Size = new Size(470, 154);
+            tpC.Size = new Size(470, 153);
             tpC.TabIndex = 2;
             tpC.Text = "C";
             tpC.UseVisualStyleBackColor = true;
@@ -691,7 +695,7 @@ namespace Remcoposer64.App.form
             // btnDownMIDIOut_C
             // 
             btnDownMIDIOut_C.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnDownMIDIOut_C.Location = new Point(440, 78);
+            btnDownMIDIOut_C.Location = new Point(440, 77);
             btnDownMIDIOut_C.Margin = new Padding(4);
             btnDownMIDIOut_C.Name = "btnDownMIDIOut_C";
             btnDownMIDIOut_C.Size = new Size(26, 72);
@@ -715,7 +719,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListC.RowHeadersVisible = false;
             dgvMIDIoutListC.RowTemplate.Height = 21;
             dgvMIDIoutListC.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvMIDIoutListC.Size = new Size(428, 146);
+            dgvMIDIoutListC.Size = new Size(428, 145);
             dgvMIDIoutListC.TabIndex = 2;
             // 
             // dataGridViewTextBoxColumn19
@@ -793,7 +797,7 @@ namespace Remcoposer64.App.form
             tpD.Controls.Add(dgvMIDIoutListD);
             tpD.Location = new Point(4, 24);
             tpD.Name = "tpD";
-            tpD.Size = new Size(470, 154);
+            tpD.Size = new Size(470, 153);
             tpD.TabIndex = 3;
             tpD.Text = "D";
             tpD.UseVisualStyleBackColor = true;
@@ -813,7 +817,7 @@ namespace Remcoposer64.App.form
             // btnDownMIDIOut_D
             // 
             btnDownMIDIOut_D.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnDownMIDIOut_D.Location = new Point(440, 78);
+            btnDownMIDIOut_D.Location = new Point(440, 77);
             btnDownMIDIOut_D.Margin = new Padding(4);
             btnDownMIDIOut_D.Name = "btnDownMIDIOut_D";
             btnDownMIDIOut_D.Size = new Size(26, 72);
@@ -837,7 +841,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListD.RowHeadersVisible = false;
             dgvMIDIoutListD.RowTemplate.Height = 21;
             dgvMIDIoutListD.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvMIDIoutListD.Size = new Size(428, 146);
+            dgvMIDIoutListD.Size = new Size(428, 145);
             dgvMIDIoutListD.TabIndex = 2;
             // 
             // dataGridViewTextBoxColumn24
@@ -915,7 +919,7 @@ namespace Remcoposer64.App.form
             tpE.Controls.Add(dgvMIDIoutListE);
             tpE.Location = new Point(4, 24);
             tpE.Name = "tpE";
-            tpE.Size = new Size(470, 154);
+            tpE.Size = new Size(470, 153);
             tpE.TabIndex = 4;
             tpE.Text = "E";
             tpE.UseVisualStyleBackColor = true;
@@ -935,7 +939,7 @@ namespace Remcoposer64.App.form
             // btnDownMIDIOut_E
             // 
             btnDownMIDIOut_E.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnDownMIDIOut_E.Location = new Point(440, 78);
+            btnDownMIDIOut_E.Location = new Point(440, 77);
             btnDownMIDIOut_E.Margin = new Padding(4);
             btnDownMIDIOut_E.Name = "btnDownMIDIOut_E";
             btnDownMIDIOut_E.Size = new Size(26, 72);
@@ -959,7 +963,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListE.RowHeadersVisible = false;
             dgvMIDIoutListE.RowTemplate.Height = 21;
             dgvMIDIoutListE.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvMIDIoutListE.Size = new Size(428, 146);
+            dgvMIDIoutListE.Size = new Size(428, 145);
             dgvMIDIoutListE.TabIndex = 2;
             // 
             // dataGridViewTextBoxColumn29
@@ -1037,7 +1041,7 @@ namespace Remcoposer64.App.form
             tpF.Controls.Add(dgvMIDIoutListF);
             tpF.Location = new Point(4, 24);
             tpF.Name = "tpF";
-            tpF.Size = new Size(470, 154);
+            tpF.Size = new Size(470, 153);
             tpF.TabIndex = 5;
             tpF.Text = "F";
             tpF.UseVisualStyleBackColor = true;
@@ -1057,7 +1061,7 @@ namespace Remcoposer64.App.form
             // btnDownMIDIOut_F
             // 
             btnDownMIDIOut_F.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnDownMIDIOut_F.Location = new Point(440, 78);
+            btnDownMIDIOut_F.Location = new Point(440, 77);
             btnDownMIDIOut_F.Margin = new Padding(4);
             btnDownMIDIOut_F.Name = "btnDownMIDIOut_F";
             btnDownMIDIOut_F.Size = new Size(26, 72);
@@ -1081,7 +1085,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListF.RowHeadersVisible = false;
             dgvMIDIoutListF.RowTemplate.Height = 21;
             dgvMIDIoutListF.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvMIDIoutListF.Size = new Size(428, 146);
+            dgvMIDIoutListF.Size = new Size(428, 145);
             dgvMIDIoutListF.TabIndex = 2;
             // 
             // dataGridViewTextBoxColumn34
@@ -1159,7 +1163,7 @@ namespace Remcoposer64.App.form
             tpG.Controls.Add(dgvMIDIoutListG);
             tpG.Location = new Point(4, 24);
             tpG.Name = "tpG";
-            tpG.Size = new Size(470, 154);
+            tpG.Size = new Size(470, 153);
             tpG.TabIndex = 6;
             tpG.Text = "G";
             tpG.UseVisualStyleBackColor = true;
@@ -1179,7 +1183,7 @@ namespace Remcoposer64.App.form
             // btnDownMIDIOut_G
             // 
             btnDownMIDIOut_G.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnDownMIDIOut_G.Location = new Point(440, 78);
+            btnDownMIDIOut_G.Location = new Point(440, 77);
             btnDownMIDIOut_G.Margin = new Padding(4);
             btnDownMIDIOut_G.Name = "btnDownMIDIOut_G";
             btnDownMIDIOut_G.Size = new Size(26, 72);
@@ -1203,7 +1207,7 @@ namespace Remcoposer64.App.form
             dgvMIDIoutListG.RowHeadersVisible = false;
             dgvMIDIoutListG.RowTemplate.Height = 21;
             dgvMIDIoutListG.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvMIDIoutListG.Size = new Size(428, 146);
+            dgvMIDIoutListG.Size = new Size(428, 145);
             dgvMIDIoutListG.TabIndex = 2;
             // 
             // dataGridViewTextBoxColumn39
@@ -1425,7 +1429,7 @@ namespace Remcoposer64.App.form
             tbcMIDIinList.Margin = new Padding(4);
             tbcMIDIinList.Name = "tbcMIDIinList";
             tbcMIDIinList.SelectedIndex = 0;
-            tbcMIDIinList.Size = new Size(478, 182);
+            tbcMIDIinList.Size = new Size(478, 181);
             tbcMIDIinList.TabIndex = 4;
             // 
             // tabPage3
@@ -1437,7 +1441,7 @@ namespace Remcoposer64.App.form
             tabPage3.Margin = new Padding(4);
             tabPage3.Name = "tabPage3";
             tabPage3.Padding = new Padding(4);
-            tabPage3.Size = new Size(470, 154);
+            tabPage3.Size = new Size(470, 153);
             tabPage3.TabIndex = 0;
             tabPage3.Tag = "0";
             tabPage3.Text = "...";
@@ -1458,7 +1462,7 @@ namespace Remcoposer64.App.form
             dgvMIDIinListA.RowHeadersVisible = false;
             dgvMIDIinListA.RowTemplate.Height = 21;
             dgvMIDIinListA.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvMIDIinListA.Size = new Size(428, 146);
+            dgvMIDIinListA.Size = new Size(428, 145);
             dgvMIDIinListA.TabIndex = 1;
             dgvMIDIinListA.CellMouseDoubleClick += dgvMIDIinListA_CellMouseDoubleClick;
             // 
@@ -1537,7 +1541,7 @@ namespace Remcoposer64.App.form
             // btnDownMIDIin_A
             // 
             btnDownMIDIin_A.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnDownMIDIin_A.Location = new Point(440, 78);
+            btnDownMIDIin_A.Location = new Point(440, 77);
             btnDownMIDIin_A.Margin = new Padding(4);
             btnDownMIDIin_A.Name = "btnDownMIDIin_A";
             btnDownMIDIin_A.Size = new Size(26, 72);
@@ -1590,6 +1594,25 @@ namespace Remcoposer64.App.form
             btnSubMIDIin.UseVisualStyleBackColor = true;
             btnSubMIDIin.Click += btnSubMIDIin_Click;
             // 
+            // tpAudio
+            // 
+            tpAudio.Controls.Add(audioPanel);
+            tpAudio.Location = new Point(4, 24);
+            tpAudio.Name = "tpAudio";
+            tpAudio.Padding = new Padding(3);
+            tpAudio.Size = new Size(512, 520);
+            tpAudio.TabIndex = 5;
+            tpAudio.Text = "Audio";
+            tpAudio.UseVisualStyleBackColor = true;
+            // 
+            // audioPanel
+            // 
+            audioPanel.Dock = DockStyle.Fill;
+            audioPanel.Location = new Point(3, 3);
+            audioPanel.Name = "audioPanel";
+            audioPanel.Size = new Size(506, 514);
+            audioPanel.TabIndex = 0;
+            // 
             // tpPlayer
             // 
             tpPlayer.Controls.Add(groupBox3);
@@ -1597,7 +1620,7 @@ namespace Remcoposer64.App.form
             tpPlayer.Controls.Add(cbRCPMuteMode);
             tpPlayer.Location = new Point(4, 24);
             tpPlayer.Name = "tpPlayer";
-            tpPlayer.Size = new Size(512, 520);
+            tpPlayer.Size = new Size(192, 72);
             tpPlayer.TabIndex = 1;
             tpPlayer.Text = "Player";
             tpPlayer.UseVisualStyleBackColor = true;
@@ -1696,7 +1719,7 @@ namespace Remcoposer64.App.form
             tpStepEditor.Controls.Add(grpBoxNotePreview);
             tpStepEditor.Location = new Point(4, 24);
             tpStepEditor.Name = "tpStepEditor";
-            tpStepEditor.Size = new Size(512, 520);
+            tpStepEditor.Size = new Size(192, 72);
             tpStepEditor.TabIndex = 4;
             tpStepEditor.Text = "Step Editor";
             tpStepEditor.UseVisualStyleBackColor = true;
@@ -1712,12 +1735,74 @@ namespace Remcoposer64.App.form
             cbNotePreview.UseVisualStyleBackColor = true;
             cbNotePreview.CheckedChanged += cbNotePreview_CheckedChanged;
             // 
+            // grpBoxNotePreview
+            // 
+            grpBoxNotePreview.Controls.Add(tbNotePreviewVel);
+            grpBoxNotePreview.Controls.Add(tbNotePreviewGT);
+            grpBoxNotePreview.Controls.Add(tbNotePreviewST);
+            grpBoxNotePreview.Controls.Add(label5);
+            grpBoxNotePreview.Controls.Add(label4);
+            grpBoxNotePreview.Controls.Add(label3);
+            grpBoxNotePreview.Location = new Point(6, 15);
+            grpBoxNotePreview.Name = "grpBoxNotePreview";
+            grpBoxNotePreview.Size = new Size(151, 106);
+            grpBoxNotePreview.TabIndex = 4;
+            grpBoxNotePreview.TabStop = false;
+            // 
+            // tbNotePreviewVel
+            // 
+            tbNotePreviewVel.Location = new Point(38, 77);
+            tbNotePreviewVel.Name = "tbNotePreviewVel";
+            tbNotePreviewVel.Size = new Size(100, 23);
+            tbNotePreviewVel.TabIndex = 3;
+            // 
+            // tbNotePreviewGT
+            // 
+            tbNotePreviewGT.Location = new Point(38, 49);
+            tbNotePreviewGT.Name = "tbNotePreviewGT";
+            tbNotePreviewGT.Size = new Size(100, 23);
+            tbNotePreviewGT.TabIndex = 3;
+            // 
+            // tbNotePreviewST
+            // 
+            tbNotePreviewST.Location = new Point(38, 20);
+            tbNotePreviewST.Name = "tbNotePreviewST";
+            tbNotePreviewST.Size = new Size(100, 23);
+            tbNotePreviewST.TabIndex = 3;
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Location = new Point(7, 80);
+            label5.Name = "label5";
+            label5.Size = new Size(28, 15);
+            label5.TabIndex = 2;
+            label5.Text = "Vel :";
+            // 
+            // label4
+            // 
+            label4.AutoSize = true;
+            label4.Location = new Point(7, 52);
+            label4.Name = "label4";
+            label4.Size = new Size(27, 15);
+            label4.TabIndex = 1;
+            label4.Text = "GT :";
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Location = new Point(7, 23);
+            label3.Name = "label3";
+            label3.Size = new Size(25, 15);
+            label3.TabIndex = 0;
+            label3.Text = "ST :";
+            // 
             // tpReset
             // 
             tpReset.Controls.Add(groupBox2);
             tpReset.Location = new Point(4, 24);
             tpReset.Name = "tpReset";
-            tpReset.Size = new Size(512, 520);
+            tpReset.Size = new Size(192, 72);
             tpReset.TabIndex = 2;
             tpReset.Text = "ResetCommand";
             tpReset.UseVisualStyleBackColor = true;
@@ -1737,7 +1822,7 @@ namespace Remcoposer64.App.form
             groupBox2.Controls.Add(label31);
             groupBox2.Location = new Point(3, 3);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(506, 249);
+            groupBox2.Size = new Size(186, 249);
             groupBox2.TabIndex = 0;
             groupBox2.TabStop = false;
             groupBox2.Text = "Before Send";
@@ -1745,7 +1830,7 @@ namespace Remcoposer64.App.form
             // btnBeforeSend_Default
             // 
             btnBeforeSend_Default.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnBeforeSend_Default.Location = new Point(425, 151);
+            btnBeforeSend_Default.Location = new Point(105, 151);
             btnBeforeSend_Default.Name = "btnBeforeSend_Default";
             btnBeforeSend_Default.Size = new Size(75, 23);
             btnBeforeSend_Default.TabIndex = 0;
@@ -1765,7 +1850,7 @@ namespace Remcoposer64.App.form
             tbBeforeSend_XGReset.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             tbBeforeSend_XGReset.Location = new Point(105, 60);
             tbBeforeSend_XGReset.Name = "tbBeforeSend_XGReset";
-            tbBeforeSend_XGReset.Size = new Size(395, 23);
+            tbBeforeSend_XGReset.Size = new Size(75, 23);
             tbBeforeSend_XGReset.TabIndex = 2;
             // 
             // label35
@@ -1798,7 +1883,7 @@ namespace Remcoposer64.App.form
             tbBeforeSend_GSReset.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             tbBeforeSend_GSReset.Location = new Point(105, 91);
             tbBeforeSend_GSReset.Name = "tbBeforeSend_GSReset";
-            tbBeforeSend_GSReset.Size = new Size(395, 23);
+            tbBeforeSend_GSReset.Size = new Size(75, 23);
             tbBeforeSend_GSReset.TabIndex = 6;
             // 
             // label33
@@ -1814,7 +1899,7 @@ namespace Remcoposer64.App.form
             tbBeforeSend_GMReset.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             tbBeforeSend_GMReset.Location = new Point(105, 29);
             tbBeforeSend_GMReset.Name = "tbBeforeSend_GMReset";
-            tbBeforeSend_GMReset.Size = new Size(395, 23);
+            tbBeforeSend_GMReset.Size = new Size(75, 23);
             tbBeforeSend_GMReset.TabIndex = 8;
             // 
             // label31
@@ -1835,7 +1920,7 @@ namespace Remcoposer64.App.form
             tpShortcutKey.Controls.Add(dgvShortCutKey);
             tpShortcutKey.Location = new Point(4, 24);
             tpShortcutKey.Name = "tpShortcutKey";
-            tpShortcutKey.Size = new Size(512, 520);
+            tpShortcutKey.Size = new Size(192, 72);
             tpShortcutKey.TabIndex = 3;
             tpShortcutKey.Text = "Shortcut key";
             tpShortcutKey.UseVisualStyleBackColor = true;
@@ -1844,7 +1929,7 @@ namespace Remcoposer64.App.form
             // 
             cbShortcut2StrokeMode.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             cbShortcut2StrokeMode.AutoSize = true;
-            cbShortcut2StrokeMode.Location = new Point(134, 496);
+            cbShortcut2StrokeMode.Location = new Point(-186, 48);
             cbShortcut2StrokeMode.Name = "cbShortcut2StrokeMode";
             cbShortcut2StrokeMode.Size = new Size(132, 19);
             cbShortcut2StrokeMode.TabIndex = 5;
@@ -1855,7 +1940,7 @@ namespace Remcoposer64.App.form
             // 
             lblSKKey.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             lblSKKey.AutoSize = true;
-            lblSKKey.Location = new Point(17, 496);
+            lblSKKey.Location = new Point(17, 48);
             lblSKKey.Name = "lblSKKey";
             lblSKKey.Size = new Size(0, 15);
             lblSKKey.TabIndex = 4;
@@ -1863,7 +1948,7 @@ namespace Remcoposer64.App.form
             // btnShortcutImport
             // 
             btnShortcutImport.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnShortcutImport.Location = new Point(272, 494);
+            btnShortcutImport.Location = new Point(-48, 46);
             btnShortcutImport.Name = "btnShortcutImport";
             btnShortcutImport.Size = new Size(75, 23);
             btnShortcutImport.TabIndex = 3;
@@ -1874,7 +1959,7 @@ namespace Remcoposer64.App.form
             // btnShortcutExport
             // 
             btnShortcutExport.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnShortcutExport.Location = new Point(353, 494);
+            btnShortcutExport.Location = new Point(33, 46);
             btnShortcutExport.Name = "btnShortcutExport";
             btnShortcutExport.Size = new Size(75, 23);
             btnShortcutExport.TabIndex = 2;
@@ -1885,7 +1970,7 @@ namespace Remcoposer64.App.form
             // btnShortcutAllReset
             // 
             btnShortcutAllReset.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnShortcutAllReset.Location = new Point(434, 494);
+            btnShortcutAllReset.Location = new Point(114, 46);
             btnShortcutAllReset.Name = "btnShortcutAllReset";
             btnShortcutAllReset.Size = new Size(75, 23);
             btnShortcutAllReset.TabIndex = 1;
@@ -1906,7 +1991,7 @@ namespace Remcoposer64.App.form
             dgvShortCutKey.Name = "dgvShortCutKey";
             dgvShortCutKey.RowHeadersVisible = false;
             dgvShortCutKey.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvShortCutKey.Size = new Size(506, 485);
+            dgvShortCutKey.Size = new Size(186, 37);
             dgvShortCutKey.TabIndex = 0;
             dgvShortCutKey.CellContentClick += dgvShortCutKey_CellContentClick;
             // 
@@ -2044,68 +2129,6 @@ namespace Remcoposer64.App.form
             btnCancel.UseVisualStyleBackColor = true;
             btnCancel.Click += btnCancel_Click;
             // 
-            // grpBoxNotePreview
-            // 
-            grpBoxNotePreview.Controls.Add(tbNotePreviewVel);
-            grpBoxNotePreview.Controls.Add(tbNotePreviewGT);
-            grpBoxNotePreview.Controls.Add(tbNotePreviewST);
-            grpBoxNotePreview.Controls.Add(label5);
-            grpBoxNotePreview.Controls.Add(label4);
-            grpBoxNotePreview.Controls.Add(label3);
-            grpBoxNotePreview.Location = new Point(6, 15);
-            grpBoxNotePreview.Name = "grpBoxNotePreview";
-            grpBoxNotePreview.Size = new Size(151, 106);
-            grpBoxNotePreview.TabIndex = 4;
-            grpBoxNotePreview.TabStop = false;
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Location = new Point(7, 23);
-            label3.Name = "label3";
-            label3.Size = new Size(25, 15);
-            label3.TabIndex = 0;
-            label3.Text = "ST :";
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.Location = new Point(7, 52);
-            label4.Name = "label4";
-            label4.Size = new Size(27, 15);
-            label4.TabIndex = 1;
-            label4.Text = "GT :";
-            // 
-            // label5
-            // 
-            label5.AutoSize = true;
-            label5.Location = new Point(7, 80);
-            label5.Name = "label5";
-            label5.Size = new Size(28, 15);
-            label5.TabIndex = 2;
-            label5.Text = "Vel :";
-            // 
-            // tbNotePreviewST
-            // 
-            tbNotePreviewST.Location = new Point(38, 20);
-            tbNotePreviewST.Name = "tbNotePreviewST";
-            tbNotePreviewST.Size = new Size(100, 23);
-            tbNotePreviewST.TabIndex = 3;
-            // 
-            // tbNotePreviewGT
-            // 
-            tbNotePreviewGT.Location = new Point(38, 49);
-            tbNotePreviewGT.Name = "tbNotePreviewGT";
-            tbNotePreviewGT.Size = new Size(100, 23);
-            tbNotePreviewGT.TabIndex = 3;
-            // 
-            // tbNotePreviewVel
-            // 
-            tbNotePreviewVel.Location = new Point(38, 77);
-            tbNotePreviewVel.Name = "tbNotePreviewVel";
-            tbNotePreviewVel.Size = new Size(100, 23);
-            tbNotePreviewVel.TabIndex = 3;
-            // 
             // frmSetting
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -2156,6 +2179,7 @@ namespace Remcoposer64.App.form
             tbcMIDIinList.ResumeLayout(false);
             tabPage3.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvMIDIinListA).EndInit();
+            tpAudio.ResumeLayout(false);
             tpPlayer.ResumeLayout(false);
             tpPlayer.PerformLayout();
             groupBox3.ResumeLayout(false);
@@ -2164,14 +2188,14 @@ namespace Remcoposer64.App.form
             groupBox1.PerformLayout();
             tpStepEditor.ResumeLayout(false);
             tpStepEditor.PerformLayout();
+            grpBoxNotePreview.ResumeLayout(false);
+            grpBoxNotePreview.PerformLayout();
             tpReset.ResumeLayout(false);
             groupBox2.ResumeLayout(false);
             groupBox2.PerformLayout();
             tpShortcutKey.ResumeLayout(false);
             tpShortcutKey.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvShortCutKey).EndInit();
-            grpBoxNotePreview.ResumeLayout(false);
-            grpBoxNotePreview.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -2179,6 +2203,8 @@ namespace Remcoposer64.App.form
 
         private TabControl tcSetting;
         private TabPage tpOutput;
+        private TabPage tpAudio;
+        private AudioSettingPanel audioPanel;
         private Button btnOK;
         private Button btnCancel;
         private TabControl tbcDeviceCategory;
